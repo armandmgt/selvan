@@ -35,6 +35,6 @@ module Mcp
     end
 
     self.tools = [ Tools::GetAthlete, Tools::ListActivities, Tools::GetActivity, Tools::GetActivityStreams,
-                   Tools::SearchPlaces ]
+                   Tools::GetForme, Tools::ListGear, Tools::ListPlannedRoutes, Tools::GetPlannedRoute, Tools::SearchPlaces ]
   end
 end

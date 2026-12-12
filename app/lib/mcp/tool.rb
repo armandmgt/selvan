@@ -3,6 +3,13 @@
 module Mcp
   class Tool < ::MCP::Tool
     TIME_ZONE = "Europe/Paris"
+    PATH_BUDGETS = { "low" => 200, "high" => 1_000 }.freeze
+    PATH_DETAIL_SCHEMA = { type: "string", enum: [ "none", *PATH_BUDGETS.keys ], default: "none" }.freeze
+    # A path's points as [lng, lat, alt_m]; null when the record has no geometry.
+    PATH_SCHEMA = {
+      type: %w[array null],
+      items: { type: "array", prefixItems: [ { type: "number" }, { type: "number" }, { type: %w[integer null] } ], minItems: 3, maxItems: 3 }
+    }.freeze
 
     class << self
       # The OAuth scope a session needs for this tool to be listed or called.

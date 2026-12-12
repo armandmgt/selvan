@@ -1,8 +1,6 @@
 module Mcp
   module Tools
     class GetActivity < Mcp::Tool
-      PATH_BUDGETS = { "low" => 200, "high" => 1_000 }.freeze
-
       tool_name "get_activity"
       title "Activity"
       description <<~TEXT.squish
@@ -23,7 +21,7 @@ module Mcp
         type: "object",
         properties: {
           id: { type: "integer", description: "The activity's id, from list_activities." },
-          path_detail: { type: "string", enum: %w[none low high], default: "none" }
+          path_detail: PATH_DETAIL_SCHEMA
         },
         required: %w[id],
         additionalProperties: false
@@ -64,8 +62,7 @@ module Mcp
         type: "object",
         properties: {
           **ActivitySummary::PROPERTIES, **detail,
-          path: nullable(type: "array", items: { type: "array", prefixItems: [ { type: "number" }, { type: "number" }, nullable(type: "integer") ],
-                                                 minItems: 3, maxItems: 3 })
+          path: PATH_SCHEMA
         },
         required: (ActivitySummary::PROPERTIES.keys + detail.keys).map(&:to_s),
         additionalProperties: false
