@@ -6,7 +6,7 @@ module NativeApiSession
 
   included do
     # Bound to created_at, which never changes, so the token lasts the session's life.
-    # Service-account sessions are refused at lookup: they have their own purpose and routes.
+    # Only browser sessions are accepted at lookup: the other kinds have their own purposes and routes.
     generates_token_for :native_api do
       created_at.to_i
     end
@@ -15,7 +15,7 @@ module NativeApiSession
   class_methods do
     def find_by_native_api_token(token)
       session = find_by_token_for(:native_api, token)
-      session if session && !session.service_account?
+      session if session&.browser?
     end
   end
 end

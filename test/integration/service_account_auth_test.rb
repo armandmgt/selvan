@@ -4,7 +4,7 @@ class ServiceAccountAuthTest < ActionDispatch::IntegrationTest
   setup do
     # A service account has no user behind it; access is granted purely by the
     # service-account session, exercising the token auth path specifically.
-    @session = Session.create!(service_account: true)
+    @session = Session.create!(kind: :service_account)
     @token = @session.generate_token_for(:service_account_api)
   end
 
@@ -48,7 +48,7 @@ class ServiceAccountAuthTest < ActionDispatch::IntegrationTest
   end
 
   test "a service account session is valid without a user" do
-    assert Session.new(service_account: true).valid?
+    assert Session.new(kind: :service_account).valid?
   end
 
   test "an ordinary session still requires a user" do

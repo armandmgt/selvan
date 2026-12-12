@@ -82,7 +82,7 @@ class ReviewAccount
   # account (or the smoke one under another name): leave it alone.
   def guard_account!(user)
     raise Refused, "#{@email} is an admin account; refusing to seed it" if user.admin?
-    raise Refused, "#{@email} has service-account sessions; refusing to seed it" if user.sessions.exists?(service_account: true)
+    raise Refused, "#{@email} has service-account sessions; refusing to seed it" if user.sessions.service_account.exists?
 
     seeded = user.activities.where(recording_uuid: seed_uuids)
     if user.activities.where.not(id: seeded).exists?

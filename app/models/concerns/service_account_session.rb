@@ -1,6 +1,6 @@
 # Turns the session record into something a machine can hold. A service account has no person
 # behind it, so the host model must declare `belongs_to :user, optional: true` — the presence
-# validation added here puts the requirement back for ordinary sessions only.
+# validation added here puts the requirement back for every other kind.
 module ServiceAccountSession
   extend ActiveSupport::Concern
 
@@ -14,11 +14,5 @@ module ServiceAccountSession
     generates_token_for :service_account_api do
       created_at.to_i
     end
-
-    scope :service_accounts, -> { where(service_account: true) }
-  end
-
-  def service_account?
-    service_account
   end
 end

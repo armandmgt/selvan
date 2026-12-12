@@ -1,6 +1,8 @@
 module Authentication
   extend ActiveSupport::Concern
 
+  LAST_USED_GRANULARITY = 1.hour
+
   included do
     before_action :require_authentication
     helper_method :authenticated?
@@ -26,12 +28,20 @@ module Authentication
       resume_session || request_authentication
     end
 
+    def resume_session
+      Current.session ||= find_session&.tap { |session| record_session_use(session) }
+    end
+
     # JSON requests carrying a bearer are bearer-only: a bad one is a 401, never a cookie
     # fallback. Everything else (HTML, or JSON without a bearer) is cookie-only.
-    def resume_session
-      return Current.session ||= find_session_by_bearer if bearer_presented?
+    def find_session
+      bearer_presented? ? find_session_by_bearer : find_session_by_cookie
+    end
 
-      Current.session ||= find_session_by_cookie
+    def record_session_use(session)
+      return if session.last_used_at&.after?(LAST_USED_GRANULARITY.ago)
+
+      session.update_column(:last_used_at, Time.current)
     end
 
     def bearer_presented?
