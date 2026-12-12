@@ -1,0 +1,66 @@
+appId: fr.armandmgt.velo
+name: Global menu ("⋯" on tab roots) and the Tableau de bord badge
+tags:
+  - regression
+---
+# iOS half of the app-drawn "⋯" menu (#56), mirroring the Android flow. The menu
+# exists on the three tab roots only: it opens a list coded in the app (Profil,
+# Forme, Records, Heatmap, Matériel, Intégrations, Se déconnecter), each item
+# routing its URL through the navigator. Pushed screens and modals do not show it.
+#
+# Precondition for the badge (Maestro cannot touch the DB): the dev user has
+# exactly one activity awaiting a name. From the repo root, before running:
+#   bin/rails runner 'User.find_by!(email_address: "test@example.com").activities.order(start_time: :desc).first.update!(name_pending: true)'
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+# The web's notification count is the Tableau de bord tab's badge. Maestro's
+# iOS hierarchy does not expose tab-bar badge values, so this is a screenshot
+# to review rather than an assertion.
+- takeScreenshot: ios-global-menu-badge
+
+# Tab root: the menu is there and lists every entry.
+- tapOn: "Menu"
+- assertVisible: "Profil"
+- assertVisible: "Forme"
+- assertVisible: "Records"
+- assertVisible: "Heatmap"
+- assertVisible: "Matériel"
+- assertVisible: "Intégrations"
+- assertVisible: "Se déconnecter"
+- takeScreenshot: ios-global-menu-open
+
+# Records is pushed onto the tab's stack: the Records page shows, and the menu is
+# gone because a pushed screen shows only its own actions.
+- tapOn: "Records"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Meilleurs efforts|MEILLEURS EFFORTS"
+    timeout: 12000
+- assertNotVisible: "Menu"
+
+# Back on the root the menu returns.
+- tapOn:
+    text: "Tableau de bord"
+    childOf:
+      text: "Tab Bar"
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible: "Menu"
+
+# The menu is absent inside a modal (the new-activity form).
+- tapOn:
+    text: "^Activités$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible: "Menu"
+- tapOn: "Nouvelle activité"
+- extendedWaitUntil:
+    visible: "Description"
+    timeout: 10000
+- assertNotVisible: "Menu"

@@ -1,11 +1,10 @@
 import HotwireNative
 import UIKit
 
-/// Renders the web navbar's menu items (hidden in native by native.css) as
-/// either an overflow (ellipsis) menu, or — when there's a single item with
-/// `style == "primary"` — as a filled bar button that reads as a primary
-/// call-to-action. Tapping replies the item's index so the web controller
-/// clicks the matching link/form.
+/// Draws a screen's own action (a single item whose `style == "primary"`) as a
+/// filled bar button. Tapping replies the item index so the web controller
+/// clicks the matching link/form. The global menu is not drawn here: it is the
+/// app's "⋯" on the tab roots (`GlobalMenu`).
 final class NavbarButtonsComponent: BridgeComponent {
     override class var name: String { "navbar-buttons" }
 
@@ -26,13 +25,15 @@ final class NavbarButtonsComponent: BridgeComponent {
     private func handleConnect(message: Message) {
         guard let data: MessageData = message.data(), let viewController else { return }
 
-        let button: UIBarButtonItem
-        if data.items.count == 1, let only = data.items.first, only.style == "primary" {
-            button = makePrimaryButton(only)
-        } else {
-            button = makeMenuButton(data.items)
-        }
+        let button = Self.ownAction(data.items).map(makePrimaryButton)
         viewController.navigationItem.setBridgeRightBarButton(button, tag: Self.barButtonTag)
+    }
+
+    /// The one action a screen sends for itself. Menu-style item lists (the web
+    /// navbar's global menu) are ignored: the "⋯" on the tab roots replaces them.
+    nonisolated static func ownAction(_ items: [Item]) -> Item? {
+        guard items.count == 1, let only = items.first, only.style == "primary" else { return nil }
+        return only
     }
 
     private func makePrimaryButton(_ item: Item) -> UIBarButtonItem {
@@ -42,21 +43,6 @@ final class NavbarButtonsComponent: BridgeComponent {
         let button = UIBarButtonItem(primaryAction: action)
         button.style = .done
         return button
-    }
-
-    private func makeMenuButton(_ items: [Item]) -> UIBarButtonItem {
-        let actions = items.enumerated().map { index, item in
-            UIAction(
-                title: item.title,
-                image: item.iosImage.flatMap { UIImage(systemName: $0) }
-            ) { [weak self] _ in
-                self?.reply(to: Event.connect.rawValue, with: SelectionData(index: index))
-            }
-        }
-        return UIBarButtonItem(
-            image: UIImage(systemName: "ellipsis.circle"),
-            menu: UIMenu(children: actions)
-        )
     }
 
     private func removeButton() {
@@ -75,19 +61,19 @@ private extension NavbarButtonsComponent {
 
 // MARK: Message data
 
-private extension NavbarButtonsComponent {
-    struct MessageData: Decodable {
+extension NavbarButtonsComponent {
+    fileprivate struct MessageData: Decodable {
         let items: [Item]
     }
 
-    struct Item: Decodable {
+    struct Item: Decodable, Equatable {
         let title: String
         let iosImage: String?
         let androidImage: String?
         let style: String?
     }
 
-    struct SelectionData: Encodable {
+    fileprivate struct SelectionData: Encodable {
         let index: Int
     }
 }

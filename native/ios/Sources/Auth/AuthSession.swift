@@ -76,6 +76,13 @@ final class AuthSession {
         return false
     }
 
+    /// Ends the server session (best effort: an unreachable server must not trap
+    /// the user signed in), then signs out locally.
+    func signOut() async {
+        await client.endSession()
+        await signOutLocally()
+    }
+
     /// Deletes the token and the webview cookies, then flips to the sign-in root.
     func signOutLocally() async {
         store.clear()
