@@ -1,7 +1,6 @@
 import CoreData
 import CoreLocation
 import Testing
-@testable import Velo
 
 /// A recording the app was killed during comes back paused, with the totals,
 /// Tours and trace it had, and carries on into the same session.
@@ -74,7 +73,7 @@ struct RecordingRestoreTests {
         let store = RecordingStore(inMemory: true)
         let orphan = killedRecording(in: store, state: .recording)
 
-        let controller = RecordingController(store: store)
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
 
         #expect(controller.state == .paused)
         #expect(controller.sport == .trailRun)
@@ -93,8 +92,8 @@ struct RecordingRestoreTests {
     func autoPausedRestoresAsManualPause() {
         let store = RecordingStore(inMemory: true)
         let orphan = killedRecording(in: store, state: .autoPaused)
-        let controller = RecordingController(store: store)
-        let recorder = LocationRecorder()
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
+        let recorder = LocationRecorder(backgroundUpdates: false)
 
         // Movement alone would resume an automatic pause; it must not resume this one.
         controller.locationRecorder(recorder, didUpdate: fix(latitude: 48.9, seconds: 9_000, speed: 8))
@@ -109,7 +108,7 @@ struct RecordingRestoreTests {
     func startIsUnavailableWhileRestored() throws {
         let store = RecordingStore(inMemory: true)
         _ = killedRecording(in: store, state: .recording)
-        let controller = RecordingController(store: store)
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
 
         controller.start()
 
@@ -122,8 +121,8 @@ struct RecordingRestoreTests {
     func resumeContinuesSameSession() throws {
         let store = RecordingStore(inMemory: true)
         let orphan = killedRecording(in: store, state: .recording)
-        let controller = RecordingController(store: store)
-        let recorder = LocationRecorder()
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
+        let recorder = LocationRecorder(backgroundUpdates: false)
 
         controller.resume()
         #expect(controller.state == .recording)
@@ -148,8 +147,8 @@ struct RecordingRestoreTests {
     func staleFixIsDropped() throws {
         let store = RecordingStore(inMemory: true)
         let orphan = killedRecording(in: store, state: .recording)
-        let controller = RecordingController(store: store)
-        let recorder = LocationRecorder()
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
+        let recorder = LocationRecorder(backgroundUpdates: false)
         controller.resume()
 
         for seconds: TimeInterval in [3_600, 3_601, 3_600.5, 3_602] {
@@ -167,7 +166,7 @@ struct RecordingRestoreTests {
         let stopped = store.createSession(startedAt: startedAt)
         store.finish(stopped, stats: .zero)
 
-        let controller = RecordingController(store: store)
+        let controller = RecordingController(store: store, recorder: LocationRecorder(backgroundUpdates: false))
 
         #expect(controller.state == .idle)
         #expect(controller.currentStats.distance == 0)

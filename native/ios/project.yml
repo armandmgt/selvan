@@ -44,15 +44,52 @@ targets:
         CODE_SIGN_STYLE: Automatic
     scheme:
       testTargets:
-        - VeloTests
+        - VeloLogicTests
+        - VeloSnapshotTests
 
-  # Logic tests for the recording feature (S12a — #60). Hosted by the app target
-  # so Core Data-backed helpers can be exercised against the real bundled model.
-  VeloTests:
+  # Hostless: compiles the logic sources it covers straight into the bundle, so
+  # it never launches the app (no Hotwire shell, no localhost:3000).
+  VeloLogicTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: Tests
+      - path: Tests/Logic
+      - path: Sources
+        includes:
+          - AppConfig.swift
+          - LocationRecorder.swift
+      - path: Sources/Recording
+        group: Sources
+        includes:
+          - AutoPauseDetector.swift
+          - HeartRateMeasurement.swift
+          - HeartRateMonitor.swift
+          - LapSplits.swift
+          - Recording.xcdatamodeld
+          - RecordingController.swift
+          - RecordingFormatters.swift
+          - RecordingHandoff.swift
+          - RecordingModels.swift
+          - RecordingStats.swift
+          - RecordingStore.swift
+          - RouteBounds.swift
+          - Sport.swift
+      - path: Sources/Tabs/AppTabsModel.swift
+        group: Sources
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+
+  # Image snapshots stay hosted by the app so they render in the app's
+  # environment they were recorded in.
+  VeloSnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/Snapshots
+        excludes:
+          - __Snapshots__
     dependencies:
       - target: Velo
       - package: SnapshotTesting

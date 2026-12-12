@@ -57,6 +57,13 @@ class BRouterClientTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps a request under the 30 s proxy cut" do
+    options = BRouterClient.default_options
+    assert_equal 5, options[:open_timeout]
+    assert_equal 20, options[:read_timeout]
+    assert_nil options[:timeout]
+  end
+
   private
 
   def with_brouter_response(response)

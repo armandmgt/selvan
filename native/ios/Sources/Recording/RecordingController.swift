@@ -74,7 +74,7 @@ final class RecordingController: NSObject {
     /// Points persisted in the current session so far (debug readout / stats).
     private(set) var pointCount: Int = 0
 
-    private let recorder = LocationRecorder()
+    private let recorder: LocationRecorder
     private let store: RecordingStore
     private let heartRate: HeartRateMonitor
 
@@ -95,9 +95,14 @@ final class RecordingController: NSObject {
     private var stretchStart: Date?
     private var ticker: Timer?
 
-    init(store: RecordingStore = RecordingStore(), heartRate: HeartRateMonitor = .shared) {
+    init(
+        store: RecordingStore = RecordingStore(),
+        heartRate: HeartRateMonitor = .shared,
+        recorder: LocationRecorder = LocationRecorder()
+    ) {
         self.store = store
         self.heartRate = heartRate
+        self.recorder = recorder
         super.init()
         recorder.delegate = self
         if let orphan = store.activeSession() {

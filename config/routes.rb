@@ -63,6 +63,7 @@ Rails.application.routes.draw do
   resources :planned_routes, only: %i[ index new create edit update show destroy ] do
     post :preview, on: :collection
     post :import_gpx, on: :collection
+    post :copy, on: :member
   end
 
   resource :heatmap, only: :show do

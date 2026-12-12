@@ -265,6 +265,8 @@ fr:
       gpx_hint: "Ou importez une trace GPX (.gpx, 5 Mo max) pour placer les étapes automatiquement."
       gpx_importing: "Import du fichier GPX en cours…"
       save: "Enregistrer"
+      save_as_new: "Enregistrer comme nouvel itinéraire"
+      copy_suffix: "%{name} (copie)"
       undo: "Annuler"
       redo: "Rétablir"
       clear: "Tout effacer"
@@ -272,6 +274,7 @@ fr:
     flash:
       created: "Parcours créé avec succès."
       updated: "Parcours mis à jour."
+      copied: "Itinéraire enregistré comme nouvel itinéraire."
       deleted: "Parcours supprimé."
     errors:
       invalid: "Le parcours n'a pas pu être enregistré :"

@@ -22,6 +22,7 @@ export default class extends Controller {
     "distance",
     "elevationGain",
     "submit",
+    "saveAsNew",
     "hint",
     "error",
     "errorMessage",
@@ -544,6 +545,9 @@ export default class extends Controller {
     }
     if (this.hasSubmitTarget) {
       this.submitTarget.disabled = this.#waypoints.length < 2
+    }
+    if (this.hasSaveAsNewTarget) {
+      this.saveAsNewTarget.disabled = this.#waypoints.length < 2
     }
     if (this.hasHintTarget) {
       this.hintTarget.classList.toggle("hidden", this.#waypoints.length > 0)

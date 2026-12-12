@@ -1,5 +1,4 @@
 import Testing
-@testable import Velo
 
 @Suite("AppTabsModel")
 struct AppTabsModelTests {

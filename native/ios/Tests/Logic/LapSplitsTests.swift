@@ -1,6 +1,5 @@
 import CoreLocation
 import Testing
-@testable import Velo
 
 /// Splits are differences between the cumulative snapshots taken each time the
 /// rider taps Tour, plus whatever the lap in progress has accrued since the last

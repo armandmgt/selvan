@@ -570,6 +570,121 @@ class PlannedRoutesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to planned_route_url(PlannedRoute.order(:created_at).last)
   end
 
+  # Save as a new planned route (#159)
+
+  test "edit offers saving as a new route, new does not" do
+    get edit_planned_route_url(@planned_route)
+    assert_select "button[formaction=?][name=_method][value=post]", copy_planned_route_path(@planned_route),
+                  text: I18n.t("planned_route.form.save_as_new")
+
+    get new_planned_route_url
+    assert_select "button[formaction]", false
+    assert_no_match I18n.t("planned_route.form.save_as_new"), @response.body
+  end
+
+  test "save as new is disabled with fewer than two waypoints, like save" do
+    @planned_route.update_columns(waypoints: [ [ 2.35, 48.85 ] ])
+
+    get edit_planned_route_url(@planned_route)
+
+    assert_select "button[formaction][disabled][data-route-planner-target=saveAsNew]"
+  end
+
+  test "copy routes the edited waypoints into a new route and leaves the original untouched" do
+    stub_brouter_success
+    edited = [ [ 2.35, 48.85 ], [ 2.36, 48.86 ] ]
+    original = @planned_route.attributes
+
+    assert_difference -> { users(:one).planned_routes.count }, 1 do
+      post copy_planned_route_url(@planned_route), params: {
+        planned_route: { name: @planned_route.name, sport: "gravel_ride", waypoints_json: edited.to_json }
+      }
+    end
+
+    copy = users(:one).planned_routes.order(:created_at).last
+    assert_redirected_to planned_route_url(copy)
+    assert_equal I18n.t("planned_route.flash.copied"), flash[:notice]
+    assert_equal edited, copy.waypoints
+    assert_equal "gravel_ride", copy.sport
+    assert_equal "trekking", copy.routing_profile
+    assert_equal 1234, copy.distance_meters
+    assert_equal 42, copy.elevation_gain_meters
+    assert_equal 2, copy.elevation_samples.length
+    assert_not_nil copy.path
+    assert_equal original, @planned_route.reload.attributes
+  end
+
+  test "copy adds (copie) to an unchanged name and keeps an edited one" do
+    stub_brouter_success
+
+    post copy_planned_route_url(@planned_route), params: { planned_route: { name: "Boucle Vincennes" } }
+    assert_equal "Boucle Vincennes (copie)", users(:one).planned_routes.order(:created_at).last.name
+
+    post copy_planned_route_url(@planned_route), params: { planned_route: { name: "Variante par le bois" } }
+    assert_equal "Variante par le bois", users(:one).planned_routes.order(:created_at).last.name
+  end
+
+  test "copy keeps the tags, but is private with no share link even from a shared route" do
+    stub_brouter_success
+    @planned_route.update!(tags: %w[boucle gravel], visibility: "public")
+
+    post copy_planned_route_url(@planned_route), params: {
+      planned_route: { name: "Variante", visibility: "public", tags: %w[autre] }
+    }
+
+    copy = users(:one).planned_routes.order(:created_at).last
+    assert_equal %w[boucle gravel], copy.tags
+    assert_predicate copy, :visibility_private?
+    assert_not copy.shareable_link?
+    follow_redirect!
+    assert_no_match I18n.t("planned_route.share.button"), @response.body
+  end
+
+  test "copy of another user's route is 404" do
+    assert_no_difference -> { PlannedRoute.count } do
+      post copy_planned_route_url(planned_routes(:shareable)), params: { planned_route: { name: "Piratée" } }
+    end
+
+    assert_response :not_found
+  end
+
+  test "copy with fewer than two waypoints rerenders the editor of the original" do
+    assert_no_difference -> { PlannedRoute.count } do
+      post copy_planned_route_url(@planned_route), params: {
+        planned_route: { name: "Variante", waypoints_json: [ [ 2.35, 48.85 ] ].to_json }
+      }
+    end
+
+    assert_response :unprocessable_content
+    assert_match ERB::Util.h(I18n.t("planned_route.errors.invalid")), @response.body
+    assert_select "form[action=?]", planned_route_path(@planned_route)
+    assert_select "button[formaction=?]", copy_planned_route_path(@planned_route)
+  end
+
+  test "copy rerenders the editor when BRouter has no route" do
+    stub_brouter_no_route
+
+    assert_no_difference -> { PlannedRoute.count } do
+      post copy_planned_route_url(@planned_route), params: {
+        planned_route: { name: "Variante", waypoints_json: [ [ 0.0, 0.0 ], [ 100.0, 80.0 ] ].to_json }
+      }
+    end
+
+    assert_response :unprocessable_content
+    assert_match ERB::Util.h(I18n.t("planned_route.errors.no_route")), @response.body
+  end
+
+  test "the editor's save-as-new button reaches copy despite the form's patch override" do
+    stub_brouter_success
+
+    assert_difference -> { PlannedRoute.count }, 1 do
+      post copy_planned_route_url(@planned_route), params: {
+        _method: "post", planned_route: { name: "Variante" }
+      }.to_query.sub("_method=post", "_method=patch&_method=post"),
+        headers: { "Content-Type" => "application/x-www-form-urlencoded" }
+    end
+  end
+
   private
 
   def stub_brouter_success

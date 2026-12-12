@@ -23,8 +23,8 @@ module ServiceAccountAuthentication
       nil
     end
 
-    def resume_session
-      super || (Current.session = find_session_by_token)
+    def find_session
+      super || find_session_by_token
     end
 
     def find_session_by_token

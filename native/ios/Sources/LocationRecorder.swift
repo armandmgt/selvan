@@ -31,7 +31,9 @@ final class LocationRecorder: NSObject {
     /// recording is actually in progress.
     private var isRecording = false
 
-    override init() {
+    /// `backgroundUpdates: false` is for the hostless test runner, whose
+    /// Info.plist lacks the `location` background mode Core Location asserts on.
+    init(backgroundUpdates: Bool = true) {
         super.init()
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
@@ -41,8 +43,8 @@ final class LocationRecorder: NSObject {
         manager.distanceFilter = kCLDistanceFilterNone
         // We decide when a recording is paused; don't let iOS auto-pause us.
         manager.pausesLocationUpdatesAutomatically = false
-        manager.allowsBackgroundLocationUpdates = true
-        manager.showsBackgroundLocationIndicator = true
+        manager.allowsBackgroundLocationUpdates = backgroundUpdates
+        manager.showsBackgroundLocationIndicator = backgroundUpdates
     }
 
     // MARK: - Lifecycle

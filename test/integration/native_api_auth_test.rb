@@ -123,7 +123,7 @@ class NativeApiAuthTest < ActionDispatch::IntegrationTest
 
   test "a service-account token is refused on native routes" do
     with_probe_routes do
-      token = Session.create!(service_account: true).generate_token_for(:service_account_api)
+      token = Session.create!(kind: :service_account).generate_token_for(:service_account_api)
       get "/probe.json", headers: { "Authorization" => "Bearer #{token}" }
 
       assert_response :unauthorized
@@ -132,7 +132,7 @@ class NativeApiAuthTest < ActionDispatch::IntegrationTest
 
   test "a native token is refused for a service-account session" do
     with_probe_routes do
-      get "/probe.json", headers: bearer_for(Session.create!(service_account: true))
+      get "/probe.json", headers: bearer_for(Session.create!(kind: :service_account))
 
       assert_response :unauthorized
     end
@@ -146,7 +146,7 @@ class NativeApiAuthTest < ActionDispatch::IntegrationTest
   end
 
   test "a service-account token still works on admin routes" do
-    token = Session.create!(service_account: true).generate_token_for(:service_account_api)
+    token = Session.create!(kind: :service_account).generate_token_for(:service_account_api)
     get admin_users_path, headers: { "Authorization" => "Bearer #{token}" }
 
     assert_response :success

@@ -1,6 +1,5 @@
 import CoreLocation
 import Testing
-@testable import Velo
 
 /// Framing the review screen's route preview. The awkward case is a recording
 /// that never moved: its bounding box has no area, and asking a map to fit that

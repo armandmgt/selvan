@@ -2,7 +2,6 @@ import Compression
 import CoreData
 import CoreLocation
 import Testing
-@testable import Velo
 
 /// The handoff is built against the *bundled* Core Data model, so these run on
 /// a real `RecordingStore` (in-memory) rather than stubs: a model version that
@@ -219,7 +218,7 @@ struct UnsentRecordingsTests {
 struct RecordingStoreMigrationTests {
     @Test("a store written by the previous model version migrates in place", arguments: ["Recording", "Recording 2"])
     func migratesFromPreviousVersion(version: String) throws {
-        let momd = try #require(Bundle.main.url(forResource: "Recording", withExtension: "momd"))
+        let momd = try #require(Bundle(for: RecordingStore.self).url(forResource: "Recording", withExtension: "momd"))
         let previous = try #require(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("\(version).mom")))
         let current = try #require(NSManagedObjectModel(contentsOf: momd))
 

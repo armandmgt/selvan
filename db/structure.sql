@@ -597,7 +597,12 @@ CREATE TABLE public.sessions (
     user_agent character varying,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    service_account boolean DEFAULT false NOT NULL
+    kind character varying DEFAULT 'browser'::character varying NOT NULL,
+    oauth_client_id character varying,
+    client_name character varying,
+    scopes character varying[] DEFAULT '{}'::character varying[] NOT NULL,
+    refresh_generation integer DEFAULT 0 NOT NULL,
+    last_used_at timestamp(6) without time zone
 );
 
 
@@ -1296,6 +1301,7 @@ ALTER TABLE ONLY public.gears
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261211100000'),
 ('20261101120000'),
 ('20261024150000'),
 ('20261024140000'),
