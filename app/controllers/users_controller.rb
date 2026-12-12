@@ -4,6 +4,7 @@ class UsersController < ApplicationController
   def show
     @user = Current.user
     @map_privacy_zones = @user.map_privacy_zones.order(:created_at)
+    @sessions = @user.sessions.listed
   end
 
   def update
@@ -13,6 +14,7 @@ class UsersController < ApplicationController
     else
       flash.now[:alert] = "Enregistrement impossible : #{@user.errors.full_messages.to_sentence}."
       @map_privacy_zones = @user.map_privacy_zones.order(:created_at)
+      @sessions = @user.sessions.listed
       render :show, status: :unprocessable_content
     end
   end

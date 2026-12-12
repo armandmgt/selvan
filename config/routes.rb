@@ -39,7 +39,9 @@ Rails.application.routes.draw do
   resource :map_style, only: %i[ show ]
 
   resources :users, only: %i[ new create ]
-  resource :user, only: %i[ show update destroy ]
+  resource :user, only: %i[ show update destroy ] do
+    resources :sessions, only: :destroy, module: :users
+  end
   resources :map_privacy_zones, only: %i[ new create edit update destroy ]
   resource :session, only: %i[ show new create destroy ]
   resource :email_verification, only: %i[ show create ]

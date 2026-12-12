@@ -81,6 +81,8 @@
     <%= link_to "Ajouter une zone", new_map_privacy_zone_path, class: "btn not-prose" %>
   </section>
 
+  <%= render "users/sessions/sessions", sessions: @sessions %>
+
   <section>
     <h2 class="text-error">Zone dangereuse</h2>
 

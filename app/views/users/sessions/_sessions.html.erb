@@ -1,0 +1,19 @@
+<% devices, assistants = sessions.partition(&:browser?) %>
+
+<section id="profile-sessions">
+  <h2>Appareils et assistants</h2>
+
+  <h3>Appareils</h3>
+  <ul id="devices" class="not-prose flex flex-col gap-2 mb-4">
+    <%= render partial: "users/sessions/session", collection: devices %>
+  </ul>
+
+  <h3>Assistants connectés</h3>
+  <% if assistants.any? %>
+    <ul id="assistants" class="not-prose flex flex-col gap-2 mb-4">
+      <%= render partial: "users/sessions/session", collection: assistants %>
+    </ul>
+  <% else %>
+    <p id="assistants" class="text-sm opacity-70">Aucun assistant connecté.</p>
+  <% end %>
+</section>
