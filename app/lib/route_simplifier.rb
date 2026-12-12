@@ -19,7 +19,8 @@ class RouteSimplifier
   MAX_TOLERANCE_DOUBLINGS = 24
   METERS_PER_DEGREE = 111_320.0
 
-  # points: Array<[lon, lat]>. Returns a subset in the original order.
+  # points: Array<[lon, lat, *rest]>. Returns a subset in the original order;
+  # anything after lon and lat (an altitude, say) rides along untouched.
   def self.call(points, max_points: MAX_POINTS)
     new(points, max_points: max_points).call
   end
