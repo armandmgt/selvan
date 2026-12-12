@@ -54,10 +54,12 @@ final class AppTabsController: UIHostingController<AppTabsView>, UINavigationCon
     }
 
     func select(_ tab: AppTab) {
-        switch model.select(tab) {
+        let change = model.select(tab)
+        switch change {
         case .switched: startedNavigator(for: tab)
         case .reselected: navigators[tab]!.rootViewController.popToRootViewController(animated: true)
         }
+        NotificationCenter.default.post(name: .appTabSelected, object: AppTabSelection(tab: tab, change: change))
     }
 
     /// Into a tab never shown yet, `url` becomes the tab's root: starting the
@@ -125,6 +127,32 @@ final class AppTabsController: UIHostingController<AppTabsView>, UINavigationCon
 extension AppTabsController: NativeRouter {
     func route(_ path: String) {
         activeNavigator.route(AppConfig.baseURL.appending(path: path))
+    }
+}
+
+/// Routes into the navigator a native screen lives in.
+struct NavigatorRouter: NativeRouter {
+    weak var navigator: Navigator?
+
+    func route(_ path: String) {
+        navigator?.route(AppConfig.baseURL.appending(path: path))
+    }
+}
+
+extension Notification.Name {
+    /// Posted when a navigator's modal stack is dismissed, by a swipe or by
+    /// Hotwire. Sheets don't send their presenter appearance callbacks, so
+    /// native screens underneath listen for this instead.
+    static let modalStackDidDismiss = Notification.Name("ModalStackDidDismiss")
+}
+
+/// Every navigator's main and modal stack (`Hotwire.config.defaultNavigationController`).
+final class VeloNavigationController: HotwireNavigationController {
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if isBeingDismissed {
+            NotificationCenter.default.post(name: .modalStackDidDismiss, object: self)
+        }
     }
 }
 

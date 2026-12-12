@@ -16,6 +16,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // "Hotwire Native iOS" marker, which is what turbo-rails' `hotwire_native_app?`
         // keys on to hide the web navbar and load native.css.
         Hotwire.config.applicationUserAgentPrefix = "Velo iOS;"
+        Hotwire.config.defaultNavigationController = { VeloNavigationController() }
 
         // Native counterparts to the web's bridge Stimulus controllers.
         Hotwire.registerBridgeComponents([

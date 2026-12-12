@@ -62,6 +62,17 @@ enum FabMode: Equatable {
     }
 }
 
+extension Notification.Name {
+    /// Posted on every tab-bar tap, with an `AppTabSelection` as the object. A
+    /// tab switch doesn't reliably reach the tab's screens as appearance callbacks.
+    static let appTabSelected = Notification.Name("AppTabSelected")
+}
+
+struct AppTabSelection {
+    let tab: AppTab
+    let change: AppTabsModel.SelectionChange
+}
+
 /// Tab selection, FAB mode and the badges as plain state. The hosting
 /// controller feeds it the recording state and acts on what `select` returns.
 @Observable
