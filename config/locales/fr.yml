@@ -278,7 +278,7 @@ fr:
       created_from_activity: "Itinéraire créé à partir de l'activité."
       deleted: "Parcours supprimé."
     from_activity:
-      action: "Créer un itinéraire"
+      action: "Copier en tant qu'itinéraire"
     errors:
       invalid: "Le parcours n'a pas pu être enregistré :"
       activity_not_plannable: "Cette activité ne peut pas servir de base à un itinéraire."

@@ -92,7 +92,7 @@ class Activities::PlannedRoutesControllerTest < ActionDispatch::IntegrationTest
   test "the activity page offers the action on an owned bike activity with a path" do
     get activity_path(@activity)
 
-    assert_select "form[action=?] button", activity_planned_route_path(@activity), text: "Créer un itinéraire"
+    assert_select "form[action=?] button", activity_planned_route_path(@activity), text: "Copier en tant qu'itinéraire"
   end
 
   test "the activity page hides the action for a swim" do
