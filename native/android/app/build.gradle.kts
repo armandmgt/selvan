@@ -81,6 +81,8 @@ android {
         unitTests.all { test ->
             val mode = if (project.hasProperty("roborazzi.record")) "record" else "verify"
             test.systemProperty("roborazzi.test.$mode", "true")
+            // Snapshots render server timestamps in the device zone; pin it so they match on any machine.
+            test.systemProperty("user.timezone", "Europe/Paris")
         }
     }
 }

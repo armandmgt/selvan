@@ -14,7 +14,6 @@ import kotlin.math.roundToInt
  */
 object ActivityFormat {
     private val french = Locale.FRANCE
-    private val paris = ZoneId.of("Europe/Paris")
     private val dateFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", french)
     private const val NBSP = " " // narrow no-break space, French thousands separator and unit gap
 
@@ -57,8 +56,9 @@ object ActivityFormat {
 
     fun cadence(value: Int, running: Boolean): String = "$value ${if (running) "spm" else "rpm"}"
 
-    /** An ISO 8601 timestamp -> `samedi 10 janvier 2026`, in Paris time like the web. */
-    fun date(iso: String): String = dateFormatter.format(OffsetDateTime.parse(iso).atZoneSameInstant(paris))
+    /** An ISO 8601 timestamp in any offset -> `samedi 10 janvier 2026` in [zone]; null when unreadable. */
+    fun date(iso: String, zone: ZoneId = ZoneId.systemDefault()): String? =
+        runCatching { dateFormatter.format(OffsetDateTime.parse(iso).atZoneSameInstant(zone)) }.getOrNull()
 
     private fun decimal(value: Double, fractionDigits: Int): String =
         NumberFormat.getNumberInstance(french).apply {

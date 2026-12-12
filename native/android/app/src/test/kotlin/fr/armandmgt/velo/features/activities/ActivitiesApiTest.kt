@@ -41,6 +41,17 @@ class ActivitiesApiTest {
     }
 
     @Test
+    fun `decodes a UTC timestamp`() {
+        val page = OkHttpActivitiesApi.decode(
+            golden("activities_index_first_page").replace("2026-01-10T09:00:00+01:00", "2026-01-10T08:00:00Z"),
+        )
+
+        val ride = page.activities.first()
+        assertEquals("2026-01-10T08:00:00Z", ride.startTime)
+        assertEquals("Paris · 10 janv. 2026", ActivityFormat.subtitle(ride, java.time.ZoneId.of("Europe/Paris")))
+    }
+
+    @Test
     fun `decodes the following page golden as the last page`() {
         val page = OkHttpActivitiesApi.decode(golden("activities_index_following_page"))
 

@@ -2,6 +2,7 @@ package fr.armandmgt.velo.features.dashboard
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.time.ZoneId
 
 class DashboardFormatTest {
     private fun buckets(vararg distances: Double) =
@@ -85,6 +86,15 @@ class DashboardFormatTest {
         assertEquals("50 km", DashboardFormat.recordDistance(50_000.0))
         assertEquals("54,0 km/h", DashboardFormat.recordSpeed(15.0))
         assertEquals("350%", DashboardFormat.deltaLabel(-350))
+    }
+
+    @Test
+    fun `an awaiting-name row reads its date in the given zone`() {
+        val row = AwaitingName(1, "bike", "2026-01-09T23:30:00Z", distance = 42_000.0)
+
+        assertEquals("10 janv. 2026 · 42 km", DashboardFormat.awaitingNameHeader(row, ZoneId.of("Europe/Paris")))
+        assertEquals("9 janv. 2026 · 42 km", DashboardFormat.awaitingNameHeader(row, ZoneId.of("America/New_York")))
+        assertEquals("10 janv. 2026", DashboardFormat.awaitingNameHeader(row.copy(distance = null), ZoneId.of("Europe/Paris")))
     }
 
     @Test

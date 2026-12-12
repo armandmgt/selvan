@@ -165,7 +165,7 @@ private fun NamePrompts(rows: List<AwaitingName>, state: DashboardState, actions
 private fun NamePrompt(row: AwaitingName, naming: Naming, actions: DashboardActions) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            listOfNotNull(row.startTime.take(10), DashboardFormat.rowDistance(row.distance)).joinToString(" · "),
+            DashboardFormat.awaitingNameHeader(row),
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
