@@ -3,7 +3,7 @@
 json.id activity.id
 json.name activity.name
 json.sport activity.sport
-json.start_time activity.start_time.in_time_zone("Europe/Paris").iso8601
+json.start_time activity.start_time.utc.iso8601
 json.location activity.location
 json.distance activity.distance&.to_f
 json.moving_time activity.active_time_duration.to_i

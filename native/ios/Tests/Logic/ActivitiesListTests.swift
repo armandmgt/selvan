@@ -47,10 +47,10 @@ struct ActivitiesPageDecodingTests {
         #expect(page == ActivitiesPage(activities: [], nextPage: nil))
     }
 
-    @Test("a UTC timestamp is the same instant")
-    func utcTimestamp() throws {
+    @Test("an offset timestamp is the same instant")
+    func offsetTimestamp() throws {
         let json = try String(decoding: golden("activities_index_first_page"), as: UTF8.self)
-            .replacingOccurrences(of: "2026-01-10T09:00:00+01:00", with: "2026-01-10T08:00:00Z")
+            .replacingOccurrences(of: "2026-01-10T08:00:00Z", with: "2026-01-10T09:00:00+01:00")
         let ride = try #require(ActivitiesPage.decode(Data(json.utf8)).activities.first)
 
         #expect(ActivityFormat.subtitle(ride, timeZone: TimeZone(identifier: "Europe/Paris")!) == "Paris · 10 janv. 2026")
