@@ -19,3 +19,6 @@ Velo/RenderJsonBody:
   Exclude:
     # Path configuration for the native shells, not a native-screen body.
     - "app/controllers/configurations_controller.rb"
+    # MCP renders for a language model, not a native screen (ADR 0010).
+    - "app/controllers/mcp_controller.rb"
+    - "app/controllers/mcp/**/*.rb"

@@ -1,0 +1,14 @@
+# Assistants connectés for the MCP tests (mcp_call). Browser sessions are created per test.
+assistant_read:
+  user: one
+  kind: assistant
+  oauth_client_id: https://assistant.example/oauth/client.json
+  client_name: Assistant de test
+  scopes: ["read"]
+
+assistant_write:
+  user: one
+  kind: assistant
+  oauth_client_id: https://assistant.example/oauth/client.json
+  client_name: Assistant de test
+  scopes: ["read", "planned_routes:write"]

@@ -9,6 +9,7 @@ gem "image_processing", "~> 2.3"
 gem "importmap-rails"
 gem "jbuilder"
 gem "kamal", require: false
+gem "mcp", "~> 1.13"
 gem "pagy", "~> 43.8"
 gem "pg", "~> 1.7"
 gem "propshaft"
@@ -44,7 +45,6 @@ end
 
 group :development do
   gem "hotwire-spark"
-  gem "rails-mcp-server"
   gem "web-console"
 end
 

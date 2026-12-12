@@ -55,10 +55,14 @@ class User < ApplicationRecord
   # offered: Strava's own estimate is opaque and often optimistic, so the rider
   # decides whether to adopt it.
   def suggested_ftp
-    best = BestEffort.kept.where(distance: "power_20m").joins(:activity)
+    best = best_recent_20_minute_power
+    (best * FTP_SUGGESTION_RATIO).round if best
+  end
+
+  def best_recent_20_minute_power
+    BestEffort.kept.where(distance: "power_20m").joins(:activity)
       .where(activities: { user_id: id, start_time: FTP_SUGGESTION_WINDOW.ago.. })
       .maximum(:average_power)
-    (best * FTP_SUGGESTION_RATIO).round if best
   end
 
   # Name to greet/display the user with. Falls back to a cleaned,

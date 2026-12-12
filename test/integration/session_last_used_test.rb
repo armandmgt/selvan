@@ -5,7 +5,7 @@ class SessionLastUsedTest < ActionDispatch::IntegrationTest
 
   test "a cookie request stamps last_used_at at most once an hour" do
     login(@user)
-    session = @user.sessions.sole
+    session = @user.sessions.browser.sole
     session.update_columns(last_used_at: nil)
 
     get root_path

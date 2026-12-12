@@ -10,6 +10,10 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
+  # MCP for Assistants connectés (ADR 0012, docs/mcp.md).
+  match "mcp" => "mcp#create", via: %i[post get delete], as: :mcp
+  get ".well-known/oauth-protected-resource/mcp" => "mcp/protected_resources#show", as: :mcp_protected_resource
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

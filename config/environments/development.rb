@@ -49,6 +49,9 @@ Rails.application.configure do
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
+  # The issuer and resource identifiers the MCP endpoint advertises; its host is the only non-loopback Host /mcp accepts.
+  config.x.origin = "http://localhost:3000"
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
