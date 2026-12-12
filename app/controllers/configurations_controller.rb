@@ -44,6 +44,21 @@ class ConfigurationsController < ApplicationController
     { patterns: [ "^/planned_routes(/|$)" ], properties: { tab: "planned_routes" } }
   ].freeze
 
+  # Every page a signed-out user can reach. In the login screen, the native
+  # shells treat a proposal to any other page as "the user is now signed in":
+  # they swap the cookie for a token and switch to the tabs instead of
+  # rendering that page behind the login screen.
+  UNAUTHENTICATED_PATTERNS = [
+    "^/session/new(\\?|$)",
+    "^/users/new(\\?|$)",
+    "^/passwords(/|\\?|$)",
+    "^/email_verification(\\?|$)",
+    "^/privacy(\\?|$)",
+    "^/support(\\?|$)",
+    "^/a/",
+    "^/r/"
+  ].freeze
+
   # Full-screen maps: a downward drag pans the map, it must not reload the page.
   MAP_PATTERNS = [ "^/heatmap(\\?|$)" ].freeze
 
@@ -75,7 +90,8 @@ class ConfigurationsController < ApplicationController
           *TAB_RULES,
           { patterns: MAP_PATTERNS, properties: { pull_to_refresh_enabled: false } },
           { patterns: MODAL_PATTERNS, properties: { context: "modal", pull_to_refresh_enabled: false } },
-          { patterns: [ "/session/new$", "/users/new$" ], properties: AUTH_OVERRIDE }
+          { patterns: [ "/session/new$", "/users/new$" ], properties: AUTH_OVERRIDE },
+          { patterns: UNAUTHENTICATED_PATTERNS, properties: { unauthenticated: true } }
         ]
       }
     end
@@ -98,7 +114,8 @@ class ConfigurationsController < ApplicationController
           *TAB_RULES,
           { patterns: MAP_PATTERNS, properties: { pull_to_refresh_enabled: false } },
           { patterns: MODAL_PATTERNS, properties: { context: "modal", pull_to_refresh_enabled: false } },
-          { patterns: [ "/session/new$", "/users/new$" ], properties: AUTH_OVERRIDE }
+          { patterns: [ "/session/new$", "/users/new$" ], properties: AUTH_OVERRIDE },
+          { patterns: UNAUTHENTICATED_PATTERNS, properties: { unauthenticated: true } }
         ]
       }
     end

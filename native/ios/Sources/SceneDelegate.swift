@@ -5,16 +5,24 @@ import UIKit
 /// The window root follows `AuthSession.state`: the tabs when signed in, the
 /// unauthenticated navigator (start location `/session/new`) when signed out,
 /// the update screen on a 426. A stored token opens straight on the tabs.
-/// Without one, the sign-in page's `bridge--authentication` connect message
-/// (`AuthenticationComponent`) exchanges the webview cookie for a token, which
-/// signs in. A still-valid cookie redirects `/session/new` straight there, so
-/// cookie-only installs migrate silently. On logout, the path configuration
-/// marks `/session/new` with `is_after_sign_out_path: true`; intercepting that
-/// proposal signs out locally.
+/// Without one, the login screen rejects the first proposal to a page the path
+/// configuration doesn't mark `unauthenticated` (the redirect after a
+/// successful sign-in) and exchanges the webview cookie for a token instead,
+/// which signs in. Authenticated pages that load without a proposal (a
+/// still-valid cookie redirecting `/session/new` server-side, so cookie-only
+/// installs migrate silently) sign in through the `bridge--authentication`
+/// connect message (`AuthenticationComponent`). On logout, the path
+/// configuration marks `/session/new` with `is_after_sign_out_path: true`;
+/// intercepting that proposal signs out locally.
 class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
     var window: UIWindow?
 
-    private lazy var unauthenticatedNavigator = Navigator(
+    var signIn: () async -> Void = { _ = await AuthSession.shared.signIn() }
+    private(set) var signInTask: Task<Void, Never>?
+    private var signingInView: UIView?
+    var isSigningIn: Bool { signingInView != nil }
+
+    private(set) lazy var unauthenticatedNavigator = Navigator(
         configuration: .init(
             name: "unauthenticated",
             startLocation: AppConfig.baseURL.appendingPathComponent("session/new")
@@ -57,6 +65,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
         let fromTabBar = navigator !== unauthenticatedNavigator
         if isSignOut && fromTabBar {
             Task { await AuthSession.shared.signOutLocally() }
+            return .reject
+        }
+
+        if !fromTabBar, proposal.properties["unauthenticated"] as? Bool != true {
+            signInPastLogin()
             return .reject
         }
 
@@ -103,6 +116,34 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
     }
 
     // MARK: Auth transitions
+
+    /// Covers the login page while the cookie is exchanged. On success the
+    /// root has already switched to the tabs; on failure the login page is
+    /// usable again (a 426 shows the update screen instead).
+    private func signInPastLogin() {
+        guard signingInView == nil else { return }
+        let root = unauthenticatedNavigator.rootViewController.view!
+        let overlay = UIView(frame: root.bounds)
+        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        overlay.backgroundColor = .systemBackground
+        overlay.accessibilityIdentifier = "signing-in"
+        let spinner = UIActivityIndicatorView(style: .large)
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        spinner.startAnimating()
+        overlay.addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: overlay.centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: overlay.centerYAnchor),
+        ])
+        root.addSubview(overlay)
+        signingInView = overlay
+
+        signInTask = Task { @MainActor [weak self] in
+            await self?.signIn()
+            overlay.removeFromSuperview()
+            self?.signingInView = nil
+        }
+    }
 
     private func show(_ state: AuthState) {
         switch state {

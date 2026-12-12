@@ -65,7 +65,10 @@ identifier `fr.armandmgt.velo`.
   both `allow_unauthenticated_access`). `MODAL_PATTERNS` (routes ending in
   `/new` or `/edit`) present modally; `AUTH_PATTERNS` (`/session/new`,
   `/users/new`) disable pull-to-refresh; everything else pushes onto the
-  native nav stack. Android rules additionally route every URL to
+  native nav stack. `UNAUTHENTICATED_PATTERNS` mark every page a signed-out
+  user can reach (`unauthenticated: true`); in the login screen, a proposal to
+  any other page means sign-in succeeded, so the shells cancel it, show a
+  spinner and exchange the cookie for a token instead of rendering it. Android rules additionally route every URL to
   `hotwire://fragment/web`.
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,

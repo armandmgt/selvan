@@ -36,6 +36,13 @@
         "pull_to_refresh_enabled": false,
         "is_after_sign_out_path": true
       }
+    },
+    {
+      "patterns": [
+        "^/session/new(\\?|$)", "^/users/new(\\?|$)", "^/passwords(/|\\?|$)", "^/email_verification(\\?|$)",
+        "^/privacy(\\?|$)", "^/support(\\?|$)", "^/a/", "^/r/"
+      ],
+      "properties": { "unauthenticated": true }
     }
   ]
 }

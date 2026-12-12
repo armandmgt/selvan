@@ -17,6 +17,26 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
     assert_map_settings body["settings"]
   end
 
+  test "both platforms mark the pages a signed-out user can visit as unauthenticated" do
+    signed_out_paths = %w[
+      /session/new /users/new /passwords/new /passwords/abc123/edit /email_verification
+      /privacy /support /a/abc123 /r/abc123
+    ]
+    signed_in_paths = %w[/ /activities /activities/42 /planned_routes /planned_routes/new]
+
+    { ios_configuration_path => "ios", android_configuration_path => "android" }.each do |path, platform|
+      get path
+      rules = response.parsed_body["rules"]
+
+      signed_out_paths.each do |location|
+        assert unauthenticated?(rules, location), "#{platform}: #{location} must be marked unauthenticated"
+      end
+      signed_in_paths.each do |location|
+        assert_not unauthenticated?(rules, location), "#{platform}: #{location} must not be marked unauthenticated"
+      end
+    end
+  end
+
   test "android_v1 returns path configuration without authentication" do
     get android_configuration_path
 
@@ -33,6 +53,13 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # Properties accumulate top-down, so the last matching rule that sets the key wins.
+    def unauthenticated?(rules, location)
+      rules.select { |rule| rule["patterns"].any? { |pattern| Regexp.new(pattern).match?(location) } }
+        .filter_map { |rule| rule["properties"]["unauthenticated"] }
+        .last == true
+    end
+
     # The heatmap is a full-screen map: dragging down must pan it, not reload it.
     def assert_heatmap_disables_pull_to_refresh(rules)
       heatmap = rules.rindex do |rule|

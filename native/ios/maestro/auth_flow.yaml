@@ -5,10 +5,11 @@ tags:
 ---
 # At cold start the window root is an *unauthenticated* navigator pointing
 # straight at /session/new. The tab bar is not part of the view hierarchy
-# yet; it's only swapped in after the layout renders `sessions/meta` (whose
-# `bridge--authentication` controller fires the "connect" message → native
-# `AuthenticationComponent` posts `.didSignIn` → `SceneDelegate` swaps the
-# root to `HotwireTabBarController`).
+# yet. Submitting the login proposes the redirect to `/`, which the path
+# configuration doesn't mark `unauthenticated`: `SceneDelegate` rejects it,
+# covers the login page with a spinner and exchanges the cookie for a token,
+# which swaps the root to the tabs. The web dashboard never renders inside
+# the login screen (#161).
 - launchApp:
     clearState: true
     clearKeychain: true
