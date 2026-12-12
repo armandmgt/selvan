@@ -275,9 +275,13 @@ fr:
       created: "Parcours créé avec succès."
       updated: "Parcours mis à jour."
       copied: "Itinéraire enregistré comme nouvel itinéraire."
+      created_from_activity: "Itinéraire créé à partir de l'activité."
       deleted: "Parcours supprimé."
+    from_activity:
+      action: "Copier en tant qu'itinéraire"
     errors:
       invalid: "Le parcours n'a pas pu être enregistré :"
+      activity_not_plannable: "Cette activité ne peut pas servir de base à un itinéraire."
       no_route: "Aucun itinéraire possible entre ces points pour ce sport."
       routing_failed: "Impossible de calculer l'itinéraire. Réessayez dans un instant."
       need_two_waypoints: "Ajoutez au moins deux étapes pour calculer un itinéraire."

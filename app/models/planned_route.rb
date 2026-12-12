@@ -24,6 +24,10 @@ class PlannedRoute < ApplicationRecord
   MAX_TAGS = 10
   MAX_TAG_LENGTH = 30
 
+  # A route seeded from a recorded track (GPX import, an activity) starts with
+  # this many waypoints at most, so it stays easy to edit in the planner.
+  MAX_SEEDED_WAYPOINTS = 20
+
   enum :sport, ROUTABLE_SPORTS.index_by(&:itself)
   enum :visibility, %i[private shareable public].index_by(&:itself), prefix: true
 
@@ -63,6 +67,23 @@ class PlannedRoute < ApplicationRecord
 
   def sport_icon_name
     { cycling: "bike", running: "sport-shoe", other: "zap" }.fetch(sport_category)
+  end
+
+  # points: Array<[lon, lat]> of a recorded track.
+  def self.seed_waypoints(points)
+    RouteSimplifier.call(points, max_points: MAX_SEEDED_WAYPOINTS)
+  end
+
+  # Raises BRouterClient::NoRouteFound / BRouterClient::Error; saves nothing.
+  def route!
+    result = RoutePlanner.new(sport: sport, waypoints: waypoints).call
+    assign_attributes(
+      path: result.path_wkt,
+      distance_meters: result.distance_meters,
+      elevation_gain_meters: result.elevation_gain_meters,
+      elevation_samples: result.elevation_samples,
+      routing_profile: result.profile
+    )
   end
 
   def shareable_link?
