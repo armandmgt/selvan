@@ -196,7 +196,7 @@ class NativeApiAuthTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "no-store", response.headers["Cache-Control"]
     body = response.parsed_body
-    assert_equal @user.sessions.sole, Session.find_by_native_api_token(body["token"])
+    assert_equal @user.sessions.browser.sole, Session.find_by_native_api_token(body["token"])
     assert_equal({ "id" => @user.id, "email_address" => @user.email_address }, body["user"])
   end
 
