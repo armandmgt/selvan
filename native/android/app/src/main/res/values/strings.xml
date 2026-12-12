@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Velo</string>
+    <string name="signing_in">Connexion en cours</string>
     <string name="menu_open">Menu</string>
     <string name="update_required_title">Mise à jour nécessaire</string>
     <string name="update_required_message">Cette version de l\'application n\'est plus prise en charge. Mettez-la à jour pour continuer.</string>

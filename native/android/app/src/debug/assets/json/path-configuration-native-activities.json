@@ -34,6 +34,13 @@
       }
     },
     {
+      "patterns": [
+        "^/session/new(\\?|$)", "^/users/new(\\?|$)", "^/passwords(/|\\?|$)", "^/email_verification(\\?|$)",
+        "^/privacy(\\?|$)", "^/support(\\?|$)", "^/a/", "^/r/"
+      ],
+      "properties": { "unauthenticated": true }
+    },
+    {
       "patterns": ["^/activities$"],
       "properties": { "uri": "hotwire://fragment/activities_list", "pull_to_refresh_enabled": false }
     }

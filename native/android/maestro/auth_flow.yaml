@@ -6,9 +6,11 @@ tags:
 # Android mirror of native/ios/maestro/auth_flow.yaml. At cold start the task
 # root is the unauthenticated LoginActivity (a single Hotwire fragment pointed
 # at /session/new); there is no bottom nav yet. Submitting the pre-filled dev
-# login fires the layout's `bridge--authentication` "connect" message, which
-# AuthenticationComponent turns into a swap to MainActivity (the bottom-nav
-# shell), finishing LoginActivity so it leaves the back stack.
+# login proposes the redirect to `/`, which the path configuration doesn't mark
+# `unauthenticated`: SignInRouteDecisionHandler cancels it, LoginActivity shows
+# a spinner and exchanges the cookie for a token, then swaps to MainActivity
+# (the bottom-nav shell). The web dashboard never renders inside the login
+# screen (#161).
 - launchApp:
     clearState: true
     stopApp: true

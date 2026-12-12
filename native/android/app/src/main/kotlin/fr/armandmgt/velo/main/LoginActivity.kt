@@ -3,27 +3,34 @@ package fr.armandmgt.velo.main
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import dev.hotwire.navigation.activities.HotwireActivity
 import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.util.applyDefaultImeWindowInsets
 import fr.armandmgt.velo.BuildConfig
 import fr.armandmgt.velo.R
 import fr.armandmgt.velo.VeloApplication
+import kotlinx.coroutines.launch
 
 /**
  * Unauthenticated root. Mirrors the iOS shell's `unauthenticatedNavigator`:
- * a single Hotwire fragment that starts at `/session/new`. When the
- * `bridge--authentication` controller (mounted by the Rails layout's
- * `sessions/_meta` partial for authenticated users) fires its "connect"
- * message, the [fr.armandmgt.velo.bridge.AuthenticationComponent] swaps in
- * [MainActivity] and finishes this one.
+ * a single Hotwire fragment that starts at `/session/new`. Once sign-in
+ * succeeds, [SignInRouteDecisionHandler] cancels the redirect past the auth
+ * wall and calls [signInPastLogin]. The `bridge--authentication` "connect"
+ * ([fr.armandmgt.velo.bridge.AuthenticationComponent]) covers authenticated
+ * pages that load without a proposal, e.g. a still-valid cookie redirecting
+ * `/session/new` server-side.
  */
-class LoginActivity : HotwireActivity() {
+class LoginActivity : HotwireActivity(), SignInHost {
+    private lateinit var signingIn: View
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
         findViewById<View>(R.id.login_nav_host).applyDefaultImeWindowInsets()
+        signingIn = findViewById(R.id.signing_in)
 
         // A stored token goes straight to the tabs; a fresh sign-in (or an
         // upgrader whose webview cookie was still valid) lands here once the
@@ -35,11 +42,25 @@ class LoginActivity : HotwireActivity() {
         )
     }
 
+    // On success the auth state swaps this activity for the tabs, so the
+    // loading state only has to be removed when the exchange fails.
+    override fun signInPastLogin() {
+        if (signingIn.isVisible) return
+        signingIn.isVisible = true
+        lifecycleScope.launch {
+            if (!(application as VeloApplication).authSession.signIn()) signingIn.isVisible = false
+        }
+    }
+
     override fun navigatorConfigurations() = listOf(
         NavigatorConfiguration(
-            name = "unauthenticated",
+            name = NAVIGATOR,
             startLocation = "${BuildConfig.BASE_URL}/session/new",
             navigatorHostId = R.id.login_nav_host
         )
     )
+
+    companion object {
+        const val NAVIGATOR = "unauthenticated"
+    }
 }
