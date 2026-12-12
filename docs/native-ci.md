@@ -10,7 +10,16 @@ Implements #49 (`mise run test`), #50 (CI jobs and required checks) and #53
 | Android | `cd native/android && mise run test` | `./gradlew :app:testDebugUnitTest`: every JVM test, Robolectric and Roborazzi (verify mode) included |
 | iOS | `cd native/ios && mise run test` | `scripts/test.sh`: `xcodegen generate`, then `xcodebuild test` on the pinned simulator |
 
-Both exit non-zero on any failure. `mise run test:record` re-records snapshots
+Both exit non-zero on any failure.
+
+**iOS test bundles (#51).** The Velo scheme runs two bundles:
+
+- `VeloLogicTests` (`native/ios/Tests/Logic/`) is hostless. It compiles the logic
+  sources it covers straight into the bundle (listed in `project.yml`), so it
+  never launches the app: no Hotwire shell, no `localhost:3000`. A new logic test
+  that reaches a new source file adds that file to the target's `includes`.
+- `VeloSnapshotTests` (`native/ios/Tests/Snapshots/`) stays hosted by the app,
+  so image snapshots render in the environment they were recorded in. `mise run test:record` re-records snapshots
 (Roborazzi PNGs on Android, `__Snapshots__/` on iOS); review and commit the diff.
 
 **iOS pins.** Xcode is in `native/ios/.xcode-version`; the simulator (device and
@@ -20,7 +29,7 @@ list of available ones when it is missing. Change the pins and re-record togethe
 
 **iOS snapshots** (swift-snapshot-testing): `.dump` text snapshots are strict
 everywhere. Image snapshots go through `ImageSnapshots.assert`
-(`native/ios/Tests/SnapshotSupport.swift`): strict only when Xcode and the
+(`native/ios/Tests/Snapshots/SnapshotSupport.swift`): strict only when Xcode and the
 simulator match the pins, otherwise skipped with a warning on stderr. Setting
 `VELO_SIM_UDID` runs on another simulator (and so skips image snapshots).
 
@@ -47,7 +56,8 @@ for `main` (or Settings > Rules > Rulesets):
       (skipped jobs would block merges; the iOS gate stays informational until #51).
 - [ ] Merge the workflow change first and let it run once on a PR, so the check
       names appear in the picker.
-- [ ] When #51 lands, add `native-ios-gate` to the required checks.
+- [ ] Once `native-ios` has ten consecutive green runs after #51, add
+      `native-ios-gate` to the required checks.
 
 CLI equivalent (review before running):
 

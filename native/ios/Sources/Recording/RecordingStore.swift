@@ -22,7 +22,7 @@ final class RecordingStore {
     /// store plus in-memory test stores), Core Data can't resolve which entity
     /// `RecordingSession(context:)` means and inserts nil.
     private static let model: NSManagedObjectModel = {
-        guard let modelURL = Bundle.main.url(forResource: "Recording", withExtension: "momd"),
+        guard let modelURL = Bundle(for: RecordingStore.self).url(forResource: "Recording", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: modelURL) else {
             fatalError("[RecordingStore] Recording.momd not found in bundle")
         }

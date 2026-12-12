@@ -16,7 +16,7 @@ tags:
 # - reopening a review for a recording that already uploaded: that needs the
 #   store from before the 201 restored after it, which Maestro can't do;
 # - upgrading over a store from an earlier model version: that needs the previous
-#   build installed first. RecordingStoreMigrationTests covers it in VeloTests.
+#   build installed first. RecordingStoreMigrationTests covers it in VeloLogicTests.
 - launchApp:
     clearState: true
     clearKeychain: true

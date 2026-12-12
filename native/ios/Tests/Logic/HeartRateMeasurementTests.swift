@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Velo
 
 /// Decoding the strap's Heart Rate Measurement notifications, and the rule that
 /// decides whether a point may carry the latest reading. Mirrors the Android

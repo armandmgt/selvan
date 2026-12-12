@@ -1,6 +1,5 @@
 import CoreLocation
 import Testing
-@testable import Velo
 
 /// The pause automatique rules: enter after ten still seconds,
 /// leave on fifteen metres of displacement, and never override an explicit
