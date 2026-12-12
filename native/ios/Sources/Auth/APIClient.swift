@@ -47,6 +47,14 @@ actor APIClient {
         return request
     }
 
+    /// `DELETE /session` once, without the 401 re-exchange or following the
+    /// redirect to the sign-in page. Failures are ignored.
+    func endSession() async {
+        var request = request("session")
+        request.httpMethod = "DELETE"
+        _ = try? await send(request, token: store.read(), delegate: NoRedirects())
+    }
+
     func data(for request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let token = store.read()
         var (data, response) = try await send(request, token: token)
@@ -77,7 +85,7 @@ actor APIClient {
         return (data, response)
     }
 
-    private func send(_ request: URLRequest, token: String?) async throws -> (Data, HTTPURLResponse) {
+    private func send(_ request: URLRequest, token: String?, delegate: URLSessionTaskDelegate? = nil) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         if let token {
@@ -85,8 +93,19 @@ actor APIClient {
         }
         // Bearer only: the webview cookie must not ride along.
         request.httpShouldHandleCookies = false
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await session.data(for: request, delegate: delegate)
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         return (data, http)
+    }
+}
+
+private final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest
+    ) async -> URLRequest? {
+        nil
     }
 }

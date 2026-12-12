@@ -62,7 +62,7 @@ enum FabMode: Equatable {
     }
 }
 
-/// Tab selection, FAB mode and the unsent badge as plain state. The hosting
+/// Tab selection, FAB mode and the badges as plain state. The hosting
 /// controller feeds it the recording state and acts on what `select` returns.
 @Observable
 final class AppTabsModel {
@@ -75,6 +75,8 @@ final class AppTabsModel {
     private(set) var selection: AppTab = .dashboard
     var isRecording = false
     var unsentCount = 0
+    /// The web's "sorties à nommer" count, sent over the `notification-count` bridge.
+    var notificationCount = 0
 
     @discardableResult
     func select(_ tab: AppTab) -> SelectionChange {
@@ -90,6 +92,11 @@ final class AppTabsModel {
         case .activities: return .newActivity
         case .plannedRoutes: return .newRoute
         }
+    }
+
+    /// The tab bar badge; 0 hides it.
+    func badge(for tab: AppTab) -> Int {
+        tab == .dashboard ? notificationCount : 0
     }
 
     /// The unsent-recordings count shown on the Record button, `nil` when hidden.

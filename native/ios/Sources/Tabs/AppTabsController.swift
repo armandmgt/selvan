@@ -5,7 +5,7 @@ import UIKit
 /// The authenticated root: a SwiftUI `TabView` the app owns, each tab hosting a
 /// Hotwire `Navigator`, so a tab can later become a native screen. Rebuilt on
 /// every sign-in, which gives fresh navigators.
-final class AppTabsController: UIHostingController<AppTabsView> {
+final class AppTabsController: UIHostingController<AppTabsView>, UINavigationControllerDelegate {
     let model: AppTabsModel
     private let navigators: [AppTab: Navigator]
 
@@ -26,6 +26,9 @@ final class AppTabsController: UIHostingController<AppTabsView> {
         ))
         weakSelf = self
 
+        for navigator in navigators.values {
+            navigator.rootViewController.delegate = self
+        }
         syncRecordingState()
         for name in [Notification.Name.recordingStateDidChange, .unsentRecordingsDidChange] {
             NotificationCenter.default.addObserver(
@@ -75,6 +78,19 @@ final class AppTabsController: UIHostingController<AppTabsView> {
         navigator.modalRootViewController.isModalInPresentation = true
     }
 
+    /// The "⋯" goes on each tab's root only. Modals live in the navigator's
+    /// separate modal stack, which never gets this delegate.
+    func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
+        let item = viewController.navigationItem
+        guard viewController === navigationController.viewControllers.first,
+              item.rightBarButtonItems?.contains(where: { $0.tag == GlobalMenu.barButtonTag }) != true else { return }
+
+        let button = GlobalMenu.barButton(router: self) {
+            Task { await AuthSession.shared.signOut() }
+        }
+        item.setBridgeRightBarButton(button, tag: GlobalMenu.barButtonTag)
+    }
+
     @objc private func syncRecordingState() {
         model.isRecording = RecordingController.shared.isActive
         model.unsentCount = RecordingController.shared.unsentRecordingCount
@@ -106,6 +122,12 @@ final class AppTabsController: UIHostingController<AppTabsView> {
     }
 }
 
+extension AppTabsController: NativeRouter {
+    func route(_ path: String) {
+        activeNavigator.route(AppConfig.baseURL.appending(path: path))
+    }
+}
+
 struct AppTabsView: View {
     let model: AppTabsModel
     let navigators: [AppTab: Navigator]
@@ -125,6 +147,7 @@ struct AppTabsView: View {
                             .padding(.bottom, 12)
                     }
                     .tabItem { Label(tab.title, systemImage: tab.systemImage) }
+                    .badge(model.badge(for: tab))
                     .tag(tab)
             }
         }

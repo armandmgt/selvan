@@ -2,8 +2,8 @@ import UIKit
 
 extension UINavigationItem {
     /// Inserts/replaces/removes a right bar button identified by `tag`, leaving
-    /// buttons owned by other bridge components untouched. Lets navbar-buttons
-    /// (overflow) and notification-count (bell) coexist on the same nav bar.
+    /// buttons owned by others untouched. Lets a screen's own navbar-buttons
+    /// action and the tab root's global menu coexist on the same nav bar.
     func setBridgeRightBarButton(_ item: UIBarButtonItem?, tag: Int) {
         var items = rightBarButtonItems ?? []
         items.removeAll { $0.tag == tag }

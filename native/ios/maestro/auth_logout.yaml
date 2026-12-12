@@ -3,7 +3,7 @@ name: Logout returns to unauthenticated root
 tags:
   - regression
 ---
-# Sign in, then sign out via the top-bar overflow menu. After logout the
+# Sign in, then sign out via the app-drawn "⋯" menu on the tab root. After logout the
 # tab bar must be gone and the login form must be back. The pivot is the
 # `is_after_sign_out_path: true` path-property on /session/new: when a
 # tab-bar navigator proposes a visit there, the `SceneDelegate` rejects
@@ -23,21 +23,15 @@ tags:
     timeout: 10000
 - assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
 
-# Overflow menu is rendered natively as the trailing "More" UIBarButtonItem
-# (the `bridge--navbar-buttons` Stimulus controller forwards the items). Match
-# it by its "More" accessibility label — far steadier than a nav-bar point,
-# which sat just above the button — then pick Se déconnecter from the menu.
-- tapOn: "More"
+# The "⋯" on the tab root (GlobalMenu, accessibility label "Menu") opens the
+# global menu; Se déconnecter ends the session natively.
+- tapOn: "Menu"
 - tapOn: "Se déconnecter"
 
 # Back at the unauthenticated root: login form is visible, tab bar is gone,
-# and the top-bar overflow menu is gone too (the navbar partial only renders
-# for authenticated users, so the `bridge--navbar-buttons` controller
-# never fires here).
+# and so is the "⋯" menu.
 - assertVisible: "Connexion"
 - assertNotVisible: "Tableau de bord"
 - assertNotVisible: "Activités"
 - assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
-# The overflow ("More") UIBarButtonItem has no accessibility identifier on
-# iOS — match by accessibility label instead via `text:`.
-- assertNotVisible: "More"
+- assertNotVisible: "Menu"

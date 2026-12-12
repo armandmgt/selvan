@@ -129,6 +129,35 @@ struct AuthSessionTests {
         #expect(await auth.signIn() == false)
         #expect(auth.state == .updateRequired)
     }
+
+    @Test("signing out deletes the server session once, then signs out locally")
+    func signOut() async throws {
+        let (auth, store, cookies) = makeSession()
+        let recorder = StubURLProtocol.stub { _ in (401, Data()) }
+
+        await auth.signOut()
+
+        let request = try #require(recorder.requests.first)
+        #expect(recorder.requests.count == 1)
+        #expect(request.httpMethod == "DELETE")
+        #expect(request.url?.path == "/session")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer old")
+        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+        #expect(store.read() == nil)
+        #expect(cookies.cleared)
+        #expect(auth.state == .signedOut)
+    }
+
+    @Test("signing out still signs out locally when the server fails")
+    func signOutServerError() async {
+        let (auth, store, _) = makeSession()
+        StubURLProtocol.stub { _ in (500, Data()) }
+
+        await auth.signOut()
+
+        #expect(store.read() == nil)
+        #expect(auth.state == .signedOut)
+    }
 }
 
 @Suite("Session exchange JSON")

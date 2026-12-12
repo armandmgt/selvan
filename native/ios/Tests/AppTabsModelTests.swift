@@ -59,6 +59,20 @@ struct AppTabsModelTests {
         #expect(model.unsentBadge == nil)
     }
 
+    @Test("the web's notification count badges the Tableau de bord tab only")
+    func notificationBadge() {
+        let model = AppTabsModel()
+        #expect(model.badge(for: .dashboard) == 0)
+
+        model.notificationCount = 3
+        #expect(model.badge(for: .dashboard) == 3)
+        #expect(model.badge(for: .activities) == 0)
+        #expect(model.badge(for: .plannedRoutes) == 0)
+
+        model.notificationCount = 0
+        #expect(model.badge(for: .dashboard) == 0)
+    }
+
     @Test("path-configuration tab names map to tabs")
     func tabNames() {
         #expect(AppTab(rawValue: "dashboard") == .dashboard)
