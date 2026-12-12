@@ -3,7 +3,9 @@ class BRouterClient
 
   base_uri "https://brouter.de"
   headers "User-Agent" => "Velo"
-  default_timeout 15
+  # Worst case stays under the 30 s Thruster / kamal-proxy cut (ADR 0012).
+  open_timeout 5
+  read_timeout 20
 
   class Error < StandardError; end
   class NoRouteFound < Error; end

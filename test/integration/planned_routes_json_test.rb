@@ -122,6 +122,20 @@ class PlannedRoutesJsonTest < ActionDispatch::IntegrationTest
     assert_equal "routing_failed", response.parsed_body.dig("error", "code")
   end
 
+  test "BRouter open and read timeouts are 502 routing_failed" do
+    [ Net::OpenTimeout, Net::ReadTimeout ].each do |timeout|
+      stub_request(:get, %r{\Ahttps://brouter\.de/brouter}).to_raise(timeout)
+
+      post preview_planned_routes_path(format: :json),
+           params: { sport: "bike", waypoints: WAYPOINTS }.to_json, headers: @json
+      assert_error :bad_gateway, "routing_failed"
+
+      post planned_routes_path(format: :json),
+           params: { planned_route: { name: "X", sport: "bike", waypoints: WAYPOINTS } }.to_json, headers: @json
+      assert_error :bad_gateway, "routing_failed"
+    end
+  end
+
   # update
 
   test "update renames without re-routing" do
