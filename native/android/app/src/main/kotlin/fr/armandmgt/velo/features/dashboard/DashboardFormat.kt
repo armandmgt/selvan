@@ -1,6 +1,8 @@
 package fr.armandmgt.velo.features.dashboard
 
+import fr.armandmgt.velo.features.activities.ActivityFormat
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -87,6 +89,11 @@ object DashboardFormat {
     fun recordElevation(meters: Double) = "${meters.toInt()} m"
 
     fun recordSpeed(metersPerSecond: Double) = String.format(Locale.FRANCE, "%.1f km/h", metersPerSecond * 3.6)
+
+    /** `10 janv. 2026 · 42 km`: dated like the Activités list. */
+    fun awaitingNameHeader(row: AwaitingName, zone: ZoneId = ZoneId.systemDefault()): String =
+        listOfNotNull(ActivityFormat.date(row.startTime, zone).takeIf { it.isNotEmpty() }, rowDistance(row.distance))
+            .joinToString(" · ")
 
     /** `12,3 km · 1h05 · 340 m D+`: a row's figures. */
     fun rowDistance(meters: Double?) = meters?.let { "${(it / 1000.0).roundToInt()} km" }

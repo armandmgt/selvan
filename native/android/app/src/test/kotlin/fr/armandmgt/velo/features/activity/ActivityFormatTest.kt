@@ -3,6 +3,7 @@ package fr.armandmgt.velo.features.activity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.ZoneId
 
 class ActivityFormatTest {
     @Test fun `distance in km with French decimals`() {
@@ -27,10 +28,17 @@ class ActivityFormatTest {
         assertNull(ActivityFormat.pace(0.0))
     }
 
-    @Test fun `French date in Paris time`() {
-        assertEquals("samedi 10 janvier 2026", ActivityFormat.date("2026-01-10T09:00:00+01:00"))
-        // 23:30 UTC on the 10th is already the 11th in Paris.
-        assertEquals("dimanche 11 janvier 2026", ActivityFormat.date("2026-01-10T23:30:00+00:00"))
+    private val paris = ZoneId.of("Europe/Paris")
+
+    @Test fun `French date in the given zone`() {
+        assertEquals("samedi 10 janvier 2026", ActivityFormat.date("2026-01-10T09:00:00+01:00", paris))
+        assertEquals("samedi 10 janvier 2026", ActivityFormat.date("2026-01-09T23:30:00Z", paris))
+        assertEquals("samedi 10 janvier 2026", ActivityFormat.date("2026-01-10T00:30:00+01:00", paris))
+        assertEquals("vendredi 9 janvier 2026", ActivityFormat.date("2026-01-09T23:30:00Z", ZoneId.of("America/New_York")))
+    }
+
+    @Test fun `an unreadable timestamp gives no date`() {
+        assertNull(ActivityFormat.date("not a date", paris))
     }
 
     @Test fun `power and cadence`() {

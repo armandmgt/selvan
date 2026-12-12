@@ -1,6 +1,7 @@
 package fr.armandmgt.velo.features.activities
 
 import java.time.OffsetDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -22,12 +23,12 @@ object ActivityFormat {
     fun elevation(meters: Double?): String? =
         meters?.takeIf { it >= 1 }?.let { "%d m".format(Math.round(it)) }
 
-    /** `10 janv. 2026`, in the offset the server sent. */
-    fun date(iso8601: String): String =
-        runCatching { OffsetDateTime.parse(iso8601).format(dateFormat) }.getOrDefault("")
+    /** `10 janv. 2026`: the timestamp's day in [zone], whatever offset it was sent in; empty when unreadable. */
+    fun date(iso8601: String, zone: ZoneId = ZoneId.systemDefault()): String =
+        runCatching { OffsetDateTime.parse(iso8601).atZoneSameInstant(zone).format(dateFormat) }.getOrDefault("")
 
     /** `Paris · 10 janv. 2026`, or just the date without a location. */
-    fun subtitle(activity: ActivitySummary): String =
-        listOfNotNull(activity.location?.takeIf { it.isNotBlank() }, date(activity.startTime).takeIf { it.isNotEmpty() })
+    fun subtitle(activity: ActivitySummary, zone: ZoneId = ZoneId.systemDefault()): String =
+        listOfNotNull(activity.location?.takeIf { it.isNotBlank() }, date(activity.startTime, zone).takeIf { it.isNotEmpty() })
             .joinToString(" · ")
 }
