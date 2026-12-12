@@ -77,8 +77,9 @@ A tool is a class under `app/lib/mcp/tools/` that inherits `Mcp::Tool` and is li
   data a caller opts into, such as `get_activity`'s `path`: the key is absent unless asked for.
 - **Paths** go through `PathSimplifier` (shape-preserving, to a point budget), as `[lng, lat, alt_m]`
   with coordinates rounded to 5 decimals and altitude to whole metres.
-- **Lists** are keyset-paged: `{ <items>: [...], next_cursor }`, where the cursor is opaque and null
-  on the last page; a cursor the tool didn't hand out is `validation_failed`.
+- **Lists** page like the web. A paged list is keyset-paged: `{ <items>: [...], next_cursor }`, where
+  the cursor is opaque and null on the last page; a cursor the tool didn't hand out is
+  `validation_failed`. A list the web shows whole (gear, planned routes) is `{ <items>: [...] }`.
 
 ## Tests
 
