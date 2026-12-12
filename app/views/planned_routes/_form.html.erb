@@ -197,6 +197,23 @@
         ) do %>
           <%= icon "trash-2", class: "size-[1.2em]" %>
         <% end %>
+        <% if planned_route.persisted? %>
+          <%# The form carries _method=patch; this button's own _method comes later
+              in the submission, so it wins and the request stays a POST. %>
+          <%= tag.button(
+                type: "submit",
+                name: "_method",
+                value: "post",
+                formaction: copy_planned_route_path(planned_route),
+                class: "btn btn-sm",
+                title: t("planned_route.form.save_as_new"),
+                disabled: planned_route.waypoints.length < 2,
+                data: { "route-planner-target": "saveAsNew" }
+              ) do %>
+            <%= icon "copy-plus", class: "size-[1.2em] sm:hidden" %>
+            <span class="max-sm:sr-only"><%= t("planned_route.form.save_as_new") %></span>
+          <% end %>
+        <% end %>
         <%= form.submit(
               t("planned_route.form.save"),
               class: "btn btn-primary btn-sm hotwire-native:hidden",

@@ -22,6 +22,34 @@ class PlannedRoutesTest < ApplicationSystemTestCase
     assert_equal "shareable", planned_route.reload.visibility
   end
 
+  test "saving an edited route as a new route leaves the original alone" do
+    fake_client = Object.new
+    fake_client.define_singleton_method(:route) do |waypoints:, profile:|
+      BRouterClient::Route.new(coordinates: waypoints.dup, elevations: [ 10.0, 20.0 ],
+                               distance_meters: 1234, elevation_gain_meters: 42)
+    end
+    BRouterClient.define_singleton_method(:new) { fake_client }
+    login(users(:one))
+    original = planned_routes(:one)
+    visit edit_planned_route_url(original)
+
+    fill_in "Nom", with: "Variante par le bois"
+    # Without a MapTiler key the map never loads, so the planner never seeds its
+    # waypoints and leaves its save buttons disabled.
+    page.execute_script(<<~JS, original.waypoints.to_json)
+      document.querySelector("[data-route-planner-target=waypointsField]").value = arguments[0]
+      document.querySelector("[data-route-planner-target=saveAsNew]").disabled = false
+    JS
+    click_on "Enregistrer comme nouvel itinéraire"
+
+    assert_text "Itinéraire enregistré comme nouvel itinéraire."
+    assert_text "Variante par le bois"
+    assert_equal "Boucle Vincennes", original.reload.name
+    assert users(:one).planned_routes.exists?(name: "Variante par le bois")
+  ensure
+    BRouterClient.singleton_class.remove_method(:new) if BRouterClient.singleton_class.instance_methods(false).include?(:new)
+  end
+
   [ [ "desktop", 1400, 900 ], [ "mobile", 390, 844 ] ].each do |label, width, height|
     test "adding and removing a tag on the detail page (#{label})" do
       page.driver.browser.manage.window.resize_to(width, height)

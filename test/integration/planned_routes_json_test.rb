@@ -178,6 +178,43 @@ class PlannedRoutesJsonTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  # copy
+
+  test "copy answers the new route like create, no redirect" do
+    stub_brouter_success
+    route = planned_routes(:one)
+    new_waypoints = [ [ 2.1, 48.1 ], [ 2.2, 48.2 ], [ 2.3, 48.3 ] ]
+
+    assert_difference -> { @user.planned_routes.count }, 1 do
+      post copy_planned_route_path(route, format: :json),
+           params: { planned_route: { waypoints: new_waypoints } }.to_json, headers: @json
+    end
+
+    assert_response :created
+    copy = @user.planned_routes.find(response.parsed_body["id"])
+    assert_not_equal route.id, copy.id
+    assert_equal new_waypoints, copy.waypoints
+    assert_golden "planned_route_copy", response.parsed_body.merge("id" => 1)
+  end
+
+  test "copy errors use the envelope" do
+    route = planned_routes(:one)
+
+    post copy_planned_route_path(route, format: :json),
+         params: { planned_route: { name: "" } }.to_json, headers: @json
+    assert_error :unprocessable_content, "validation_failed"
+    assert_includes response.parsed_body.dig("error", "fields", "name"), "blank"
+
+    stub_brouter_error
+    post copy_planned_route_path(route, format: :json),
+         params: { planned_route: { name: "X" } }.to_json, headers: @json
+    assert_error :bad_gateway, "routing_failed"
+
+    post copy_planned_route_path(planned_routes(:shareable), format: :json),
+         params: { planned_route: { name: "X" } }.to_json, headers: @json
+    assert_error :not_found, "not_found"
+  end
+
   # show
 
   test "show carries what the editor needs to open without BRouter" do

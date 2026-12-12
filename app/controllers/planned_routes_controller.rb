@@ -11,7 +11,7 @@ class PlannedRoutesController < ApplicationController
     %w[ tags ]       => { id: :tags_section,  partial: "planned_routes/tags_section" }
   }.freeze
 
-  before_action :set_planned_route, only: %i[ show edit update destroy ]
+  before_action :set_planned_route, only: %i[ show edit update destroy copy ]
 
   def index
     @tag_names = Current.user.tag_names
@@ -49,6 +49,17 @@ class PlannedRoutesController < ApplicationController
   def update
     @planned_route.assign_attributes(planned_route_params)
     persist_with_routing(@planned_route, success_flash: t("planned_route.flash.updated"), render_on_error: :edit)
+  end
+
+  # The editor's current name, sport and waypoints become a new private route
+  # with the original's tags; the original keeps its last saved state. On an
+  # error the original's editor comes back, still holding the unsaved edits.
+  def copy
+    @planned_route.assign_attributes(planned_route_params.slice("name", "sport", "waypoints"))
+    @copy = Current.user.planned_routes.new(
+      @planned_route.slice(:sport, :waypoints, :tags).merge(name: copy_name(@planned_route))
+    )
+    persist_with_routing(@copy, success_flash: t("planned_route.flash.copied"), render_on_error: :edit)
   end
 
   def destroy
@@ -113,6 +124,10 @@ class PlannedRoutesController < ApplicationController
     @planned_route = Current.user.planned_routes.find(params[:id])
   end
 
+  def copy_name(source)
+    source.name_changed? ? source.name : t("planned_route.form.copy_suffix", name: source.name)
+  end
+
   def persist_with_routing(planned_route, success_flash:, render_on_error:)
     return render_invalid(planned_route, render_on_error) if planned_route.invalid?
 
@@ -138,6 +153,7 @@ class PlannedRoutesController < ApplicationController
       format.json { render_json_validation_failed(planned_route) }
       format.any do
         flash.now[:alert] = error_sentence(planned_route)
+        @planned_route.errors.merge!(planned_route.errors) unless planned_route.equal?(@planned_route)
         render render_on_error, status: :unprocessable_content
       end
     end
