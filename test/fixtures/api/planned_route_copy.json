@@ -1,0 +1,8 @@
+{
+  "id": 1,
+  "name": "Boucle Vincennes (copie)",
+  "sport": "bike",
+  "visibility": "private",
+  "distance_meters": 1234,
+  "elevation_gain_meters": 42
+}
