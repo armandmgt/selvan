@@ -1,0 +1,50 @@
+<% content_for :title, "Connecter un assistant" %>
+
+<main class="flex min-h-dvh-safe flex-col p-6">
+  <section class="mx-auto my-auto card bg-base-100 shadow-sm w-full max-w-md">
+    <div class="card-body gap-4">
+      <h1 class="card-title text-2xl"><%= @client.client_name %> veut accéder à votre compte Velo</h1>
+
+      <dl class="text-sm text-base-content/70 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+        <dt>Publié par</dt>
+        <dd class="font-medium text-base-content break-all"><%= @client.host %></dd>
+        <dt>Redirige vers</dt>
+        <dd class="font-medium text-base-content break-all"><%= @authorization_request.redirect_uri_host %></dd>
+      </dl>
+
+      <%= form_with url: authorize_path, method: :post, data: { turbo: false }, class: "flex flex-col gap-4" do |form| %>
+        <% @authorization_request.to_h.each do |name, value| %>
+          <%= hidden_field_tag name, value, id: nil %>
+        <% end %>
+
+        <div>
+          <p class="font-medium">Cet assistant pourra :</p>
+          <ul class="mt-2 flex flex-col gap-2">
+            <li class="flex items-center gap-2">
+              <%= icon "check", class: "size-4 text-success shrink-0" %>
+              <span>Lire vos activités, votre forme, votre matériel et vos itinéraires</span>
+            </li>
+          </ul>
+
+          <% if @authorization_request.write_requested? %>
+            <label class="label mt-2 gap-2 text-base-content whitespace-normal">
+              <%= hidden_field_tag :planned_routes_write, "0", id: nil %>
+              <%= check_box_tag :planned_routes_write, "1", true, class: "checkbox checkbox-sm checkbox-primary" %>
+              Créer et modifier vos itinéraires
+            </label>
+          <% end %>
+        </div>
+
+        <p class="text-sm text-base-content/70">
+          Vous pourrez révoquer cet accès à tout moment dans
+          <%= link_to "Réglages", user_path, class: "link" %>.
+        </p>
+
+        <div class="card-actions justify-end">
+          <%= button_tag "Refuser", name: "decision", value: "deny", class: "btn btn-ghost" %>
+          <%= button_tag "Autoriser", name: "decision", value: "allow", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </section>
+</main>

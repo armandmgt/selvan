@@ -22,3 +22,5 @@ Velo/RenderJsonBody:
     # MCP renders for a language model, not a native screen (ADR 0010).
     - "app/controllers/mcp_controller.rb"
     - "app/controllers/mcp/**/*.rb"
+    # OAuth bodies are fixed by the RFCs, for any client (ADR 0011).
+    - "app/controllers/oauth/**/*.rb"

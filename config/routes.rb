@@ -14,6 +14,13 @@ Rails.application.routes.draw do
   match "mcp" => "mcp#create", via: %i[post get delete], as: :mcp
   get ".well-known/oauth-protected-resource/mcp" => "mcp/protected_resources#show", as: :mcp_protected_resource
 
+  # The authorization server assistants get their /mcp token from (ADR 0011).
+  get ".well-known/oauth-authorization-server" => "oauth/authorization_server_metadata#show", as: :oauth_authorization_server
+  get "authorize" => "oauth/authorizations#new", as: :authorize
+  post "authorize" => "oauth/authorizations#create"
+  post "token" => "oauth/tokens#create", as: :token
+  post "revoke" => "oauth/revocations#create", as: :revoke
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

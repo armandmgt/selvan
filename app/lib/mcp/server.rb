@@ -27,9 +27,13 @@ module Mcp
         Rails.configuration.x.origin
       end
 
+      def resource
+        "#{origin}/mcp"
+      end
+
       def resource_metadata
         ::MCP::Server::OAuth::ProtectedResourceMetadata.new(
-          resource: "#{origin}/mcp", authorization_servers: [ origin ], scopes_supported: AssistantSession::SCOPES
+          resource: resource, authorization_servers: [ origin ], scopes_supported: AssistantSession::SCOPES
         )
       end
     end
