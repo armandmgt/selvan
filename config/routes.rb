@@ -47,6 +47,7 @@ Rails.application.routes.draw do
   resources :activities do
     resources :segments, only: %i[ new create ]
     resource :streams, only: :show, module: :activities
+    resource :planned_route, only: :create, module: :activities
   end
   resources :gears do
     member do

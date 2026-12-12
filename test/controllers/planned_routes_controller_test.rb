@@ -456,7 +456,7 @@ class PlannedRoutesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     waypoints = JSON.parse(@response.body)["waypoints"]
 
-    assert_operator waypoints.length, :<=, PlannedRoutesController::MAX_SEEDED_WAYPOINTS
+    assert_operator waypoints.length, :<=, PlannedRoute::MAX_SEEDED_WAYPOINTS
     assert_operator waypoints.length, :>=, 2
     # The fixture starts at the base point and ends at the far end of the east leg.
     assert_in_delta 2.3522, waypoints.first[0], 0.000001

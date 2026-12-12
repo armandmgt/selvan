@@ -98,6 +98,15 @@ class Activity < ApplicationRecord
     SPORT_CATEGORY.fetch(sport.to_sym)
   end
 
+  def plannable_route?
+    PlannedRoute.sports.key?(sport) && path.present? && path.num_points >= 2
+  end
+
+  def path_coordinates
+    return [] unless path
+    path.points.map { |point| [ point.x, point.y ] }
+  end
+
   def sport_icon_name
     { cycling: "bike", running: "sport-shoe", other: "zap" }.fetch(sport_category)
   end

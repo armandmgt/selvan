@@ -2,7 +2,6 @@ class PlannedRoutesController < ApplicationController
   # Comfortably above a 5-hour 1 Hz ride export (~2.5 MB), and small enough that
   # building a Nokogiri DOM stays cheap inside the request.
   MAX_GPX_BYTES = 5.megabytes
-  MAX_SEEDED_WAYPOINTS = 20
 
   # Inline controls on the show page, keyed by the attributes they submit, and
   # the section a Turbo Stream reply replaces for each.
@@ -87,7 +86,7 @@ class PlannedRoutesController < ApplicationController
     points = extractor.parse_points.map { |point| [ point[:lon], point[:lat] ] }
     return render_gpx_error(:gpx_no_points) if points.length < 2
 
-    @waypoints = RouteSimplifier.call(points, max_points: MAX_SEEDED_WAYPOINTS)
+    @waypoints = PlannedRoute.seed_waypoints(points)
     @name = extractor.track_name
     render :import_gpx, formats: :json
   rescue Nokogiri::XML::SyntaxError, EncodingError => e
@@ -131,7 +130,7 @@ class PlannedRoutesController < ApplicationController
   def persist_with_routing(planned_route, success_flash:, render_on_error:)
     return render_invalid(planned_route, render_on_error) if planned_route.invalid?
 
-    route!(planned_route) if routing_inputs_changed?(planned_route)
+    planned_route.route! if routing_inputs_changed?(planned_route)
 
     if planned_route.save
       respond_after_save(planned_route, success_flash)
@@ -190,17 +189,6 @@ class PlannedRoutesController < ApplicationController
     planned_route.new_record? ||
       planned_route.will_save_change_to_waypoints? ||
       planned_route.will_save_change_to_sport?
-  end
-
-  def route!(planned_route)
-    result = RoutePlanner.new(sport: planned_route.sport, waypoints: planned_route.waypoints).call
-    planned_route.assign_attributes(
-      path: result.path_wkt,
-      distance_meters: result.distance_meters,
-      elevation_gain_meters: result.elevation_gain_meters,
-      elevation_samples: result.elevation_samples,
-      routing_profile: result.profile
-    )
   end
 
   def respond_after_save(planned_route, success_flash)
