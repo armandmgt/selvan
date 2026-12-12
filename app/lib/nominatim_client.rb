@@ -12,6 +12,13 @@ class NominatimClient
     county subregion region country
   ].freeze
 
+  FORWARD_LIMIT = 5
+
+  class Error < StandardError; end
+
+  # coordinates: [lng, lat]. kind: MapTiler's place type (municipality, poi, address, …).
+  Place = Data.define(:name, :kind, :coordinates)
+
   # Returns the most specific place name for the coordinates, or nil.
   def reverse_geocode(lat, lon)
     response = self.class.get(
@@ -23,6 +30,24 @@ class NominatimClient
     return unless response.success?
 
     best_place(response["features"]&.first)
+  end
+
+  # Returns up to FORWARD_LIMIT places matching the query, or raises Error.
+  # near: optional [lng, lat] the results are biased toward.
+  def forward_geocode(query, near: nil)
+    response = self.class.get(
+      "/geocoding/#{ERB::Util.url_encode(query)}.json",
+      query: { key: Rails.application.credentials.maptiler_api_key, limit: FORWARD_LIMIT, proximity: near&.join(",") }.compact,
+      open_timeout: 3, read_timeout: 5
+    )
+    raise Error, "MapTiler forward geocoding failed (#{response.code})" unless response.success?
+
+    Array(response["features"]).map do |feature|
+      Place.new(name: feature["place_name"].presence || feature["text"], kind: Array(feature["place_type"]).first,
+                coordinates: feature["center"])
+    end
+  rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, JSON::ParserError => e
+    raise Error, "MapTiler forward geocoding failed: #{e.class}"
   end
 
   private

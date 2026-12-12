@@ -34,6 +34,6 @@ module Mcp
       end
     end
 
-    self.tools = [ Tools::GetAthlete ]
+    self.tools = [ Tools::GetAthlete, Tools::SearchPlaces ]
   end
 end
