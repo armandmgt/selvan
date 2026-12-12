@@ -29,6 +29,27 @@ This page is the house style every tool follows. The native equivalent is
   all their assistants, with an `Mcp::RiderLimit` (`search_places`: 60 every 10 minutes). Past it the
   tool returns `rate_limited` with when to retry, without calling upstream. The web isn't counted.
 
+## Authorization
+
+Velo is its own authorization server (`Oauth::` controllers, metadata at
+`/.well-known/oauth-authorization-server`), following MCP 2026-07-28:
+
+- **Clients are CIMD only**, never registered: the `client_id` is an https URL serving
+  `client_name` and `redirect_uris`. `Oauth::ClientMetadata` fetches it with SSRF guards (public
+  addresses only after DNS, connection pinned to the checked address, no redirects, 3 s, 5 KB) and
+  caches it for an hour. Redirect URIs match exactly, except loopback ones on any port.
+- **`GET /authorize`** needs `response_type=code`, an S256 `code_challenge`, `resource` equal to
+  this instance's `/mcp` and known scopes. An unusable client or redirect URI renders a page;
+  anything else redirects back with the error, `state` and `iss`.
+- **Consent** is asked every time. Autoriser creates a new `kind: assistant` `Session` with the
+  granted scopes (`read`, plus `planned_routes:write` if requested and left ticked) and redirects
+  with a signed code (`Oauth::AuthorizationCode`, 1 minute, single use through
+  `refresh_generation`).
+- **`POST /token`** redeems the code (PKCE, `redirect_uri`, `client_id`, `resource`) or rotates a
+  refresh token; errors are RFC 6749 JSON. **`POST /revoke`** destroys the session.
+- `/authorize`, `/token` and `/revoke` allow 10 requests every 3 minutes per IP.
+- Password reset and account deletion revoke every assistant; web sign-out doesn't.
+
 ## Values
 
 - **SI units, named by the key's suffix:** `distance_m`, `moving_time_s`, `avg_speed_mps`, `power_w`,
