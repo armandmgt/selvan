@@ -1,0 +1,12 @@
+<li id="<%= dom_id session %>" class="flex items-center justify-between gap-3 rounded-box bg-base-200 px-4 py-3">
+  <span class="flex flex-col">
+    <span class="font-medium"><%= session_label(session) %></span>
+    <span class="text-sm opacity-60">Dernière utilisation : il y a <%= time_ago_in_words(session.last_activity_at) %></span>
+  </span>
+  <% if session == Current.session %>
+    <span class="badge badge-neutral shrink-0">Cet appareil</span>
+  <% else %>
+    <%= button_to "Révoquer", user_session_path(session), method: :delete, class: "btn btn-sm shrink-0",
+          form: { data: { turbo_confirm: "Révoquer l'accès de « #{session_label(session)} » ?" } } %>
+  <% end %>
+</li>
