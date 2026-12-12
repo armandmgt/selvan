@@ -49,7 +49,12 @@ A tool is a class under `app/lib/mcp/tools/` that inherits `Mcp::Tool` and is li
   Another rider's record is `not_found`, never a different code.
 - **Output schema:** every tool declares a strict `outputSchema`: `additionalProperties: false`, every
   key `required`, and an optional value typed with `nullable(type: …)` (`[..., "null"]`). Outside
-  production the SDK validates each result against it, so drift fails the tests.
+  production the SDK validates each result against it, so drift fails the tests. The exception is
+  data a caller opts into, such as `get_activity`'s `path`: the key is absent unless asked for.
+- **Paths** go through `PathSimplifier` (shape-preserving, to a point budget), as `[lng, lat, alt_m]`
+  with coordinates rounded to 5 decimals and altitude to whole metres.
+- **Lists** are keyset-paged: `{ <items>: [...], next_cursor }`, where the cursor is opaque and null
+  on the last page; a cursor the tool didn't hand out is `validation_failed`.
 
 ## Tests
 
