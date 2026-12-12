@@ -1,6 +1,5 @@
 import Foundation
 import Testing
-@testable import Velo
 
 /// Serialized: the URLProtocol stub is process-wide.
 @Suite("AuthSession and APIClient", .serialized)
@@ -166,7 +165,7 @@ struct SessionExchangeResponseTests {
     func decodesGolden() throws {
         let golden = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
-            .appending(path: "../../../test/fixtures/api/session_show.json")
+            .appending(path: "../../../../test/fixtures/api/session_show.json")
             .standardized
         let response = try JSONDecoder().decode(SessionExchangeResponse.self, from: Data(contentsOf: golden))
         #expect(response.token == "<token>")

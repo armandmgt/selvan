@@ -58,6 +58,20 @@ targets:
         includes:
           - AppConfig.swift
           - LocationRecorder.swift
+          - WebSessionCookies.swift
+      - path: Sources/Auth
+        group: Sources
+        includes:
+          - APIClient.swift
+          - AuthSession.swift
+          - CookieSource.swift
+          - SessionExchanger.swift
+          - TokenStore.swift
+      - path: Sources/Bridge
+        group: Sources
+        includes:
+          - NavbarButtonsComponent.swift
+          - UINavigationItem+Bridge.swift
       - path: Sources/Recording
         group: Sources
         includes:
@@ -76,6 +90,10 @@ targets:
           - Sport.swift
       - path: Sources/Tabs/AppTabsModel.swift
         group: Sources
+      - path: Sources/Tabs/GlobalMenu.swift
+        group: Sources
+    dependencies:
+      - package: HotwireNative
     settings:
       base:
         SWIFT_VERSION: "5.0"
