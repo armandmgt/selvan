@@ -92,6 +92,10 @@ targets:
         group: Sources
       - path: Sources/Tabs/GlobalMenu.swift
         group: Sources
+      - path: Sources/Tabs/DebugPathOverrides.swift
+        group: Sources
+      - path: Sources/Activities/ActivitiesList.swift
+        group: Sources
     dependencies:
       - package: HotwireNative
     settings:

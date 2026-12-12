@@ -90,7 +90,25 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             return .reject
         }
 
+        if fromTabBar, let screen = nativeScreen(for: proposal, in: navigator) {
+            return .acceptCustom(screen)
+        }
+
         return .accept
+    }
+
+    /// The native screen the path configuration routes `proposal` to (ADR 0007).
+    private func nativeScreen(for proposal: VisitProposal, in navigator: Navigator) -> UIViewController? {
+        let properties = DebugPathOverrides.current.properties(for: proposal.url.path, served: proposal.properties)
+        switch properties["view_controller"] as? String {
+        case ActivitiesListViewController.pathConfigurationIdentifier:
+            return ActivitiesListViewController(
+                api: AuthSession.shared.client,
+                router: NavigatorRouter(navigator: navigator)
+            )
+        default:
+            return nil
+        }
     }
 
     /// The review modal is terminal by design, which would trap a rider whose
