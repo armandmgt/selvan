@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "query": ["col", "du", "galibier"],
+  "features": [
+    {
+      "type": "Feature",
+      "id": "poi.4521",
+      "text": "Col du Galibier",
+      "place_name": "Col du Galibier, Valloire, Savoie, France",
+      "place_type": ["poi"],
+      "center": [6.4078, 45.0641],
+      "geometry": { "type": "Point", "coordinates": [6.4078, 45.0641] }
+    },
+    {
+      "type": "Feature",
+      "id": "road.88213",
+      "text": "Route du Galibier",
+      "place_name": "Route du Galibier, Valloire, Savoie, France",
+      "place_type": ["road"],
+      "center": [6.4213, 45.1102],
+      "geometry": { "type": "LineString", "coordinates": [[6.4213, 45.1102], [6.4190, 45.1001]] }
+    }
+  ]
+}
