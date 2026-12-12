@@ -60,7 +60,45 @@ class NominatimClientTest < ActiveSupport::TestCase
     assert_nil NominatimClient.new.reverse_geocode(48.8566, 2.3522)
   end
 
+  test "searches a place by name, biased toward a point, at most five results" do
+    stub = stub_forward_geocode("Col du Galibier", proximity: "6.4,45.1")
+
+    places = NominatimClient.new.forward_geocode("Col du Galibier", near: [ 6.4, 45.1 ])
+
+    assert_requested stub
+    assert_equal [
+      NominatimClient::Place.new(name: "Col du Galibier, Valloire, Savoie, France", kind: "poi", coordinates: [ 6.4078, 45.0641 ]),
+      NominatimClient::Place.new(name: "Route du Galibier, Valloire, Savoie, France", kind: "road", coordinates: [ 6.4213, 45.1102 ])
+    ], places
+  end
+
+  test "searches without a bias when no point is given" do
+    stub_request(:get, %r{\Ahttps://api\.maptiler\.com/geocoding/Valloire\.json})
+      .with { |request| !request.uri.query_values.key?("proximity") }
+      .to_return(status: 200, body: { features: [] }.to_json, headers: { "Content-Type" => "application/json" })
+
+    assert_equal [], NominatimClient.new.forward_geocode("Valloire")
+  end
+
+  test "a forward search fails on a 5xx" do
+    stub_request(:get, %r{\Ahttps://api\.maptiler\.com/geocoding/}).to_return(status: 503, body: "")
+
+    assert_raises(NominatimClient::Error) { NominatimClient.new.forward_geocode("Valloire") }
+  end
+
+  test "a forward search fails on a timeout" do
+    stub_request(:get, %r{\Ahttps://api\.maptiler\.com/geocoding/}).to_timeout
+
+    assert_raises(NominatimClient::Error) { NominatimClient.new.forward_geocode("Valloire") }
+  end
+
   private
+
+  def stub_forward_geocode(query, **params)
+    stub_request(:get, "https://api.maptiler.com/geocoding/#{ERB::Util.url_encode(query)}.json")
+      .with(query: hash_including(limit: "5", **params))
+      .to_return(status: 200, body: fixture("forward_geocode_galibier"), headers: { "Content-Type" => "application/json" })
+  end
 
   def fixture(name)
     file_fixture("maptiler/#{name}.json").read
