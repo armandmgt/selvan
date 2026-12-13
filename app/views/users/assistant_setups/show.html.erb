@@ -1,0 +1,65 @@
+<% content_for :title, "Connecter un assistant" %>
+
+<main class="prose dark:prose-invert py-8">
+  <h1>Connecter un assistant</h1>
+
+  <p>
+    Un assistant comme Claude ou ChatGPT peut lire vos activités, votre forme, votre matériel et vos
+    itinéraires, et créer des itinéraires pour vous. Ajoutez Velo à votre assistant avec cette adresse :
+  </p>
+
+  <%= render "copy_field", value: mcp_url, label: "Adresse du connecteur Velo" %>
+
+  <p class="text-sm opacity-70">
+    Cette adresse se colle dans votre assistant, pas dans le navigateur : l’ouvrir directement ne montre rien.
+  </p>
+
+  <section id="assistant-claude">
+    <h2>Claude (claude.ai et Claude Desktop)</h2>
+    <ol>
+      <li>Ouvrez Paramètres → Connecteurs.</li>
+      <li>Choisissez Ajouter un connecteur personnalisé.</li>
+      <li>Collez l’adresse ci-dessus, puis validez.</li>
+    </ol>
+    <p>Un connecteur ajouté ainsi est aussi disponible dans Claude Desktop et dans l’application mobile.</p>
+  </section>
+
+  <section id="assistant-claude-code">
+    <h2>Claude Code</h2>
+    <p>Dans un terminal, lancez :</p>
+    <%= render "copy_field", value: "claude mcp add --transport http velo #{mcp_url}", label: "Commande Claude Code" %>
+    <p>Puis, dans Claude Code, tapez <code>/mcp</code> et choisissez velo pour vous connecter.</p>
+  </section>
+
+  <section id="assistant-chatgpt">
+    <h2>ChatGPT</h2>
+    <ol>
+      <li>Ouvrez Paramètres → Applications et connecteurs → Paramètres avancés, et activez le mode développeur.</li>
+      <li>Revenez à Applications et connecteurs et choisissez Créer.</li>
+      <li>Donnez-lui un nom, collez l’adresse ci-dessus et choisissez l’authentification OAuth.</li>
+    </ol>
+  </section>
+
+  <p>Tout client MCP compatible OAuth fonctionne avec la même adresse.</p>
+
+  <section id="assistant-next">
+    <h2>Et ensuite ?</h2>
+    <ul>
+      <li>Votre assistant ouvre Velo : connectez-vous si besoin, puis vous voyez la page d’autorisation.</li>
+      <li>La lecture de vos données est toujours accordée. Vous pouvez décocher « Créer et modifier vos itinéraires ».</li>
+      <li>L’assistant apparaît ensuite sous Assistants connectés dans vos <%= link_to "Réglages", user_path %>, et Révoquer lui retire l’accès.</li>
+      <li>Les itinéraires qu’il crée sont toujours privés.</li>
+      <li>Chaque autorisation crée une entrée distincte, même pour un assistant déjà connecté ailleurs.</li>
+    </ul>
+  </section>
+
+  <section id="assistant-examples">
+    <h2>Exemples de demandes</h2>
+    <ul>
+      <li>« Résume mes sorties vélo de la semaine dernière. »</li>
+      <li>« Comment évolue ma forme depuis un mois ? »</li>
+      <li>« Quelles pièces de mon vélo de route arrivent en fin de vie ? »</li>
+      <li>« Crée-moi un itinéraire de 60 km au départ de chez moi qui passe par le col le plus proche. »</li>
+    </ul>
+  </section>
+</main>
