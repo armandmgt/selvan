@@ -169,6 +169,18 @@ first and last metres along the track, anything inside the owner's address
 zones, or the whole map. Stats still cover the full Activity.
 _Avoid_: Privacy zone (an address zone is one way to create a hidden portion), redaction
 
+**Lien de partage** (share link):
+The secret URL that lets anyone holding it see an **Activity** or **Planned route**
+without signing in. It works while the owner keeps the item shareable or public, and
+shows an **Activity** minus its **Hidden portion**.
+_Avoid_: Public link, permalink
+
+**Aperçu** (link preview):
+The card a messaging app shows when a **Lien de partage** is pasted: a title, a
+one-line stats summary and an image — the visible trace on a map, or a stats card
+when there is no trace to show. Never reveals more than the shared page itself.
+_Avoid_: Unfurl, thumbnail, OG card
+
 ### Planning
 
 **Planned route** (itinéraire):
