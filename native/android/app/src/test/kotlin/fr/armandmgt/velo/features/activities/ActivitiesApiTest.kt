@@ -31,7 +31,7 @@ class ActivitiesApiTest {
         assertEquals(584175246L, ride.id)
         assertEquals("Sortie du matin", ride.name)
         assertEquals("bike", ride.sport)
-        assertEquals("2026-01-10T09:00:00+01:00", ride.startTime)
+        assertEquals("2026-01-10T08:00:00Z", ride.startTime)
         assertEquals("Paris", ride.location)
         assertEquals(42500.5, ride.distance!!, 0.0)
         assertEquals(6600L, ride.movingTime)
@@ -41,13 +41,13 @@ class ActivitiesApiTest {
     }
 
     @Test
-    fun `decodes a UTC timestamp`() {
+    fun `decodes an offset timestamp as the same instant`() {
         val page = OkHttpActivitiesApi.decode(
-            golden("activities_index_first_page").replace("2026-01-10T09:00:00+01:00", "2026-01-10T08:00:00Z"),
+            golden("activities_index_first_page").replace("2026-01-10T08:00:00Z", "2026-01-10T09:00:00+01:00"),
         )
 
         val ride = page.activities.first()
-        assertEquals("2026-01-10T08:00:00Z", ride.startTime)
+        assertEquals("2026-01-10T09:00:00+01:00", ride.startTime)
         assertEquals("Paris · 10 janv. 2026", ActivityFormat.subtitle(ride, java.time.ZoneId.of("Europe/Paris")))
     }
 

@@ -13,7 +13,7 @@ class ActivityJsonTest {
         assertEquals(9001L, a.id)
         assertEquals("bike", a.sport)
         assertEquals("cycling", a.sportCategory)
-        assertEquals("2026-01-10T09:00:00+01:00", a.startTime)
+        assertEquals("2026-01-10T08:00:00Z", a.startTime)
         assertEquals("Paris", a.location)
         assertEquals(5000.0, a.distance!!, 0.0)
         assertEquals(120, a.movingTime)

@@ -8,8 +8,9 @@ this page is the house style every `format.json` branch follows.
 
 - **SI units only:** metres, seconds, metres per second, watts, bpm. No km, km/h
   or pace. All display formatting happens in the app.
-- **Timestamps** are ISO 8601 with an offset, to the second
-  (`2026-01-15T10:30:00+01:00`, or `2026-01-15T09:30:00Z` in UTC): `iso8601` in the view.
+- **Timestamps** are UTC ISO 8601, to the second (`2026-01-15T09:30:00Z`):
+  `.utc.iso8601` in the view. The apps show them in the device's time zone.
+  Clients still parse any offset (`+01:00`), never a local wall-clock time.
   Durations are a number of seconds, not an ISO 8601 duration.
 - **Enums** are their Rails keys (`"mountain_bike_ride"`, `"private"`), never a
   translated label.

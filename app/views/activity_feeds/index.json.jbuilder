@@ -5,7 +5,7 @@ end
 json.awaiting_name @awaiting_name do |activity|
   json.id activity.id
   json.sport activity.sport
-  json.start_time activity.start_time.in_time_zone("Europe/Paris").iso8601
+  json.start_time activity.start_time.utc.iso8601
   json.distance activity.distance&.to_f
 end
 
