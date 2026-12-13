@@ -14,6 +14,7 @@ class Activity < ApplicationRecord
   has_many :activity_data_points, dependent: :destroy
   has_many :best_efforts, dependent: :delete_all, autosave: true
   has_many :segment_efforts, dependent: :delete_all, autosave: true
+  has_one :share_preview, as: :record, dependent: :destroy
 
   has_one_attached :source_file
 

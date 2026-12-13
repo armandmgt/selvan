@@ -1,5 +1,6 @@
 class PlannedRoute < ApplicationRecord
   belongs_to :user
+  has_one :share_preview, as: :record, dependent: :destroy
 
   ROUTABLE_SPORTS = %i[
     bike gravel_ride mountain_bike_ride e_bike_ride

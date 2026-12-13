@@ -22,6 +22,7 @@ gem "rake-compiler"
 gem "reactionview"
 gem "rgeo"
 gem "ruby_fit", path: "lib/ruby_fit"
+gem "ruby-vips", "~> 2.3", require: false
 gem "solid_cable"
 gem "solid_cache"
 gem "solid_errors", group: :production

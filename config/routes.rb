@@ -89,6 +89,8 @@ Rails.application.routes.draw do
   end
 
   get "/a/:token", to: "shared/activities#show", as: :shared_activity
+  get "/a/:token/preview.png", to: "shared/activities#preview", as: :shared_activity_preview
+  get "/r/:token/preview.png", to: "shared/planned_routes#preview", as: :shared_planned_route_preview
   get "/r/:token(.:format)", to: "shared/planned_routes#show",
       as: :shared_planned_route, constraints: { format: /(html|gpx)/ }
 

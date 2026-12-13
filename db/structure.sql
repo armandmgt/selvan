@@ -626,6 +626,39 @@ ALTER SEQUENCE public.sessions_id_seq OWNED BY public.sessions.id;
 
 
 --
+-- Name: share_previews; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.share_previews (
+    id bigint NOT NULL,
+    record_type character varying NOT NULL,
+    record_id bigint NOT NULL,
+    digest character varying NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+
+--
+-- Name: share_previews_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+CREATE SEQUENCE public.share_previews_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+--
+-- Name: share_previews_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
+--
+
+ALTER SEQUENCE public.share_previews_id_seq OWNED BY public.share_previews.id;
+
+
+--
 -- Name: users; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -766,6 +799,13 @@ ALTER TABLE ONLY public.segments ALTER COLUMN id SET DEFAULT nextval('public.seg
 --
 
 ALTER TABLE ONLY public.sessions ALTER COLUMN id SET DEFAULT nextval('public.sessions_id_seq'::regclass);
+
+
+--
+-- Name: share_previews id; Type: DEFAULT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.share_previews ALTER COLUMN id SET DEFAULT nextval('public.share_previews_id_seq'::regclass);
 
 
 --
@@ -917,6 +957,14 @@ ALTER TABLE ONLY public.segments
 
 ALTER TABLE ONLY public.sessions
     ADD CONSTRAINT sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: share_previews share_previews_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.share_previews
+    ADD CONSTRAINT share_previews_pkey PRIMARY KEY (id);
 
 
 --
@@ -1152,6 +1200,13 @@ CREATE INDEX index_sessions_on_user_id ON public.sessions USING btree (user_id);
 
 
 --
+-- Name: index_share_previews_on_record; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_share_previews_on_record ON public.share_previews USING btree (record_type, record_id);
+
+
+--
 -- Name: index_users_on_email_address; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -1301,6 +1356,7 @@ ALTER TABLE ONLY public.gears
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261213230720'),
 ('20261211100000'),
 ('20261101120000'),
 ('20261024150000'),
