@@ -1,0 +1,29 @@
+appId: fr.armandmgt.velo
+name: Native Activités list signs out when the session is revoked
+tags:
+  - regression
+---
+# Precondition (Maestro cannot touch the DB): the app is signed in and showing
+# the native Activités list, then every session is revoked. From the repo root:
+#   maestro test native/ios/maestro/activities_list.yaml
+#   bin/rails runner 'Session.destroy_all'
+#   maestro test native/ios/maestro/activities_list_revoked.yaml
+# The pull's fetch gets a 401, the cookie re-exchange is rejected too, and the
+# app swaps back to sign-in.
+- assertVisible:
+    id: "activities_list"
+
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+    duration: 800
+
+- extendedWaitUntil:
+    visible: "Se connecter"
+    timeout: 20000
+- assertNotVisible:
+    text: "Activités"
+    childOf:
+      text: "Tab Bar"
+- assertNotVisible:
+    id: "activities_list"

@@ -3,7 +3,7 @@
 Native Android shell around the Velo web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WebView`, shares its cookie session for auth, and presents screens
-according to the path configuration served at `/configurations/android_v1`.
+according to the path configuration served at `/configurations/android_v2`.
 
 ## Prerequisites
 
@@ -83,10 +83,7 @@ appears, pull-to-refresh, re-tapping the tab), `ActivityRow` is the reusable
 row, and a row tap hands `/activities/:id` to the tab's Hotwire navigator
 (ADR 0007). `MainActivity` tells it about tab switches through `TabEvents`.
 
-The route is unwired in the served path configuration. To try it in a Debug
-build, install with `./gradlew :app:installDebug -Pvelo.nativeActivities=true`:
-that loads `src/debug/assets/json/path-configuration-native-activities.json`
-(a bundled copy of the config plus the `/activities` rule) instead of the served one.
+`android_v2` maps `/activities` to it; builds on `android_v1` keep the web page.
 
 ## Native Tableau de bord
 

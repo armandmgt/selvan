@@ -43,6 +43,10 @@
         "^/privacy(\\?|$)", "^/support(\\?|$)", "^/a/", "^/r/"
       ],
       "properties": { "unauthenticated": true }
+    },
+    {
+      "patterns": ["^/activities$"],
+      "properties": { "uri": "hotwire://fragment/activities_list", "pull_to_refresh_enabled": false }
     }
   ]
 }

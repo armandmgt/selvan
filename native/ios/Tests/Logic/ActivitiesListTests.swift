@@ -339,31 +339,6 @@ struct ActivitiesListModelTests {
     }
 }
 
-@Suite("DebugPathOverrides")
-struct DebugPathOverridesTests {
-    private let served: PathProperties = ["context": "default", "tab": "activities"]
-
-    @Test("off, the served properties pass through")
-    func off() {
-        #expect(DebugPathOverrides().properties(for: "/activities", served: served) == served)
-    }
-
-    @Test("on, /activities opens the native list and keeps the served properties")
-    func on() {
-        let properties = DebugPathOverrides(nativeActivities: true).properties(for: "/activities", served: served)
-
-        #expect(properties["view_controller"] as? String == "activities_list")
-        #expect(properties["tab"] as? String == "activities")
-    }
-
-    @Test("on, other activity URLs stay web pages", arguments: ["/activities/42", "/activities/new", "/"])
-    func otherPaths(path: String) {
-        let properties = DebugPathOverrides(nativeActivities: true).properties(for: path, served: served)
-
-        #expect(properties["view_controller"] == nil)
-    }
-}
-
 // MARK: - Fakes
 
 private final class FakeRouter: NativeRouter {

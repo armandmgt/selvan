@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -85,7 +87,10 @@ fun ActivitiesListContent(
     PullToRefreshBox(
         isRefreshing = state.pulling,
         onRefresh = onRefresh,
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .semantics { testTagsAsResourceId = true },
     ) {
         when (state.phase) {
             ListPhase.Loading -> Box(Modifier.fillMaxSize().testTag("activities_loading"), Alignment.Center) {

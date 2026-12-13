@@ -2,9 +2,8 @@ import HotwireNative
 import SwiftUI
 import UIKit
 
-/// The native Activités tab root. Reached only where the path configuration
-/// gives `/activities` this `view_controller`: Debug builds launched with
-/// `-nativeActivities YES` until the route goes live (#65).
+/// The native Activités tab root, where the path configuration (`ios_v2` on)
+/// gives `/activities` this `view_controller`.
 final class ActivitiesListViewController: UIHostingController<ActivitiesListView>, PathConfigurationIdentifiable {
     static let pathConfigurationIdentifier = "activities_list"
 

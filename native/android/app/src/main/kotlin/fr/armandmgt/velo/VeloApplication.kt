@@ -69,14 +69,10 @@ class VeloApplication : Application() {
             location = if (DebugSwitches.nativeDashboard(this)) {
                 // Debug only: bundled rules that map `/` to the native dashboard, no remote fetch.
                 PathConfiguration.Location(assetFilePath = DebugSwitches.NATIVE_DASHBOARD_CONFIG)
-            } else if (BuildConfig.NATIVE_ACTIVITIES_LIST) {
-                // Debug-only: the bundled copy that maps /activities to the
-                // native list. The served configuration is left untouched.
-                PathConfiguration.Location(assetFilePath = "json/path-configuration-native-activities.json")
             } else {
                 PathConfiguration.Location(
                     assetFilePath = "json/path-configuration.json",
-                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v1"
+                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v2"
                 )
             }
         )

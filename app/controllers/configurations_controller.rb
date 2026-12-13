@@ -62,6 +62,11 @@ class ConfigurationsController < ApplicationController
   # Full-screen maps: a downward drag pans the map, it must not reload the page.
   MAP_PATTERNS = [ "^/heatmap(\\?|$)" ].freeze
 
+  # URLs a v2 build shows as a native screen (ADR 0007). Each version is frozen
+  # once shipped: a build that adds native screens fetches the next version, so
+  # older builds keep the web pages they know how to show.
+  NATIVE_ACTIVITIES_LIST = [ "^/activities$" ].freeze
+
   def ios_v1
     render json: ios_configuration
   end
@@ -70,7 +75,22 @@ class ConfigurationsController < ApplicationController
     render json: android_configuration
   end
 
+  def ios_v2
+    render json: with_native_screens(ios_configuration,
+      { patterns: NATIVE_ACTIVITIES_LIST, properties: { view_controller: "activities_list" } })
+  end
+
+  def android_v2
+    render json: with_native_screens(android_configuration,
+      { patterns: NATIVE_ACTIVITIES_LIST, properties: { uri: "hotwire://fragment/activities_list", pull_to_refresh_enabled: false } })
+  end
+
   private
+    # Appended last so they win over the catch-all's web destination.
+    def with_native_screens(configuration, *rules)
+      configuration.merge(rules: configuration[:rules] + rules)
+    end
+
     # Auth pages must override the MODAL_PATTERNS `/new$` match — they're
     # served at the *root* of their dedicated navigator, never as a modal on
     # top of the tab bar. The sign-out marker on /session/new tells the iOS

@@ -38,3 +38,9 @@ maestro test maestro
   déconnecter, and verifies the tab bar is gone and we're back on the login
   page. Exercises the `is_after_sign_out_path` path-property hand-off that
   swaps the window root back to the unauthenticated navigator.
+- `activities_list.yaml` — Opens the native Activités list (path configuration
+  `ios_v2`), opens a row's web detail, pops back by reselecting the tab, and
+  pulls to refresh.
+- `activities_list_revoked.yaml` — Run right after `activities_list.yaml` and
+  `bin/rails runner 'Session.destroy_all'`: a pull to refresh on the native
+  list gets a 401 and lands the app on sign-in.
