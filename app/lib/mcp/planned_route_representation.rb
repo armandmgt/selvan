@@ -30,6 +30,11 @@ module Mcp
     DETAIL_SCHEMA = { type: "object", properties: { **DETAIL_PROPERTIES, path: Tool::PATH_SCHEMA },
                       required: DETAIL_PROPERTIES.keys.map(&:to_s), additionalProperties: false }.freeze
 
+    SAVED_PROPERTIES = { **DETAIL_PROPERTIES, url: { type: "string" } }.freeze
+
+    SAVED_SCHEMA = { type: "object", properties: SAVED_PROPERTIES, required: SAVED_PROPERTIES.keys.map(&:to_s),
+                     additionalProperties: false }.freeze
+
     module_function
 
     def summary(route)
@@ -52,6 +57,11 @@ module Mcp
       }
       object[:path] = path(route, Tool::PATH_BUDGETS.fetch(path_detail)) if Tool::PATH_BUDGETS.key?(path_detail)
       object
+    end
+
+    # The write tools' answer: the detail without path, and the route's page in Velo.
+    def saved(route)
+      { **detail(route), url: "#{Server.origin}#{Rails.application.routes.url_helpers.planned_route_path(route)}" }
     end
 
     def share_url(route)

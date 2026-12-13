@@ -24,8 +24,8 @@ module Mcp
         end
 
         # `code` is one of the native JSON error codes; `message` is English, written for the model.
-        def error(code, message)
-          object = { code: code.to_s, message: message }
+        def error(code, message, **details)
+          object = { code: code.to_s, message: message, **details }
           ::MCP::Tool::Response.new([ { type: "text", text: object.to_json } ], structured_content: object, error: true)
         end
 

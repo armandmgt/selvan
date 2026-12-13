@@ -26,7 +26,8 @@ This page is the house style every tool follows. The native equivalent is
 - **Rate limit:** 120 calls a minute per session. Past it: HTTP 429, `Retry-After`, and a JSON-RPC
   error with an English message.
 - **Per-rider limits:** a tool that costs an upstream request also caps its calls per rider, shared by
-  all their assistants, with an `Mcp::RiderLimit` (`search_places`: 60 every 10 minutes). Past it the
+  all their assistants, with an `Mcp::RiderLimit` (`search_places`: 60 every 10 minutes; BRouter routings
+  by `create_planned_route` and re-routing `update_planned_route` calls: 40 every 10 minutes). Past it the
   tool returns `rate_limited` with when to retry, without calling upstream. The web isn't counted.
 
 ## Authorization

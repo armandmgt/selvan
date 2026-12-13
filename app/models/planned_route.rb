@@ -86,6 +86,12 @@ class PlannedRoute < ApplicationRecord
     )
   end
 
+  # Re-routing costs a BRouter call, so only a new route or a changed sport or
+  # waypoint list needs one (ADR 0009).
+  def needs_routing?
+    new_record? || will_save_change_to_waypoints? || will_save_change_to_sport?
+  end
+
   def shareable_link?
     visibility_shareable? || visibility_public?
   end

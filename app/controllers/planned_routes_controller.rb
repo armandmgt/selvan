@@ -130,7 +130,7 @@ class PlannedRoutesController < ApplicationController
   def persist_with_routing(planned_route, success_flash:, render_on_error:)
     return render_invalid(planned_route, render_on_error) if planned_route.invalid?
 
-    planned_route.route! if routing_inputs_changed?(planned_route)
+    planned_route.route! if planned_route.needs_routing?
 
     if planned_route.save
       respond_after_save(planned_route, success_flash)
@@ -183,12 +183,6 @@ class PlannedRoutesController < ApplicationController
 
   def inline_section
     INLINE_SECTIONS[planned_route_params.keys.sort] if request.format.turbo_stream?
-  end
-
-  def routing_inputs_changed?(planned_route)
-    planned_route.new_record? ||
-      planned_route.will_save_change_to_waypoints? ||
-      planned_route.will_save_change_to_sport?
   end
 
   def respond_after_save(planned_route, success_flash)
