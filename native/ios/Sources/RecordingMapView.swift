@@ -167,7 +167,8 @@ final class RecordingMapView: UIView {
             mapView.setVisibleCoordinateBounds(
                 bounds,
                 edgePadding: UIEdgeInsets(top: 28, left: 28, bottom: 28, right: 28),
-                animated: false
+                animated: false,
+                completionHandler: nil
             )
         }
     }
