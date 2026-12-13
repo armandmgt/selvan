@@ -1,9 +1,4 @@
 class ActivitiesController < ApplicationController
-  # A JSON create comes from outside the webview and carries no CSRF token; auth
-  # rides the signed `session_id` cookie instead. Nothing calls it today — kept
-  # for the offline upload queue.
-  protect_from_forgery with: :exception, unless: -> { request.format.json? }
-
   before_action :set_activity, only: %i[ show edit update destroy ]
 
   # Douglas-Peucker tolerance (degrees, ~33 m) for the list thumbnails. The cards
