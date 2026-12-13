@@ -42,14 +42,11 @@ android {
             isDebuggable = true
             // The Android emulator reaches the host's localhost via 10.0.2.2.
             buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000\"")
-            // Maps /activities to the native list (-Pvelo.nativeActivities=true) until #65 wires it.
-            buildConfigField("boolean", "NATIVE_ACTIVITIES_LIST", (project.findProperty("velo.nativeActivities") == "true").toString())
         }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
             buildConfigField("String", "BASE_URL", "\"https://velo.armandmgt.fr\"")
-            buildConfigField("boolean", "NATIVE_ACTIVITIES_LIST", "false")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

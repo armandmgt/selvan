@@ -7,6 +7,7 @@
     <string name="update_required_message">Cette version de l\'application n\'est plus prise en charge. Mettez-la à jour pour continuer.</string>
     <string name="update_required_action">Mettre à jour</string>
     <string name="download_started">Téléchargement en cours…</string>
+    <string name="activities_title">Activités</string>
     <string name="activities_empty">Aucune activité pour le moment.</string>
     <string name="activities_error">Impossible de charger les activités.</string>
     <string name="activities_retry">Réessayer</string>

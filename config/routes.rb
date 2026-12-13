@@ -28,6 +28,8 @@ Rails.application.routes.draw do
   # Hotwire Native path configuration (fetched by the native apps on launch, pre-login).
   get "configurations/ios_v1"     => "configurations#ios_v1",     as: :ios_configuration
   get "configurations/android_v1" => "configurations#android_v1", as: :android_configuration
+  get "configurations/ios_v2"     => "configurations#ios_v2",     as: :ios_v2_configuration
+  get "configurations/android_v2" => "configurations#android_v2", as: :android_v2_configuration
 
   # Browser errors are posted here and reported through Rails.error, so they land
   # wherever server-side errors do.

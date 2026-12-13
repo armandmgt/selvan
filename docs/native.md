@@ -61,8 +61,10 @@ identifier `fr.armandmgt.velo`.
     `"ACTIVITÉS RÉCENTES|Activités récentes"`. `record_flow` drops a
     `record-review.png` in the CWD (a `takeScreenshot` artifact) — don't commit it.
 - **Path configuration:** native apps fetch routing rules pre-login from
-  `ConfigurationsController` (`/configurations/ios_v1`, `/configurations/android_v1`,
-  both `allow_unauthenticated_access`). `MODAL_PATTERNS` (routes ending in
+  `ConfigurationsController` (`/configurations/ios_v2`, `/configurations/android_v2`,
+  both `allow_unauthenticated_access`). Versions are frozen once shipped: the
+  current apps fetch v2, which adds the native-screen rules (`/activities` →
+  the native Activités list) on top of v1, still served to older builds. `MODAL_PATTERNS` (routes ending in
   `/new` or `/edit`) present modally; `AUTH_PATTERNS` (`/session/new`,
   `/users/new`) disable pull-to-refresh; everything else pushes onto the
   native nav stack. `UNAUTHENTICATED_PATTERNS` mark every page a signed-out

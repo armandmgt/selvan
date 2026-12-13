@@ -35,6 +35,10 @@
         "^/privacy(\\?|$)", "^/support(\\?|$)", "^/a/", "^/r/"
       ],
       "properties": { "unauthenticated": true }
+    },
+    {
+      "patterns": ["^/activities$"],
+      "properties": { "view_controller": "activities_list" }
     }
   ]
 }

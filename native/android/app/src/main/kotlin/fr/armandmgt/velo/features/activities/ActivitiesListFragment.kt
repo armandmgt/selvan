@@ -5,8 +5,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
@@ -17,6 +26,7 @@ import androidx.lifecycle.viewModelScope
 import dev.hotwire.navigation.destinations.HotwireDestinationDeepLink
 import dev.hotwire.navigation.fragments.HotwireFragment
 import fr.armandmgt.velo.BuildConfig
+import fr.armandmgt.velo.R
 import fr.armandmgt.velo.VeloApplication
 import fr.armandmgt.velo.main.TabBarState
 import fr.armandmgt.velo.ui.theme.VeloTheme
@@ -35,9 +45,8 @@ class ActivitiesListViewModel(api: ActivitiesApi) : ViewModel() {
 }
 
 /**
- * The native Activités tab root (`hotwire://fragment/activities_list`). Reached
- * only where the path configuration maps `/activities` to it: Debug builds with
- * `-Pvelo.nativeActivities=true` until the route goes live (#65).
+ * The native Activités tab root (`hotwire://fragment/activities_list`), where
+ * the path configuration (`android_v2` on) maps `/activities` to it.
  */
 @HotwireDestinationDeepLink(uri = "hotwire://fragment/activities_list")
 class ActivitiesListFragment : HotwireFragment() {
@@ -54,7 +63,14 @@ class ActivitiesListFragment : HotwireFragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View =
         ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { VeloTheme { ActivitiesListScreen(viewModel.model) } }
+            setContent {
+                VeloTheme {
+                    Column {
+                        ActivitiesTopBar()
+                        ActivitiesListScreen(viewModel.model, Modifier.weight(1f))
+                    }
+                }
+            }
         }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -89,4 +105,14 @@ class ActivitiesListFragment : HotwireFragment() {
     }
 
     override fun toolbarForNavigation(): Toolbar? = null
+}
+
+/** Stands in for the toolbar web pages get: it clears the status bar and leaves room for the "⋯" menu. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ActivitiesTopBar() {
+    TopAppBar(
+        title = { Text(stringResource(R.string.activities_title)) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+    )
 }

@@ -24,7 +24,8 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
     ]
     signed_in_paths = %w[/ /activities /activities/42 /planned_routes /planned_routes/new]
 
-    { ios_configuration_path => "ios", android_configuration_path => "android" }.each do |path, platform|
+    { ios_configuration_path => "ios_v1", android_configuration_path => "android_v1",
+      ios_v2_configuration_path => "ios_v2", android_v2_configuration_path => "android_v2" }.each do |path, platform|
       get path
       rules = response.parsed_body["rules"]
 
@@ -52,7 +53,47 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
     assert_map_settings response.parsed_body["settings"]
   end
 
+  test "v2 keeps every v1 rule for both platforms" do
+    { ios_configuration_path => ios_v2_configuration_path,
+      android_configuration_path => android_v2_configuration_path }.each do |v1, v2|
+      get v1
+      v1_body = response.parsed_body
+      get v2
+
+      assert_response :success
+      assert_equal v1_body["settings"], response.parsed_body["settings"]
+      assert_equal v1_body["rules"], response.parsed_body["rules"].first(v1_body["rules"].size)
+    end
+  end
+
+  test "v2 routes the Activités list to its native screen; v1 keeps the web page" do
+    get ios_v2_configuration_path
+    assert_equal "activities_list", properties_for(response.parsed_body["rules"], "/activities")["view_controller"]
+    get android_v2_configuration_path
+    assert_equal "hotwire://fragment/activities_list", properties_for(response.parsed_body["rules"], "/activities")["uri"]
+
+    get ios_configuration_path
+    assert_nil properties_for(response.parsed_body["rules"], "/activities")["view_controller"]
+    get android_configuration_path
+    assert_equal "hotwire://fragment/web", properties_for(response.parsed_body["rules"], "/activities")["uri"]
+  end
+
+  test "v2 leaves the Activités list's neighbours on the web" do
+    %w[/activities/42 /activities/new /activities/42/edit /activities/import].each do |location|
+      get ios_v2_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v2_configuration_path
+      assert_equal "hotwire://fragment/web", properties_for(response.parsed_body["rules"], location)["uri"], location
+    end
+  end
+
   private
+    # Properties accumulate top-down: later matching rules override earlier ones.
+    def properties_for(rules, location)
+      rules.select { |rule| rule["patterns"].any? { |pattern| Regexp.new(pattern).match?(location) } }
+        .reduce({}) { |properties, rule| properties.merge(rule["properties"]) }
+    end
+
     # Properties accumulate top-down, so the last matching rule that sets the key wins.
     def unauthenticated?(rules, location)
       rules.select { |rule| rule["patterns"].any? { |pattern| Regexp.new(pattern).match?(location) } }

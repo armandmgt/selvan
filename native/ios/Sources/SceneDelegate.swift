@@ -99,8 +99,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
 
     /// The native screen the path configuration routes `proposal` to (ADR 0007).
     private func nativeScreen(for proposal: VisitProposal, in navigator: Navigator) -> UIViewController? {
-        let properties = DebugPathOverrides.current.properties(for: proposal.url.path, served: proposal.properties)
-        switch properties["view_controller"] as? String {
+        switch proposal.properties["view_controller"] as? String {
         case ActivitiesListViewController.pathConfigurationIdentifier:
             return ActivitiesListViewController(
                 api: AuthSession.shared.client,
