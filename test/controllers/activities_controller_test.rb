@@ -178,6 +178,31 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_equal created.id, response.parsed_body["id"]
   end
 
+  test "a cookie JSON create without a CSRF token is refused" do
+    params = { activity: { sport: "bike", recording_uuid: SecureRandom.uuid, fit_file: file_fixture_upload("gpx/native_recording.gpx") } }
+
+    with_forgery_protection do
+      assert_no_difference("Activity.count") do
+        post activities_url, params: params, headers: { "Accept" => "application/json" }
+      end
+    end
+
+    assert_response :unprocessable_content
+  end
+
+  test "a bearer JSON create needs no CSRF token" do
+    reset!
+    params = { activity: { sport: "bike", recording_uuid: SecureRandom.uuid, fit_file: file_fixture_upload("gpx/native_recording.gpx") } }
+
+    with_forgery_protection do
+      assert_difference("Activity.count", 1) do
+        post activities_url, params: params, headers: { "Accept" => "application/json", **bearer_for(users(:one)) }
+      end
+    end
+
+    assert_response :created
+  end
+
   test "a recording_uuid belonging to another user does not resolve or collide" do
     uuid = SecureRandom.uuid
     users(:two).activities.create!(activities(:one).attributes.except("id").merge(recording_uuid: uuid))
@@ -474,4 +499,13 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "Puissance pondérée", response.body
     assert_no_match "Définissez votre FTP", response.body
   end
+
+  private
+    def with_forgery_protection
+      original = ActionController::Base.allow_forgery_protection
+      ActionController::Base.allow_forgery_protection = true
+      yield
+    ensure
+      ActionController::Base.allow_forgery_protection = original
+    end
 end
