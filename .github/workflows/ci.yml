@@ -148,7 +148,7 @@ jobs:
     env:
       # The repo-root mise.toml pins Rails tools (ruby, postgres) that this job
       # neither needs nor installs.
-      MISE_DISABLE_TOOLS: ruby,postgres
+      MISE_DISABLE_TOOLS: ruby,conda:postgresql
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -199,7 +199,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
-      MISE_DISABLE_TOOLS: ruby,postgres
+      MISE_DISABLE_TOOLS: ruby,conda:postgresql
     steps:
       - name: Checkout code
         uses: actions/checkout@v7

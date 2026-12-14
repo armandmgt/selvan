@@ -2,4 +2,4 @@
 ruby = "4.0.10"
 # psql client, needed by Rails to load db/structure.sql (SQL schema format) —
 # especially into the per-worker databases parallel testing creates.
-postgres = "17.12"
+"conda:postgresql" = "17.12"
