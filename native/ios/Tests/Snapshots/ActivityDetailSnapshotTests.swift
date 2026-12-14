@@ -47,23 +47,104 @@ struct ActivityDetailSnapshotTests {
 
     @Test("full activity")
     func fullActivity() async throws {
-        try await assertScreen("activity_show", height: 1120)
+        try await assertScreen("activity_show", height: 1900)
     }
 
     @Test("no GPS: no map")
     func noGPS() async throws {
-        try await assertScreen("activity_show_no_gps", height: 900)
+        try await assertScreen("activity_show_no_gps", height: 1350)
     }
 
     @Test("no sensors: speeds only")
     func noSensors() async throws {
-        try await assertScreen("activity_show_no_sensors", height: 780)
+        try await assertScreen("activity_show_no_sensors", height: 1050)
     }
 
     @Test("error")
     func error() async throws {
         let content = ActivityDetailContent(phase: .error, detail: nil, streams: nil, map: nil) { _ in MapPlaceholder() }
         try await assertImage(content, size: CGSize(width: 390, height: 400), testName: #function)
+    }
+
+    private func section(_ view: some View, height: CGFloat, testName: String = #function) async throws {
+        try await assertImage(view.padding(16).background(Color(.systemBackground)), size: CGSize(width: 390, height: height), testName: testName)
+    }
+
+    private func chart(_ metric: ChartMetric, selection: ChartSelectionState = ChartSelectionState(), testName: String = #function) async throws {
+        let streams = try ActivityStreams.decode(Self.golden("activity_streams_long"))
+        let view = MetricChartSection(
+            streams: streams,
+            metrics: ActivityDetailFormat.chartMetrics(streams),
+            metric: metric,
+            running: false,
+            selection: selection
+        )
+        try await section(view, height: 280, testName: testName)
+    }
+
+    @Test("speed chart")
+    func speedChart() async throws {
+        try await chart(.speed)
+    }
+
+    @Test("cadence chart")
+    func cadenceChart() async throws {
+        try await chart(.cadence)
+    }
+
+    @Test("power chart")
+    func powerChart() async throws {
+        try await chart(.power)
+    }
+
+    @Test("heart-rate chart")
+    func heartRateChart() async throws {
+        try await chart(.heartRate)
+    }
+
+    @Test("chart with a scrubbed moment and a highlighted range")
+    func chartSelection() async throws {
+        try await chart(.speed, selection: ChartSelectionState(scrubIndex: 600, highlightedRange: 100...300))
+    }
+
+    @Test("a single series shows its name instead of a picker")
+    func singleSeriesChart() async throws {
+        let streams = ActivityStreams(
+            elapsedS: [0, 60, 120, 180], distance: [0, 1, 2, 3], coordinate: [nil, nil, nil, nil],
+            altitude: [nil, nil, nil, nil], speed: [5, 7, 6, 8], cadence: [nil, nil, nil, nil],
+            power: [nil, nil, nil, nil], heartRate: [nil, nil, nil, nil]
+        )
+        let view = MetricChartSection(streams: streams, metrics: [.speed], metric: .speed, running: false)
+        try await section(view, height: 280)
+    }
+
+    @Test("effort score with its band")
+    func effortScore() async throws {
+        let view = EffortScoreSection(score: .init(value: 87.5, band: "harder", source: "heart_rate"))
+        try await section(view, height: 80)
+    }
+
+    @Test("heart-rate zones")
+    func heartRateZones() async throws {
+        let detail = try ActivityDetail.decode(Self.golden("activity_show"))
+        let rows = ActivityDetailFormat.zoneRows(heartRate: try #require(detail.heartRateZones))
+        try await section(ZonesSection(kind: .heartRate, rows: rows), height: 260)
+    }
+
+    @Test("power zones")
+    func powerZones() async throws {
+        let detail = try ActivityDetail.decode(Self.golden("activity_show"))
+        let rows = ActivityDetailFormat.zoneRows(power: try #require(detail.powerZones))
+        try await section(ZonesSection(kind: .power, rows: rows), height: 320)
+    }
+
+    @Test("max HR and FTP hints")
+    func zoneHints() async throws {
+        let view = VStack(spacing: 16) {
+            ZoneSettingsHint(kind: .heartRate)
+            ZoneSettingsHint(kind: .power)
+        }
+        try await section(view, height: 140)
     }
 
     /// Real map pixels: the live map's layers on a local, network-free style.
