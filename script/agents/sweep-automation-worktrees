@@ -10,7 +10,10 @@
 #   - no run is using it: it has no live terminal, or every agent in it has been done for
 #     DONE_MINUTES (its terminals are closed first), and none is unverifiable;
 #   - it is older than MIN_AGE_MINUTES, since another automation may be setting it up right now;
-#   - `git status --porcelain` is empty and HEAD has no commit missing from every remote.
+#   - `git status --porcelain` is empty and HEAD has no commit missing from every remote;
+#   - its branch has no open PR. The maintainer gives feedback on a PR to the agent that opened it,
+#     in that agent's own session, so its worktree and terminals stay until the PR is merged or
+#     closed. When the open PRs can't be listed, nothing is removed.
 # It then deletes local `*/auto-*` branches that no worktree has checked out, using `git branch -d`,
 # which refuses anything not fully merged.
 #
@@ -62,6 +65,12 @@ candidates=$(orca worktree ps --json 2>/dev/null | jq -r --arg repo "$repo_id" \
   exit 0
 }
 
+open_branches=$(cd "$REPO_ROOT" && gh pr list --state open --limit 100 \
+  --json headRefName --jq '.[].headRefName' </dev/null 2>/dev/null) || {
+  log "skip: gh pr list failed"
+  exit 0
+}
+
 start=$SECONDS
 while IFS=$'\t' read -r id path live; do
   [ -n "$id" ] || continue
@@ -70,6 +79,11 @@ while IFS=$'\t' read -r id path live; do
     break
   fi
   if [ -d "$path" ]; then
+    branch=$(git -C "$path" branch --show-current 2>/dev/null </dev/null)
+    if [ -n "$branch" ] && grep -qxF "$branch" <<<"$open_branches"; then
+      log "keep $path: open PR on $branch"
+      continue
+    fi
     if [ -n "$(git -C "$path" status --porcelain 2>&1 </dev/null)" ]; then
       log "keep $path: uncommitted changes"
       continue
