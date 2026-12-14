@@ -1,0 +1,235 @@
+import Charts
+import SwiftUI
+import UIKit
+
+/// The native activity detail. Debug builds open it for `/activities/:id` when
+/// `NativeActivityDetailSwitch` is on; release builds keep the web page.
+final class ActivityDetailViewController: UIHostingController<ActivityDetailView> {
+    private let model: ActivityDetailModel
+
+    init(activityID: Int, api: ActivityDetailFetching, router: NativeRouter) {
+        let model = ActivityDetailModel(activityID: activityID, api: api, router: router)
+        self.model = model
+        super.init(rootView: ActivityDetailView(model: model))
+        title = "Activité"
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        model.appeared()
+    }
+}
+
+/// Wires the stateless `ActivityDetailContent` to its model and the live map.
+struct ActivityDetailView: View {
+    let model: ActivityDetailModel
+
+    var body: some View {
+        ActivityDetailContent(
+            phase: model.phase,
+            detail: model.detail,
+            streams: model.streams,
+            map: model.map,
+            onRetry: model.retry,
+            onGearTap: model.gearTapped
+        ) { map in
+            ActivityMapView(model: map)
+        }
+    }
+}
+
+struct ActivityDetailContent<MapSlot: View>: View {
+    let phase: ActivityDetailModel.Phase
+    let detail: ActivityDetail?
+    let streams: ActivityStreams?
+    let map: ActivityMapModel?
+    var timeZone: TimeZone = .current
+    var onRetry: () -> Void = {}
+    var onGearTap: () -> Void = {}
+    @ViewBuilder let mapSlot: (ActivityMapModel) -> MapSlot
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .loading:
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .accessibilityIdentifier("activity_detail_loading")
+            case .error:
+                VStack(spacing: 16) {
+                    Text("Impossible de charger l’activité.")
+                        .multilineTextAlignment(.center)
+                    Button("Réessayer", action: onRetry)
+                        .buttonStyle(.borderedProminent)
+                }
+                .padding(32)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .accessibilityIdentifier("activity_detail_error")
+            case .content:
+                if let detail { content(detail) }
+            }
+        }
+        .background(Color(.systemBackground))
+    }
+
+    private func content(_ detail: ActivityDetail) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header(detail)
+
+                if let gear = detail.gear {
+                    Button(action: onGearTap) {
+                        Label(gear.name, systemImage: ActivityDetailFormat.gearSymbol(gear.kind))
+                            .font(.subheadline)
+                    }
+                    .accessibilityIdentifier("activity_detail_gear")
+                }
+
+                if let description = detail.description, !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(description)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+
+                MetricsGrid(metrics: ActivityDetailFormat.metrics(detail))
+
+                if let map {
+                    mapSlot(map)
+                        .frame(height: 260)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .accessibilityIdentifier("activity_detail_map")
+                }
+
+                if let samples = ActivityDetailFormat.elevationProfile(streams) {
+                    ElevationProfile(samples: samples)
+                }
+            }
+            .padding(16)
+            // Clears the floating tab bar's record button.
+            .padding(.bottom, 72)
+        }
+        .accessibilityIdentifier("activity_detail")
+    }
+
+    private func header(_ detail: ActivityDetail) -> some View {
+        let sport = Sport(rawValue: detail.sport)
+        return HStack(spacing: 12) {
+            Image(systemName: sport?.symbolName ?? "bicycle")
+                .font(.system(size: 20))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Color.accentColor.opacity(0.12)))
+                .accessibilityLabel(sport?.displayName ?? "")
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(detail.name)
+                    .font(.title3.bold())
+                Text(ActivityDetailFormat.subtitle(detail, timeZone: timeZone).uppercased(with: Locale(identifier: "fr_FR")))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("activity_detail_header")
+    }
+}
+
+private struct MetricsGrid: View {
+    let metrics: [SummaryMetric]
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 1), GridItem(.flexible(), spacing: 1)], spacing: 1) {
+            ForEach(metrics) { metric in
+                tile(metric)
+            }
+            // Fills the last row, so the separator backdrop doesn't show through.
+            if metrics.count.isMultiple(of: 2) == false {
+                Color(.systemBackground)
+            }
+        }
+        .background(Color(.separator))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(.separator), lineWidth: 1))
+        .accessibilityIdentifier("activity_detail_metrics")
+    }
+
+    private func tile(_ metric: SummaryMetric) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(metric.label.uppercased(with: Locale(identifier: "fr_FR")), systemImage: metric.symbol)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Text(metric.value)
+                .font(.title3.bold().monospacedDigit())
+                .foregroundStyle(Color.accentColor)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(Color(.systemBackground))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct ElevationProfile: View {
+    let samples: [ElevationSample]
+
+    /// The altitude range, with some headroom so a flat ride doesn't read as a cliff.
+    private var floor: Double {
+        let low = samples.map(\.altitude).min() ?? 0
+        return low - margin
+    }
+
+    private var ceiling: Double {
+        let high = samples.map(\.altitude).max() ?? 0
+        return high + margin
+    }
+
+    private var margin: Double {
+        let altitudes = samples.map(\.altitude)
+        return max(((altitudes.max() ?? 0) - (altitudes.min() ?? 0)) * 0.1, 10)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("PROFIL ALTIMÉTRIQUE")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            Chart(samples, id: \.index) { sample in
+                AreaMark(
+                    x: .value("Distance", sample.distance),
+                    yStart: .value("Altitude", floor),
+                    yEnd: .value("Altitude", sample.altitude)
+                )
+                .foregroundStyle(Color.accentColor.opacity(0.2))
+                LineMark(x: .value("Distance", sample.distance), y: .value("Altitude", sample.altitude))
+                    .foregroundStyle(Color.accentColor)
+            }
+            .chartYScale(domain: floor...ceiling)
+            .chartXScale(domain: 0...(samples.last?.distance ?? 0))
+            .chartXAxis {
+                AxisMarks { value in
+                    AxisGridLine()
+                    AxisValueLabel {
+                        if let km = value.as(Double.self) { Text("\(km.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "fr_FR")))) km") }
+                    }
+                }
+            }
+            .chartYAxis {
+                AxisMarks { value in
+                    AxisGridLine()
+                    AxisValueLabel {
+                        if let meters = value.as(Double.self) { Text("\(Int(meters)) m") }
+                    }
+                }
+            }
+            .frame(height: 160)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Profil altimétrique")
+        .accessibilityIdentifier("activity_detail_elevation")
+    }
+}

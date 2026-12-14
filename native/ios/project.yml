@@ -94,6 +94,8 @@ targets:
         group: Sources
       - path: Sources/Activities/ActivitiesList.swift
         group: Sources
+      - path: Sources/Activities/ActivityDetail.swift
+        group: Sources
     dependencies:
       - package: HotwireNative
     settings:
