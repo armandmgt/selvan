@@ -11,6 +11,7 @@ class SharePreview::Renderer
   WIDTH = 1200
   HEIGHT = 630
   MARGIN = 80
+  MAP_HEIGHT = 400
 
   BACKGROUND = [ 249, 249, 249 ].freeze # --color-base-100
   INK = [ 23, 23, 23 ].freeze           # --color-base-content
@@ -19,6 +20,7 @@ class SharePreview::Renderer
   ACCENT_FAINT = [ 253, 226, 186 ].freeze
   TINT = [ 255, 236, 204 ].freeze
   DIVIDER = [ 230, 210, 180 ].freeze
+  PANEL = [ 255, 255, 255 ].freeze
 
   FONT = "DejaVu Sans"
   # The trace is drawn at twice the size and shrunk, which antialiases it.
@@ -39,8 +41,15 @@ class SharePreview::Renderer
   def plain_background = Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, BACKGROUND).cast(:uchar)
 
   def draw_map(canvas)
-    canvas = paint(canvas, trace_mask, ACCENT)
-    paint(canvas, text("Velo", size: 32, bold: true), MUTED, x: MARGIN / 2, y: HEIGHT - MARGIN / 2 - 32)
+    canvas = paint(canvas, trace_mask(MAP_HEIGHT), ACCENT)
+    canvas = paint(canvas, solid(WIDTH, HEIGHT - MAP_HEIGHT), PANEL, x: 0, y: MAP_HEIGHT)
+    canvas = paint(canvas, solid(WIDTH, 2), DIVIDER, x: 0, y: MAP_HEIGHT)
+    canvas = draw_pill(canvas, @card.sport_label, x: MARGIN, y: MAP_HEIGHT + 30)
+    canvas = paint(canvas, text(@card.title.truncate(38), size: 44, bold: true), INK, x: MARGIN, y: MAP_HEIGHT + 96)
+    canvas = paint(canvas, text(@card.stat_values.join("  ·  "), size: 30), MUTED, x: MARGIN, y: MAP_HEIGHT + 156)
+    wordmark = text("Velo", size: 36, bold: true)
+    canvas = paint(canvas, wordmark, ACCENT, x: WIDTH - MARGIN - wordmark.width, y: MAP_HEIGHT + 36)
+    paint(canvas, solid(WIDTH, 14), ACCENT, x: 0, y: HEIGHT - 14)
   end
 
   def draw_stats(canvas)
@@ -111,9 +120,9 @@ class SharePreview::Renderer
     icon.extract_band(3).resize(size.to_f / icon.width)
   end
 
-  def trace_mask
-    width, height = WIDTH * SUPERSAMPLE, HEIGHT * SUPERSAMPLE
-    lines = project(@card.lines, width, height, MARGIN * SUPERSAMPLE)
+  def trace_mask(area_height)
+    width, height = WIDTH * SUPERSAMPLE, area_height * SUPERSAMPLE
+    lines = project(@card.lines, width, height, 48 * SUPERSAMPLE)
     mask = Vips::Image.black(width, height).mutate do |image|
       lines.each { |line| line.each_cons(2) { |(x1, y1), (x2, y2)| image.draw_line!(255, x1, y1, x2, y2) } }
     end

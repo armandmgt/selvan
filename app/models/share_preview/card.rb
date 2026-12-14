@@ -5,7 +5,7 @@
 # viewer-less MapVisibility, and its stats never include heart rate or power.
 class SharePreview::Card
   # Bump when the drawing changes, so stored previews are rendered again.
-  VERSION = 2
+  VERSION = 3
 
   attr_reader :record
 
@@ -28,9 +28,10 @@ class SharePreview::Card
     stats.map { |key, value| [ I18n.t("activity.metric.#{key}"), value ] }
   end
 
+  def stat_values = stats.map { |key, value| key == :elevation_gain ? "#{value} D+" : value }
+
   def description
-    values = stats.map { |key, value| key == :elevation_gain ? "#{value} D+" : value }
-    [ (sport_label if activity?), *values ].compact.join(" · ")
+    [ (sport_label if activity?), *stat_values ].compact.join(" · ")
   end
 
   # The visible trace as [[lng, lat], …] runs, never bridged across a hidden portion.
