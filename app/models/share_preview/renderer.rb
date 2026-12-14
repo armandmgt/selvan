@@ -16,6 +16,9 @@ class SharePreview::Renderer
   INK = [ 23, 23, 23 ].freeze           # --color-base-content
   MUTED = [ 110, 110, 110 ].freeze      # base-content at 60%
   ACCENT = [ 246, 153, 0 ].freeze       # --color-primary, as ConfigurationsController's map_accent
+  ACCENT_FAINT = [ 253, 226, 186 ].freeze
+  TINT = [ 255, 236, 204 ].freeze
+  DIVIDER = [ 230, 210, 180 ].freeze
 
   FONT = "DejaVu Sans"
   # The trace is drawn at twice the size and shrunk, which antialiases it.
@@ -27,12 +30,13 @@ class SharePreview::Renderer
   end
 
   def to_png
-    canvas = Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, BACKGROUND).cast(:uchar)
-    canvas = @card.kind == :map ? draw_map(canvas) : draw_stats(canvas)
+    canvas = @card.kind == :map ? draw_map(plain_background) : draw_stats(background)
     canvas.pngsave_buffer
   end
 
   private
+
+  def plain_background = Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, BACKGROUND).cast(:uchar)
 
   def draw_map(canvas)
     canvas = paint(canvas, trace_mask, ACCENT)
@@ -40,20 +44,48 @@ class SharePreview::Renderer
   end
 
   def draw_stats(canvas)
-    canvas = paint(canvas, text("Velo", size: 40, bold: true), ACCENT, x: MARGIN, y: 64)
-    canvas = paint(canvas, icon_mask(88), ACCENT, x: MARGIN, y: 176)
-    canvas = paint(canvas, title_mask, INK, x: MARGIN + 116, y: 180)
+    canvas = paint(canvas, icon_mask(520), ACCENT_FAINT, x: WIDTH - 470, y: 40)
+    canvas = paint(canvas, text("Velo", size: 36, bold: true), ACCENT, x: MARGIN, y: 64)
+    canvas = draw_pill(canvas, @card.sport_label, x: MARGIN, y: 150)
+    canvas = paint(canvas, title_mask, INK, x: MARGIN, y: 222)
+    canvas = draw_metrics(canvas, y: 430)
+    paint(canvas, solid(WIDTH, 14), ACCENT, x: 0, y: HEIGHT - 14)
+  end
 
+  def draw_pill(canvas, label, x:, y:)
+    icon = icon_mask(30)
+    label = text(label.upcase, size: 24, bold: true)
+    height = 52
+    width = 20 + icon.width + 12 + label.width + 24
+    pill = Vips::Image.black(width, height).mutate do |image|
+      image.draw_rect!(255, height / 2, 0, width - height, height, fill: true)
+      image.draw_circle!(255, height / 2, height / 2, height / 2, fill: true)
+      image.draw_circle!(255, width - height / 2 - 1, height / 2, height / 2, fill: true)
+    end
+    canvas = paint(canvas, pill, ACCENT, x:, y:)
+    canvas = paint(canvas, icon, BACKGROUND, x: x + 20, y: y + (height - icon.height) / 2)
+    paint(canvas, label, BACKGROUND, x: x + 20 + icon.width + 12, y: y + (height - label.height) / 2)
+  end
+
+  def draw_metrics(canvas, y:)
     x = MARGIN
-    @card.metrics.each do |label, value|
-      label, value = text(label, size: 26), text(value, size: 60, bold: true)
-      canvas = paint(canvas, label, MUTED, x:, y: 420)
-      canvas = paint(canvas, value, INK, x:, y: 460)
+    @card.metrics.each_with_index do |(label, value), index|
+      canvas = paint(canvas, solid(3, 104), DIVIDER, x: x - 36, y: y + 6) if index.positive?
+      value, label = text(value, size: 64, bold: true), text(label.upcase, size: 22, bold: true)
+      canvas = paint(canvas, value, INK, x:, y:)
+      canvas = paint(canvas, label, MUTED, x:, y: y + value.height + 14)
       x += [ label.width, value.width ].max + 72
     end
-
-    paint(canvas, Vips::Image.black(WIDTH, 14).linear(1, 255).cast(:uchar), ACCENT, x: 0, y: HEIGHT - 14)
+    canvas
   end
+
+  def background
+    tint = Vips::Image.xyz(WIDTH, HEIGHT).then { (it[0] + it[1] * 1.5) / (WIDTH + HEIGHT * 1.5) }
+    base = Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, BACKGROUND)
+    (base + tint * (Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, TINT) - base)).cast(:uchar)
+  end
+
+  def solid(width, height) = Vips::Image.black(width, height).linear(1, 255).cast(:uchar)
 
   # Blends `colour` into the canvas through a one-band mask placed at x, y.
   def paint(canvas, mask, colour, x: 0, y: 0)
@@ -70,7 +102,7 @@ class SharePreview::Renderer
 
   # At most two lines; a longer name is cut.
   def title_mask
-    mask = text(@card.title.truncate(80), size: 60, bold: true, width: WIDTH - MARGIN * 2 - 116)
+    mask = text(@card.title.truncate(80), size: 64, bold: true, width: WIDTH - MARGIN * 2 - 260)
     mask.crop(0, 0, mask.width, [ mask.height, 150 ].min)
   end
 
