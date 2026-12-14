@@ -37,6 +37,42 @@ struct ActivityDetail: Decodable, Equatable, Sendable {
         let percent: Int
     }
 
+    struct BestEffort: Decodable, Equatable, Sendable, RangedEffort {
+        let id: Int
+        /// `10k`, `power_5m`, … (`best_effort.distance.*` on the web).
+        let key: String
+        /// `distance` or `power`.
+        let kind: String
+        /// `nil` for a power effort.
+        let meters: Double?
+        let elapsedSeconds: Double
+        /// Watts, power efforts only.
+        let averagePower: Double?
+        var rank: Int?
+        var removed: Bool
+        let startS: Int?
+        let endS: Int?
+
+        var isPower: Bool { kind == "power" }
+    }
+
+    struct SegmentEffort: Decodable, Equatable, Sendable, RangedEffort {
+        let id: Int
+        let segmentId: Int
+        let name: String
+        let elapsedSeconds: Double
+        let rank: Int?
+        /// Counts for the rider's own PRs, never on the leaderboard.
+        let isPrivate: Bool
+        let startS: Int?
+        let endS: Int?
+
+        private enum CodingKeys: String, CodingKey {
+            case id, segmentId, name, elapsedSeconds, rank, startS, endS
+            case isPrivate = "private"
+        }
+    }
+
     /// A GeoJSON LineString.
     struct Track: Decodable, Equatable, Sendable {
         /// `[lng, lat]` pairs.
@@ -66,12 +102,18 @@ struct ActivityDetail: Decodable, Equatable, Sendable {
     let maxPower: Int?
     let avgCadence: Int?
     let description: String?
+    var visibility: ActivityVisibility
+    /// The signed share link; `nil` while private. Kept a string: the server's
+    /// golden files carry a `<signature>` placeholder that isn't a valid URL.
+    var shareUrl: String?
     let gear: Gear?
     let effortScore: EffortScore?
     /// `nil` until the rider sets a max HR, or without heart-rate data.
     let heartRateZones: [HeartRateZone]?
     /// `nil` until the rider sets an FTP, or without power data.
     let powerZones: [PowerZone]?
+    var bestEfforts: [BestEffort]
+    let segmentEfforts: [SegmentEffort]
     let track: Track?
 
     static func decode(_ data: Data) throws -> ActivityDetail {
@@ -98,6 +140,82 @@ struct ActivityStreams: Decodable, Equatable, Sendable {
     }
 }
 
+/// Who sees an activity: `visibility` in the JSON.
+enum ActivityVisibility: String, CaseIterable, Identifiable, Decodable, Sendable {
+    case `private`
+    case shareable
+    case `public`
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .private: "Privée"
+        case .shareable: "Partageable"
+        case .public: "Publique"
+        }
+    }
+}
+
+/// A best effort or segment effort: a stretch of the activity, in elapsed seconds.
+protocol RangedEffort {
+    var startS: Int? { get }
+    var endS: Int? { get }
+}
+
+/// `PATCH /best_efforts/:id.json`.
+struct BestEffortUpdate: Decodable, Equatable, Sendable {
+    let id: Int
+    let rank: Int?
+    let removed: Bool
+
+    init(id: Int, rank: Int?, removed: Bool) {
+        self.id = id
+        self.rank = rank
+        self.removed = removed
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, rank, removedAt
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(Int.self, forKey: .id)
+        rank = try container.decodeIfPresent(Int.self, forKey: .rank)
+        removed = try container.decodeIfPresent(String.self, forKey: .removedAt) != nil
+    }
+
+    static func decode(_ data: Data) throws -> BestEffortUpdate {
+        try JSONDecoder.api.decode(BestEffortUpdate.self, from: data)
+    }
+}
+
+/// The fields of `PATCH /activities/:id.json` the detail screen reads back.
+struct ActivityUpdate: Decodable, Equatable, Sendable {
+    let visibility: ActivityVisibility
+    let shareUrl: String?
+
+    static func decode(_ data: Data) throws -> ActivityUpdate {
+        try JSONDecoder.api.decode(ActivityUpdate.self, from: data)
+    }
+}
+
+/// A non-2xx answer, with the error envelope's ready-to-show French `message`
+/// when the server sent one (docs/native-json-api.md).
+struct APIRequestError: Error, Equatable {
+    let status: Int
+    let message: String?
+
+    static func message(from data: Data) -> String? {
+        struct Envelope: Decodable {
+            struct Body: Decodable { let message: String? }
+            let error: Body
+        }
+        return (try? JSONDecoder().decode(Envelope.self, from: data))?.error.message
+    }
+}
+
 private extension JSONDecoder {
     static var api: JSONDecoder {
         let decoder = JSONDecoder()
@@ -107,12 +225,15 @@ private extension JSONDecoder {
     }
 }
 
-protocol ActivityDetailFetching: Sendable {
+protocol ActivityDetailAPI: Sendable {
     func activity(_ id: Int) async throws -> ActivityDetail
     func streams(_ id: Int) async throws -> ActivityStreams
+    func setBestEffortRemoved(_ id: Int, removed: Bool) async throws -> BestEffortUpdate
+    func updateVisibility(_ id: Int, to visibility: ActivityVisibility) async throws -> ActivityUpdate
+    func deleteActivity(_ id: Int) async throws
 }
 
-extension APIClient: ActivityDetailFetching {
+extension APIClient: ActivityDetailAPI {
     func activity(_ id: Int) async throws -> ActivityDetail {
         try ActivityDetail.decode(await okData("activities/\(id).json"))
     }
@@ -121,15 +242,43 @@ extension APIClient: ActivityDetailFetching {
         try ActivityStreams.decode(await okData("activities/\(id)/streams.json"))
     }
 
+    func setBestEffortRemoved(_ id: Int, removed: Bool) async throws -> BestEffortUpdate {
+        try BestEffortUpdate.decode(await write("best_efforts/\(id).json", method: "PATCH", body: ["best_effort": ["removed": removed]]))
+    }
+
+    func updateVisibility(_ id: Int, to visibility: ActivityVisibility) async throws -> ActivityUpdate {
+        try ActivityUpdate.decode(await write("activities/\(id).json", method: "PATCH", body: ["activity": ["visibility": visibility.rawValue]]))
+    }
+
+    func deleteActivity(_ id: Int) async throws {
+        _ = try await write("activities/\(id).json", method: "DELETE", body: Optional<[String: String]>.none)
+    }
+
     private func okData(_ path: String) async throws -> Data {
         let (data, response) = try await data(for: request(path))
         guard response.statusCode == 200 else { throw HTTPStatusError(status: response.statusCode) }
         return data
     }
+
+    private func write(_ path: String, method: String, body: (some Encodable & Sendable)?) async throws -> Data {
+        var request = request(path)
+        request.httpMethod = method
+        if let body {
+            request.httpBody = try JSONEncoder().encode(body)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        }
+        let (data, response) = try await data(for: request)
+        guard (200..<300).contains(response.statusCode) else {
+            throw APIRequestError(status: response.statusCode, message: APIRequestError.message(from: data))
+        }
+        return data
+    }
 }
 
 /// The activity detail screen model. `show` and `streams` load together; the
-/// screen shows once both are in.
+/// screen shows once both are in. Retirer / Rétablir and Supprimer wait for the
+/// rider to confirm; a failed action leaves the screen as it was and shows the
+/// server's message.
 @MainActor
 @Observable
 final class ActivityDetailModel {
@@ -138,6 +287,14 @@ final class ActivityDetailModel {
         case content
         case error
     }
+
+    enum Confirmation: Equatable {
+        case removeEffort(Int)
+        case restoreEffort(Int)
+        case delete
+    }
+
+    static let genericActionError = "Une erreur est survenue. Réessayez."
 
     let activityID: Int
     private(set) var phase: Phase = .loading
@@ -150,12 +307,17 @@ final class ActivityDetailModel {
     private(set) var highlightedRange: ClosedRange<Int>?
     /// The metric chart's pick; `nil` shows the first series with data.
     var chartMetric: ChartMetric?
+    private(set) var pendingConfirmation: Confirmation?
+    private(set) var actionError: String?
 
-    @ObservationIgnored private let api: ActivityDetailFetching
+    @ObservationIgnored private let api: ActivityDetailAPI
     @ObservationIgnored private let router: NativeRouter
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var actionTask: Task<Void, Never>?
+    /// The edit form is open, so its dismissal refetches.
+    @ObservationIgnored private var editing = false
 
-    init(activityID: Int, api: ActivityDetailFetching, router: NativeRouter) {
+    init(activityID: Int, api: ActivityDetailAPI, router: NativeRouter) {
         self.activityID = activityID
         self.api = api
         self.router = router
@@ -195,14 +357,118 @@ final class ActivityDetailModel {
         router.route("/user")
     }
 
-    /// Waits for the load in flight. For tests.
-    func settle() async {
-        await loadTask?.value
+    /// Shareable or public only.
+    var shareURL: URL? {
+        guard let detail, detail.visibility != .private else { return nil }
+        return detail.shareUrl.flatMap(URL.init(string:))
     }
 
+    func isHighlighted(_ effort: some RangedEffort) -> Bool {
+        EffortFormat.isHighlighted(effort, by: highlightedRange, in: streams)
+    }
+
+    /// Highlights the effort's stretch on the map; tapping it again clears it.
+    func effortTapped(_ effort: some RangedEffort) {
+        guard let range = EffortFormat.streamRange(effort, in: streams) else { return }
+        highlight(highlightedRange == range ? nil : range)
+    }
+
+    func removalTapped(_ effort: ActivityDetail.BestEffort) {
+        pendingConfirmation = effort.removed ? .restoreEffort(effort.id) : .removeEffort(effort.id)
+    }
+
+    func deleteTapped() {
+        pendingConfirmation = .delete
+    }
+
+    func confirm() {
+        guard let confirmation = pendingConfirmation else { return }
+        pendingConfirmation = nil
+        switch confirmation {
+        case .removeEffort(let id): setRemoved(id, true)
+        case .restoreEffort(let id): setRemoved(id, false)
+        case .delete: delete()
+        }
+    }
+
+    func cancelConfirmation() {
+        pendingConfirmation = nil
+    }
+
+    func dismissActionError() {
+        actionError = nil
+    }
+
+    func visibilityPicked(_ visibility: ActivityVisibility) {
+        guard let detail, visibility != detail.visibility else { return }
+        let id = activityID
+        perform { [api] in
+            let update = try await api.updateVisibility(id, to: visibility)
+            self.detail?.visibility = update.visibility
+            self.detail?.shareUrl = update.shareUrl
+        }
+    }
+
+    /// `/edit` presents modally (path configuration).
+    func editTapped() {
+        editing = true
+        router.route("/activities/\(activityID)/edit")
+    }
+
+    func modalDismissed() {
+        guard editing else { return }
+        editing = false
+        load()
+    }
+
+    func leaderboardTapped(_ effort: ActivityDetail.SegmentEffort) {
+        router.route("/segments/\(effort.segmentId)")
+    }
+
+    /// `/new` presents modally (path configuration).
+    func createSegmentTapped() {
+        router.route("/activities/\(activityID)/segments/new")
+    }
+
+    /// Waits for the load or action in flight. For tests.
+    func settle() async {
+        await loadTask?.value
+        await actionTask?.value
+    }
+
+    private func setRemoved(_ effortID: Int, _ removed: Bool) {
+        perform { [api] in
+            let update = try await api.setBestEffortRemoved(effortID, removed: removed)
+            guard let index = self.detail?.bestEfforts.firstIndex(where: { $0.id == effortID }) else { return }
+            self.detail?.bestEfforts[index].removed = update.removed
+            self.detail?.bestEfforts[index].rank = update.rank
+        }
+    }
+
+    /// Back to the Activités list, which refetches when it shows again.
+    private func delete() {
+        let id = activityID
+        perform { [api, router] in
+            try await api.deleteActivity(id)
+            router.pop()
+        }
+    }
+
+    private func perform(_ action: @escaping @MainActor () async throws -> Void) {
+        actionTask = Task {
+            do {
+                try await action()
+            } catch {
+                actionError = (error as? APIRequestError)?.message ?? Self.genericActionError
+            }
+            actionTask = nil
+        }
+    }
+
+    /// A refetch keeps the content (and the selection) showing, even if it fails.
     private func load() {
         guard loadTask == nil else { return }
-        phase = .loading
+        if detail == nil { phase = .loading }
         let id = activityID
         let api = api
         loadTask = Task {
@@ -213,9 +479,11 @@ final class ActivityDetailModel {
                 self.detail = loaded
                 self.streams = series
                 map = ActivityMapModel(track: loaded.track, streams: series)
+                map?.scrub(to: scrubIndex)
+                map?.highlight(highlightedRange)
                 phase = .content
             } catch {
-                phase = .error
+                if detail == nil { phase = .error }
             }
             loadTask = nil
         }
@@ -553,6 +821,76 @@ enum ActivityDetailFormat {
     }
 
     private static let french = Locale(identifier: "fr_FR")
+}
+
+/// Best and segment effort rows, after the web's `best_efforts_helper`.
+enum EffortFormat {
+    static func label(_ effort: ActivityDetail.BestEffort) -> String {
+        let name = keyLabels[effort.key] ?? effort.key
+        return effort.isPower ? "Puissance \(name)" : name
+    }
+
+    /// The time a distance effort took, or the watts a power effort held.
+    static func value(_ effort: ActivityDetail.BestEffort) -> String {
+        if effort.isPower, let watts = effort.averagePower { return "\(Int(watts.rounded())) W" }
+        return time(effort.elapsedSeconds)
+    }
+
+    /// Pace when running, speed otherwise; nothing for power.
+    static func rate(_ effort: ActivityDetail.BestEffort, running: Bool) -> String? {
+        guard !effort.isPower, let meters = effort.meters, effort.elapsedSeconds > 0 else { return nil }
+        return running
+            ? ActivityDetailFormat.pace(distance: meters, seconds: Int(effort.elapsedSeconds.rounded()))
+            : ActivityDetailFormat.speed(meters / effort.elapsedSeconds)
+    }
+
+    static func rank(_ rank: Int?) -> String? {
+        switch rank {
+        case 1: "PR"
+        case 2: "2e"
+        case 3: "3e"
+        default: nil
+        }
+    }
+
+    /// `1:30`, or `1:02:05` from an hour.
+    static func time(_ seconds: Double) -> String {
+        let total = Int(seconds.rounded())
+        let (hours, minutes, secs) = (total / 3600, total % 3600 / 60, total % 60)
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, secs) : String(format: "%d:%02d", minutes, secs)
+    }
+
+    static func streamRange(_ effort: some RangedEffort, in streams: ActivityStreams?) -> ClosedRange<Int>? {
+        streamRange(startS: effort.startS, endS: effort.endS, in: streams)
+    }
+
+    static func isHighlighted(_ effort: some RangedEffort, by range: ClosedRange<Int>?, in streams: ActivityStreams?) -> Bool {
+        range != nil && streamRange(effort, in: streams) == range
+    }
+
+    /// The stream indices whose elapsed time falls inside the effort.
+    static func streamRange(startS: Int?, endS: Int?, in streams: ActivityStreams?) -> ClosedRange<Int>? {
+        guard let startS, let endS, let elapsed = streams?.elapsedS,
+              let first = elapsed.firstIndex(where: { $0 >= startS }),
+              let last = elapsed.lastIndex(where: { $0 <= endS }),
+              first <= last else { return nil }
+        return first...last
+    }
+
+    /// The web's `Segment::CATEGORIES`, and a track to cut the segment from.
+    static func canCreateSegment(_ activity: ActivityDetail) -> Bool {
+        activity.track != nil && ["cycling", "running"].contains(activity.sportCategory)
+    }
+
+    private static let keyLabels: [String: String] = [
+        "400m": "400 m", "half_mile": "½ mile", "1k": "1 km", "1_mile": "1 mile", "2_miles": "2 miles",
+        "5k": "5 km", "10k": "10 km", "15k": "15 km", "10_miles": "10 miles", "20k": "20 km",
+        "half_marathon": "Semi-marathon", "30k": "30 km", "marathon": "Marathon", "40k": "40 km",
+        "50k": "50 km", "50_miles": "50 miles", "80k": "80 km", "90k": "90 km", "100k": "100 km",
+        "100_miles": "100 miles", "180k": "180 km",
+        "power_5s": "5 s", "power_30s": "30 s", "power_1m": "1 min", "power_5m": "5 min",
+        "power_10m": "10 min", "power_20m": "20 min", "power_30m": "30 min", "power_1h": "1 h", "power_2h": "2 h",
+    ]
 }
 
 /// Which `/activities/:id` URLs open the native detail. Debug builds only: the

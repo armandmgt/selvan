@@ -344,6 +344,7 @@ struct ActivitiesListModelTests {
 private final class FakeRouter: NativeRouter {
     var routed: [String] = []
     func route(_ path: String) { routed.append(path) }
+    func pop() {}
 }
 
 /// Scripted API: each call takes the next response, and gated ones stay in flight until completed.

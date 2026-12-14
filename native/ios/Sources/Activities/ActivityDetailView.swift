@@ -6,12 +6,19 @@ import UIKit
 /// `NativeActivityDetailSwitch` is on; release builds keep the web page.
 final class ActivityDetailViewController: UIHostingController<ActivityDetailView> {
     private let model: ActivityDetailModel
+    private let navButtons: UIHostingController<ActivityDetailNavBar>
 
-    init(activityID: Int, api: ActivityDetailFetching, router: NativeRouter) {
+    init(activityID: Int, api: ActivityDetailAPI, router: NativeRouter) {
         let model = ActivityDetailModel(activityID: activityID, api: api, router: router)
         self.model = model
+        // A SwiftUI `.toolbar` doesn't reach Hotwire's UIKit navigation bar.
+        navButtons = UIHostingController(rootView: ActivityDetailNavBar(model: model))
         super.init(rootView: ActivityDetailView(model: model))
         title = "Activité"
+        navButtons.sizingOptions = .intrinsicContentSize
+        navButtons.view.backgroundColor = .clear
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: navButtons.view)
+        NotificationCenter.default.addObserver(self, selector: #selector(modalDismissed), name: .modalStackDidDismiss, object: nil)
     }
 
     @available(*, unavailable)
@@ -20,6 +27,28 @@ final class ActivityDetailViewController: UIHostingController<ActivityDetailView
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         model.appeared()
+    }
+
+    /// Sheets don't send their presenter appearance callbacks.
+    @objc private func modalDismissed() {
+        if navigationController?.topViewController === self { model.modalDismissed() }
+    }
+}
+
+struct ActivityDetailNavBar: View {
+    let model: ActivityDetailModel
+
+    var body: some View {
+        ActivityDetailNavButtons(
+            shareURL: model.shareURL,
+            visibility: model.detail?.visibility ?? .private,
+            actions: ActivityDetailActions(
+                onVisibility: model.visibilityPicked,
+                onEdit: model.editTapped,
+                onDelete: model.deleteTapped
+            )
+        )
+        .disabled(model.detail == nil)
     }
 }
 
@@ -44,7 +73,18 @@ struct ActivityDetailView: View {
             onGearTap: model.gearTapped,
             onChartMetric: { model.chartMetric = $0 },
             onForme: model.formeTapped,
-            onZoneSettings: model.zoneSettingsTapped
+            onZoneSettings: model.zoneSettingsTapped,
+            confirmation: model.pendingConfirmation,
+            actionError: model.actionError,
+            actions: ActivityDetailActions(
+                onEffort: { model.effortTapped($0) },
+                onRemoval: model.removalTapped,
+                onLeaderboard: model.leaderboardTapped,
+                onCreateSegment: model.createSegmentTapped,
+                onConfirm: model.confirm,
+                onCancelConfirmation: model.cancelConfirmation,
+                onDismissError: model.dismissActionError
+            )
         ) { map in
             ActivityMapView(model: map)
         }
@@ -64,6 +104,9 @@ struct ActivityDetailContent<MapSlot: View>: View {
     var onChartMetric: (ChartMetric) -> Void = { _ in }
     var onForme: () -> Void = {}
     var onZoneSettings: () -> Void = {}
+    var confirmation: ActivityDetailModel.Confirmation?
+    var actionError: String?
+    var actions = ActivityDetailActions()
     @ViewBuilder let mapSlot: (ActivityMapModel) -> MapSlot
 
     var body: some View {
@@ -139,12 +182,48 @@ struct ActivityDetailContent<MapSlot: View>: View {
                 } else if ActivityDetailFormat.showsFTPHint(detail) {
                     ZoneSettingsHint(kind: .power, onTap: onZoneSettings)
                 }
+
+                if !detail.bestEfforts.isEmpty {
+                    BestEffortsSection(
+                        efforts: detail.bestEfforts,
+                        running: detail.sportCategory == "running",
+                        isHighlighted: isHighlighted,
+                        actions: actions
+                    )
+                }
+
+                let canCreateSegment = EffortFormat.canCreateSegment(detail)
+                if !detail.segmentEfforts.isEmpty || canCreateSegment {
+                    SegmentEffortsSection(
+                        efforts: detail.segmentEfforts,
+                        canCreate: canCreateSegment,
+                        isHighlighted: isHighlighted,
+                        actions: actions
+                    )
+                }
             }
             .padding(16)
             // Clears the floating tab bar's record button.
             .padding(.bottom, 72)
         }
         .accessibilityIdentifier("activity_detail")
+        .alert(
+            confirmation?.title ?? "",
+            isPresented: Binding(get: { confirmation != nil }, set: { _ in }),
+            presenting: confirmation
+        ) { confirmation in
+            Button(confirmation.action, role: confirmation.isDestructive ? .destructive : nil, action: actions.onConfirm)
+            Button("Annuler", role: .cancel, action: actions.onCancelConfirmation)
+        }
+        .alert(
+            actionError ?? "",
+            isPresented: Binding(get: { actionError != nil }, set: { _ in }),
+            actions: { Button("OK", action: actions.onDismissError) }
+        )
+    }
+
+    private func isHighlighted(_ effort: any RangedEffort) -> Bool {
+        EffortFormat.isHighlighted(effort, by: selection.highlightedRange, in: streams)
     }
 
     @ViewBuilder

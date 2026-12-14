@@ -128,6 +128,10 @@ extension AppTabsController: NativeRouter {
     func route(_ path: String) {
         activeNavigator.route(AppConfig.baseURL.appending(path: path))
     }
+
+    func pop() {
+        activeNavigator.pop()
+    }
 }
 
 /// Routes into the navigator a native screen lives in.
@@ -136,6 +140,10 @@ struct NavigatorRouter: NativeRouter {
 
     func route(_ path: String) {
         navigator?.route(AppConfig.baseURL.appending(path: path))
+    }
+
+    func pop() {
+        navigator?.pop()
     }
 }
 

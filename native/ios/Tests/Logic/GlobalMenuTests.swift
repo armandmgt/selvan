@@ -5,6 +5,7 @@ struct GlobalMenuTests {
     private final class FakeRouter: NativeRouter {
         var routed: [String] = []
         func route(_ path: String) { routed.append(path) }
+        func pop() {}
     }
 
     @Test("the menu lists the app's destinations in order")

@@ -4,6 +4,8 @@ import UIKit
 /// never builds the next screen.
 protocol NativeRouter {
     func route(_ path: String)
+    /// Back one screen, or out of the modal it's in.
+    func pop()
 }
 
 /// The global menu behind the app-drawn "⋯" on the three tab roots. Its items
