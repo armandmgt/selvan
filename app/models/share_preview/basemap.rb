@@ -2,7 +2,7 @@
 # cover the same area the share page's map already loads in a visitor's
 # browser, so fetching them reveals nothing the page doesn't.
 class SharePreview::Basemap
-  MAP_ID = "dataviz-light"
+  MAP_ID = "bright-v2"
   TILE_SIZE = 512 # 256 tiles at @2x
   ATTRIBUTION = "© MapTiler © OpenStreetMap contributors"
 

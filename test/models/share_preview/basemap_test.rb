@@ -1,7 +1,7 @@
 require "test_helper"
 
 class SharePreview::BasemapTest < ActiveSupport::TestCase
-  TILES = %r{\Ahttps://api\.maptiler\.com/maps/dataviz-light/256/(\d+)/(\d+)/(\d+)@2x\.png\?key=test-key\z}
+  TILES = %r{\Ahttps://api\.maptiler\.com/maps/bright-v2/256/(\d+)/(\d+)/(\d+)@2x\.png\?key=test-key\z}
   TILE_PATH = %r{/(\d+)/(\d+)/(\d+)@2x\.png\z}
   TILE_COLOUR = [ 40, 120, 200 ].freeze
 
