@@ -3,7 +3,8 @@
 # Exit 0 starts the run; any other exit records a skipped run, which costs nothing.
 #
 # Runs only when an open ready-for-agent issue is free to pick: an agent brief written by the owner
-# (the repo is public), no assignee, no conflicting triage label, and no open claude/issue-<n>-* PR. Skips while a previous run still holds the
+# (the repo is public), no assignee, no conflicting triage label, no open blocker, and no open
+# claude/issue-<n>-* PR. Skips while a previous run still holds the
 # lock (the agent takes it first thing and releases it last; a lock older than 3 h is stale).
 set -uo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -28,9 +29,24 @@ branches=$(gh pr list --repo armandmgt/velo --state open --limit 50 --json headR
   exit 1
 }
 
+# Blocked by an open native dependency, or by an open issue named in a "Blocked by #<n>" body line.
+# When GitHub can't answer, the issue counts as unblocked and the agent re-checks.
+blocked() {
+  local refs ref
+  refs=$(gh api "repos/armandmgt/velo/issues/$1" --jq '
+    (.issue_dependencies_summary.blocked_by // 0),
+    ((.body // "") | [scan("(?i)blocked by:? *#([0-9]+)")[0]] | .[])' 2>/dev/null) || return 1
+  [ "$(head -n1 <<<"$refs")" -gt 0 ] && return 0
+  for ref in $(tail -n +2 <<<"$refs"); do
+    [ "$(gh api "repos/armandmgt/velo/issues/$ref" --jq .state 2>/dev/null)" = open ] && return 0
+  done
+  return 1
+}
+
 free=""
 for n in $issues; do
-  grep -q "^claude/issue-$n-" <<<"$branches" || free="$free #$n"
+  grep -q "^claude/issue-$n-" <<<"$branches" && continue
+  blocked "$n" || free="$free #$n"
 done
 
 if [ -n "$free" ]; then
