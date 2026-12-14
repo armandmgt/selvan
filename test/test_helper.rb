@@ -12,6 +12,7 @@ require_relative "test_helpers/oauth_test_helper"
 # No test talks to a third party: an unstubbed request fails with its URL.
 # Localhost stays open for Capybara's server and the Selenium driver.
 WebMock.disable_net_connect!(allow_localhost: true)
+SharePreview::Basemap.api_key = nil
 
 module ActiveSupport
   class TestCase

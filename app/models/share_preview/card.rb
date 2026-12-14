@@ -5,7 +5,7 @@
 # viewer-less MapVisibility, and its stats never include heart rate or power.
 class SharePreview::Card
   # Bump when the drawing changes, so stored previews are rendered again.
-  VERSION = 3
+  VERSION = 4
 
   attr_reader :record
 

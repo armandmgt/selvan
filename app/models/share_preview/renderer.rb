@@ -36,12 +36,20 @@ class SharePreview::Renderer
     canvas.pngsave_buffer
   end
 
+  # False when the map card had to go without its basemap, so it is drawn
+  # again on the next request.
+  def complete? = @complete != false
+
   private
 
   def plain_background = Vips::Image.black(WIDTH, HEIGHT, bands: 3).linear(1, BACKGROUND).cast(:uchar)
 
   def draw_map(canvas)
-    canvas = paint(canvas, trace_mask(MAP_HEIGHT), ACCENT)
+    viewport = SharePreview::Viewport.new(@card.lines, width: WIDTH, height: MAP_HEIGHT, padding: 48)
+    canvas = draw_basemap(canvas, viewport) if SharePreview::Basemap.enabled?
+    trace = trace_mask(viewport)
+    canvas = paint(canvas, trace.morph(brush(4), :dilate), BACKGROUND)
+    canvas = paint(canvas, trace, ACCENT)
     canvas = paint(canvas, solid(WIDTH, HEIGHT - MAP_HEIGHT), PANEL, x: 0, y: MAP_HEIGHT)
     canvas = paint(canvas, solid(WIDTH, 2), DIVIDER, x: 0, y: MAP_HEIGHT)
     canvas = draw_pill(canvas, @card.sport_label, x: MARGIN, y: MAP_HEIGHT + 30)
@@ -59,6 +67,17 @@ class SharePreview::Renderer
     canvas = paint(canvas, title_mask, INK, x: MARGIN, y: 222)
     canvas = draw_metrics(canvas, y: 430)
     paint(canvas, solid(WIDTH, 14), ACCENT, x: 0, y: HEIGHT - 14)
+  end
+
+  def draw_basemap(canvas, viewport)
+    map = SharePreview::Basemap.new(viewport).image
+    return canvas.tap { @complete = false } unless map
+
+    canvas = canvas.insert(map, 0, 0)
+    credit = text(SharePreview::Basemap::ATTRIBUTION, size: 15)
+    x, y = WIDTH - credit.width - 12, MAP_HEIGHT - credit.height - 8
+    canvas = paint(canvas, solid(credit.width + 12, credit.height + 6).linear(0.75, 0).cast(:uchar), BACKGROUND, x: x - 6, y: y - 3)
+    paint(canvas, credit, MUTED, x:, y:)
   end
 
   def draw_pill(canvas, label, x:, y:)
@@ -120,9 +139,11 @@ class SharePreview::Renderer
     icon.extract_band(3).resize(size.to_f / icon.width)
   end
 
-  def trace_mask(area_height)
-    width, height = WIDTH * SUPERSAMPLE, area_height * SUPERSAMPLE
-    lines = project(@card.lines, width, height, 48 * SUPERSAMPLE)
+  def trace_mask(viewport)
+    width, height = WIDTH * SUPERSAMPLE, viewport.height * SUPERSAMPLE
+    lines = @card.lines.map do |line|
+      line.map { |lng, lat| viewport.pixel(lng, lat).map { (it * SUPERSAMPLE).round } }.chunk_while { _1 == _2 }.map(&:first)
+    end
     mask = Vips::Image.black(width, height).mutate do |image|
       lines.each { |line| line.each_cons(2) { |(x1, y1), (x2, y2)| image.draw_line!(255, x1, y1, x2, y2) } }
     end
@@ -133,21 +154,5 @@ class SharePreview::Renderer
     Vips::Image.new_from_array(Array.new(radius * 2 + 1) do |row|
       Array.new(radius * 2 + 1) { |column| Math.hypot(row - radius, column - radius) <= radius ? 255 : 128 }
     end)
-  end
-
-  # Web Mercator, fitted and centred inside the margin; points falling on the
-  # same pixel are dropped.
-  def project(lines, width, height, margin)
-    mercator = lines.map { |line| line.map { |lng, lat| [ lng, Math.log(Math.tan(Math::PI / 4 + lat * Math::PI / 360)) * 180 / Math::PI ] } }
-    xs, ys = mercator.flatten(1).transpose
-    min_x, max_x = xs.minmax
-    min_y, max_y = ys.minmax
-    scale = [ (width - 2 * margin) / [ max_x - min_x, 1e-9 ].max, (height - 2 * margin) / [ max_y - min_y, 1e-9 ].max ].min
-    offset_x = (width - (max_x - min_x) * scale) / 2
-    offset_y = (height - (max_y - min_y) * scale) / 2
-
-    mercator.map do |line|
-      line.map { |x, y| [ (offset_x + (x - min_x) * scale).round, (height - offset_y - (y - min_y) * scale).round ] }.chunk_while { _1 == _2 }.map(&:first)
-    end
   end
 end

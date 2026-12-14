@@ -13,7 +13,8 @@ class SharePreview < ApplicationRecord
   def refresh(card)
     return if image.attached? && digest == card.digest
 
-    image.attach(io: StringIO.new(card.render), filename: "preview.png", content_type: "image/png")
-    update!(digest: card.digest)
+    renderer = SharePreview::Renderer.new(card)
+    image.attach(io: StringIO.new(renderer.to_png), filename: "preview.png", content_type: "image/png")
+    update!(digest: renderer.complete? ? card.digest : "")
   end
 end
