@@ -221,12 +221,9 @@ struct ZonesSection: View {
     }
 
     private var stackedBar: some View {
-        GeometryReader { proxy in
-            HStack(spacing: 0) {
-                ForEach(rows.filter { $0.percent > 0 }) { row in
-                    kind.color(row.zone)
-                        .frame(width: proxy.size.width * CGFloat(row.percent) / CGFloat(max(totalPercent, 1)))
-                }
+        ProportionalRow(weights: rows.filter { $0.percent > 0 }.map { Double($0.percent) }) {
+            ForEach(rows.filter { $0.percent > 0 }) { row in
+                kind.color(row.zone)
             }
         }
         .frame(height: 12)
@@ -234,9 +231,27 @@ struct ZonesSection: View {
         .clipShape(Capsule())
         .accessibilityHidden(true)
     }
+}
 
-    /// Rounded percentages don't always add up to 100.
-    private var totalPercent: Int { rows.map(\.percent).reduce(0, +) }
+/// Lays its subviews side by side, each as wide as its share of `weights`, in one
+/// layout pass (a `GeometryReader` needs two, which a snapshot can catch halfway).
+private struct ProportionalRow: Layout {
+    let weights: [Double]
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // Rounded percentages don't always add up to 100.
+        let total = max(weights.reduce(0, +), 1)
+        var x = bounds.minX
+        for (subview, weight) in zip(subviews, weights) {
+            let width = bounds.width * weight / total
+            subview.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
+            x += width
+        }
+    }
 }
 
 /// "Set your max HR / FTP in your profile", pushing the profile settings.
