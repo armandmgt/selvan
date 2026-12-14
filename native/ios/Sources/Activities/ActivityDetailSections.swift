@@ -41,7 +41,7 @@ struct MetricChartSection: View {
     var selection = ChartSelectionState()
     var onMetric: (ChartMetric) -> Void = { _ in }
 
-    private var samples: [ChartSample] { ActivityDetailFormat.chartSamples(streams, metric) }
+    private var samples: [ChartSample] { ActivityDetailFormat.thinned(ActivityDetailFormat.chartSamples(streams, metric)) }
 
     var body: some View {
         let samples = samples

@@ -247,6 +247,17 @@ struct ActivityDetailSectionsFormatTests {
         #expect(ChartMetric.allCases.map(\.label) == ["Vitesse", "Cadence", "Puissance", "FC"])
     }
 
+    @Test("charts thin long series to evenly spaced samples, keeping both ends")
+    func thinned() {
+        #expect(ActivityDetailFormat.thinned(Array(0..<10), limit: 20) == Array(0..<10))
+        #expect(ActivityDetailFormat.thinned(Array(0..<10), limit: 4) == [0, 4, 8, 9])
+        #expect(ActivityDetailFormat.thinned(Array(0..<11), limit: 4) == [0, 4, 8, 10])
+        let long = ActivityDetailFormat.thinned(Array(0..<14_400))
+        #expect(long.count <= 301)
+        #expect(long.first == 0)
+        #expect(long.last == 14_399)
+    }
+
     @Test("elapsed time reads h:mm")
     func elapsed() {
         #expect(ActivityDetailFormat.elapsed(0) == "0:00")

@@ -119,7 +119,7 @@ struct ActivityDetailContent<MapSlot: View>: View {
                 }
 
                 if let samples = ActivityDetailFormat.elevationProfile(streams) {
-                    ElevationProfile(samples: samples, selection: selection)
+                    ElevationProfile(samples: ActivityDetailFormat.thinned(samples), selection: selection)
                 }
 
                 metricChart(detail)

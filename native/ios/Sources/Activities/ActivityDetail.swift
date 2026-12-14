@@ -473,6 +473,16 @@ enum ActivityDetailFormat {
         }
     }
 
+    /// At most about `limit` evenly spaced samples, first and last kept: Swift
+    /// Charts slows down with thousands of marks, and a phone can't show them anyway.
+    static func thinned<Sample>(_ samples: [Sample], limit: Int = 300) -> [Sample] {
+        guard samples.count > limit, limit > 1 else { return samples }
+        let step = Int((Double(samples.count) / Double(limit - 1)).rounded(.up))
+        var kept = stride(from: 0, to: samples.count, by: step).map { samples[$0] }
+        if (samples.count - 1) % step != 0 { kept.append(samples[samples.count - 1]) }
+        return kept
+    }
+
     /// `1:02` (h:mm) from seconds, for the chart's time axis.
     static func elapsed(_ seconds: Double) -> String {
         let minutes = Int(seconds) / 60
