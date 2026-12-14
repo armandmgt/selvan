@@ -193,31 +193,42 @@ struct ZonesSection: View {
 
             stackedBar
 
-            Grid(horizontalSpacing: 12, verticalSpacing: 6) {
-                GridRow {
-                    Text("ZONE").gridColumnAlignment(.leading)
-                    Text(kind.rangeHeader.uppercased(with: Locale(identifier: "fr_FR"))).gridColumnAlignment(.trailing)
-                    Text("TEMPS").gridColumnAlignment(.trailing)
-                    Text("%").gridColumnAlignment(.trailing)
-                }
+            VStack(spacing: 6) {
+                row(
+                    Text("ZONE"),
+                    Text(kind.rangeHeader.uppercased(with: Locale(identifier: "fr_FR"))),
+                    Text("TEMPS"),
+                    Text("%")
+                )
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
 
-                ForEach(rows) { row in
-                    GridRow {
+                ForEach(rows) { zone in
+                    row(
                         HStack(spacing: 8) {
-                            Circle().fill(kind.color(row.zone)).frame(width: 10, height: 10)
-                            Text(row.label).lineLimit(1).minimumScaleFactor(0.8)
-                        }
-                        Text(row.range)
-                        Text(row.time)
-                        Text("\(row.percent) %")
-                    }
+                            Circle().fill(kind.color(zone.zone)).frame(width: 10, height: 10)
+                            Text(zone.label).lineLimit(1).minimumScaleFactor(0.8)
+                        },
+                        Text(zone.range),
+                        Text(zone.time),
+                        Text("\(zone.percent) %")
+                    )
                     .font(.subheadline.monospacedDigit())
                 }
             }
         }
         .accessibilityIdentifier(kind == .heartRate ? "activity_detail_hr_zones" : "activity_detail_power_zones")
+    }
+
+    /// Fixed-width columns: each row lays out on its own in one pass, so
+    /// snapshots never catch a column mid-resize as they can with `Grid`.
+    private func row(_ zone: some View, _ range: some View, _ time: some View, _ percent: some View) -> some View {
+        HStack(spacing: 8) {
+            zone.frame(maxWidth: .infinity, alignment: .leading)
+            range.frame(width: 72, alignment: .trailing)
+            time.frame(width: 44, alignment: .trailing)
+            percent.frame(width: 40, alignment: .trailing)
+        }
     }
 
     private var stackedBar: some View {
