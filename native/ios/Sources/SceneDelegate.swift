@@ -90,6 +90,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             return .reject
         }
 
+        #if DEBUG
+        if fromTabBar, let tabs,
+           NativePlannerSwitch.opens(proposal.url, enabled: UserDefaults.standard.bool(forKey: NativePlannerSwitch.defaultsKey)) {
+            tabs.present(PlannerViewController(api: AuthSession.shared.client), animated: true)
+            return .reject
+        }
+        #endif
+
         if fromTabBar, let screen = nativeScreen(for: proposal, in: navigator) {
             return .acceptCustom(screen)
         }

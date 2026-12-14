@@ -1,0 +1,95 @@
+appId: fr.armandmgt.velo
+name: Native route planner behind the Debug switch (map, waypoints, handles)
+tags:
+  - regression
+---
+# The served path configuration still opens the web planner; the
+# `nativePlanner` launch argument switches Debug builds to the native one.
+# The preview routes through BRouter, so the dev server needs network access.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+    permissions:
+      location: inuse
+    arguments:
+      "-nativePlanner": true
+- setLocation:
+    latitude: 48.8566
+    longitude: 2.3522
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "^Parcours$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Nouveau parcours"
+- extendedWaitUntil:
+    visible:
+      id: "planner-map"
+    timeout: 10000
+- waitForAnimationToEnd
+- assertVisible: "Aucun point"
+- assertVisible: "Appui long sur la carte pour placer le départ"
+
+# Long-press adds waypoints at the end; two of them fetch a preview.
+- longPressOn:
+    point: "30%, 40%"
+- assertVisible:
+    id: "planner-waypoint-1"
+- longPressOn:
+    point: "70%, 55%"
+- extendedWaitUntil:
+    visible: "2 points · .* km"
+    timeout: 20000
+- assertVisible:
+    id: "planner-waypoint-2"
+- takeScreenshot: planner-two-points
+
+# A long press on a handle doesn't add one.
+- longPressOn:
+    id: "planner-waypoint-1"
+- assertNotVisible:
+    id: "planner-waypoint-3"
+
+# Dragging a handle moves it and refetches the preview.
+- swipe:
+    start: "70%, 55%"
+    end: "60%, 70%"
+    duration: 1000
+- extendedWaitUntil:
+    visible: "2 points · .* km"
+    timeout: 20000
+
+# Tapping a handle selects it; the delete action removes it.
+- tapOn:
+    id: "planner-waypoint-2"
+- assertVisible: "Supprimer le point 2"
+- takeScreenshot: planner-selected
+- tapOn: "Supprimer le point 2"
+- assertVisible: "1 point"
+- assertNotVisible:
+    id: "planner-waypoint-2"
+
+# Undo brings it back, redo removes it again, clear empties the plan.
+- tapOn:
+    id: "planner-undo"
+- extendedWaitUntil:
+    visible: "2 points · .* km"
+    timeout: 20000
+- tapOn:
+    id: "planner-redo"
+- assertVisible: "1 point"
+- tapOn:
+    id: "planner-clear"
+- assertVisible: "Aucun point"
+- tapOn:
+    id: "planner-undo"
+- assertVisible: "1 point"
+
+- tapOn:
+    id: "planner-close"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "planner-map"
