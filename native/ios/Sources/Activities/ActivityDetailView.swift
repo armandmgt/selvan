@@ -33,8 +33,18 @@ struct ActivityDetailView: View {
             detail: model.detail,
             streams: model.streams,
             map: model.map,
+            chartMetric: model.chartMetric,
+            selection: ChartSelectionState(
+                scrubIndex: model.scrubIndex,
+                highlightedRange: model.highlightedRange,
+                onScrub: model.scrub(to:),
+                onHighlight: model.highlight
+            ),
             onRetry: model.retry,
-            onGearTap: model.gearTapped
+            onGearTap: model.gearTapped,
+            onChartMetric: { model.chartMetric = $0 },
+            onForme: model.formeTapped,
+            onZoneSettings: model.zoneSettingsTapped
         ) { map in
             ActivityMapView(model: map)
         }
@@ -46,9 +56,14 @@ struct ActivityDetailContent<MapSlot: View>: View {
     let detail: ActivityDetail?
     let streams: ActivityStreams?
     let map: ActivityMapModel?
+    var chartMetric: ChartMetric?
+    var selection = ChartSelectionState()
     var timeZone: TimeZone = .current
     var onRetry: () -> Void = {}
     var onGearTap: () -> Void = {}
+    var onChartMetric: (ChartMetric) -> Void = { _ in }
+    var onForme: () -> Void = {}
+    var onZoneSettings: () -> Void = {}
     @ViewBuilder let mapSlot: (ActivityMapModel) -> MapSlot
 
     var body: some View {
@@ -104,7 +119,25 @@ struct ActivityDetailContent<MapSlot: View>: View {
                 }
 
                 if let samples = ActivityDetailFormat.elevationProfile(streams) {
-                    ElevationProfile(samples: samples)
+                    ElevationProfile(samples: ActivityDetailFormat.thinned(samples), selection: selection)
+                }
+
+                metricChart(detail)
+
+                if let score = detail.effortScore {
+                    EffortScoreSection(score: score, onForme: onForme)
+                }
+
+                if let zones = detail.heartRateZones {
+                    ZonesSection(kind: .heartRate, rows: ActivityDetailFormat.zoneRows(heartRate: zones))
+                } else if ActivityDetailFormat.showsMaxHeartRateHint(detail) {
+                    ZoneSettingsHint(kind: .heartRate, onTap: onZoneSettings)
+                }
+
+                if let zones = detail.powerZones {
+                    ZonesSection(kind: .power, rows: ActivityDetailFormat.zoneRows(power: zones))
+                } else if ActivityDetailFormat.showsFTPHint(detail) {
+                    ZoneSettingsHint(kind: .power, onTap: onZoneSettings)
                 }
             }
             .padding(16)
@@ -112,6 +145,21 @@ struct ActivityDetailContent<MapSlot: View>: View {
             .padding(.bottom, 72)
         }
         .accessibilityIdentifier("activity_detail")
+    }
+
+    @ViewBuilder
+    private func metricChart(_ detail: ActivityDetail) -> some View {
+        let metrics = ActivityDetailFormat.chartMetrics(streams)
+        if let streams, let first = metrics.first {
+            MetricChartSection(
+                streams: streams,
+                metrics: metrics,
+                metric: chartMetric.flatMap { metrics.contains($0) ? $0 : nil } ?? first,
+                running: detail.sportCategory == "running",
+                selection: selection,
+                onMetric: onChartMetric
+            )
+        }
     }
 
     private func header(_ detail: ActivityDetail) -> some View {
@@ -176,6 +224,7 @@ private struct MetricsGrid: View {
 
 private struct ElevationProfile: View {
     let samples: [ElevationSample]
+    var selection = ChartSelectionState()
 
     /// The altitude range, with some headroom so a flat ride doesn't read as a cliff.
     private var floor: Double {
@@ -198,15 +247,25 @@ private struct ElevationProfile: View {
             Text("PROFIL ALTIMÉTRIQUE")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Chart(samples, id: \.index) { sample in
-                AreaMark(
-                    x: .value("Distance", sample.distance),
-                    yStart: .value("Altitude", floor),
-                    yEnd: .value("Altitude", sample.altitude)
-                )
-                .foregroundStyle(Color.accentColor.opacity(0.2))
-                LineMark(x: .value("Distance", sample.distance), y: .value("Altitude", sample.altitude))
-                    .foregroundStyle(Color.accentColor)
+            Chart {
+                if let xs = selection.highlightedXs(samples) {
+                    RectangleMark(xStart: .value("Début", xs.lowerBound), xEnd: .value("Fin", xs.upperBound))
+                        .foregroundStyle(Color.accentColor.opacity(0.12))
+                }
+                ForEach(samples, id: \.index) { sample in
+                    AreaMark(
+                        x: .value("Distance", sample.distance),
+                        yStart: .value("Altitude", floor),
+                        yEnd: .value("Altitude", sample.altitude)
+                    )
+                    .foregroundStyle(Color.accentColor.opacity(0.2))
+                    LineMark(x: .value("Distance", sample.distance), y: .value("Altitude", sample.altitude))
+                        .foregroundStyle(Color.accentColor)
+                }
+                if let x = ChartSelection.position(of: selection.scrubIndex, in: samples) {
+                    RuleMark(x: .value("Distance", x))
+                        .foregroundStyle(Color.secondary)
+                }
             }
             .chartYScale(domain: floor...ceiling)
             .chartXScale(domain: 0...(samples.last?.distance ?? 0))
@@ -226,6 +285,8 @@ private struct ElevationProfile: View {
                     }
                 }
             }
+            .chartXSelection(value: selection.scrubBinding(samples))
+            .chartXSelection(range: selection.rangeBinding(samples))
             .frame(height: 160)
         }
         .accessibilityElement(children: .ignore)
