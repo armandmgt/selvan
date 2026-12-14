@@ -194,6 +194,178 @@ struct ActivityMapModelTests {
     }
 }
 
+@Suite("Activity detail charts, effort and zones")
+struct ActivityDetailSectionsFormatTests {
+    @Test("decodes the effort score and both zone sets")
+    func decodesEffortAndZones() throws {
+        let activity = try ActivityDetail.decode(golden("activity_show"))
+
+        #expect(activity.effortScore == ActivityDetail.EffortScore(value: 87.5, band: nil, source: "heart_rate"))
+        #expect(activity.heartRateZones?.count == 5)
+        #expect(activity.heartRateZones?.last == ActivityDetail.HeartRateZone(zone: 5, minBpm: 171, maxBpm: nil, seconds: 17, percent: 14))
+        #expect(activity.powerZones?.count == 7)
+        #expect(activity.powerZones?[1] == ActivityDetail.PowerZone(zone: 2, minWatts: 138, maxWatts: 188, seconds: 48, percent: 40))
+    }
+
+    @Test("no effort or zones in the no-sensors golden")
+    func noSensorsHasNoZones() throws {
+        let activity = try ActivityDetail.decode(golden("activity_show_no_sensors"))
+
+        #expect(activity.effortScore == nil)
+        #expect(activity.heartRateZones == nil)
+        #expect(activity.powerZones == nil)
+    }
+
+    @Test("the picker offers only the series that have data, in the web's order")
+    func chartMetrics() throws {
+        let full = try ActivityStreams.decode(golden("activity_streams_long"))
+        #expect(ActivityDetailFormat.chartMetrics(full) == [.speed, .cadence, .power, .heartRate])
+
+        let speedOnly = ActivityStreams.fixture(speed: [5, nil, 6])
+        #expect(ActivityDetailFormat.chartMetrics(speedOnly) == [.speed])
+        #expect(ActivityDetailFormat.chartMetrics(.fixture()) == [])
+    }
+
+    @Test("chart samples plot each metric against elapsed time, speed in km/h, skipping gaps")
+    func chartSamples() {
+        let streams = ActivityStreams.fixture(speed: [5, nil, 10], heartRate: [120, 130, nil])
+
+        #expect(ActivityDetailFormat.chartSamples(streams, .speed) == [
+            ChartSample(index: 0, elapsed: 0, value: 18),
+            ChartSample(index: 2, elapsed: 2, value: 36),
+        ])
+        #expect(ActivityDetailFormat.chartSamples(streams, .heartRate).map(\.value) == [120, 130])
+    }
+
+    @Test("units follow the sport: cadence reads spm when running")
+    func units() {
+        #expect(ChartMetric.speed.unit(running: false) == "km/h")
+        #expect(ChartMetric.cadence.unit(running: false) == "rpm")
+        #expect(ChartMetric.cadence.unit(running: true) == "spm")
+        #expect(ChartMetric.power.unit(running: true) == "W")
+        #expect(ChartMetric.heartRate.unit(running: false) == "bpm")
+        #expect(ChartMetric.allCases.map(\.label) == ["Vitesse", "Cadence", "Puissance", "FC"])
+    }
+
+    @Test("charts thin long series to evenly spaced samples, keeping both ends")
+    func thinned() {
+        #expect(ActivityDetailFormat.thinned(Array(0..<10), limit: 20) == Array(0..<10))
+        #expect(ActivityDetailFormat.thinned(Array(0..<10), limit: 4) == [0, 4, 8, 9])
+        #expect(ActivityDetailFormat.thinned(Array(0..<11), limit: 4) == [0, 4, 8, 10])
+        let long = ActivityDetailFormat.thinned(Array(0..<14_400))
+        #expect(long.count <= 301)
+        #expect(long.first == 0)
+        #expect(long.last == 14_399)
+    }
+
+    @Test("elapsed time reads h:mm")
+    func elapsed() {
+        #expect(ActivityDetailFormat.elapsed(0) == "0:00")
+        #expect(ActivityDetailFormat.elapsed(905) == "0:15")
+        #expect(ActivityDetailFormat.elapsed(3725) == "1:02")
+    }
+
+    @Test("the effort score rounds and names its band")
+    func effortScore() {
+        let score = ActivityDetail.EffortScore(value: 87.5, band: "harder", source: "power")
+        #expect(ActivityDetailFormat.effortValue(score) == "88")
+        #expect(ActivityDetailFormat.effortBand(score) == "Plus dur que d’habitude")
+        #expect(ActivityDetailFormat.effortBand(.init(value: 10, band: nil, source: "heart_rate")) == nil)
+        #expect(ActivityDetailFormat.effortBand(.init(value: 10, band: "much_easier", source: "heart_rate")) == "Bien plus facile que d’habitude")
+    }
+
+    @Test("heart-rate zone rows read like the web table")
+    func heartRateRows() throws {
+        let activity = try ActivityDetail.decode(golden("activity_show"))
+        let rows = ActivityDetailFormat.zoneRows(heartRate: try #require(activity.heartRateZones))
+
+        #expect(rows.map(\.label) == ["Z1 · Récupération", "Z2 · Endurance", "Z3 · Aérobie", "Z4 · Seuil", "Z5 · Anaérobie"])
+        #expect(rows.map(\.range) == ["< 114", "114–133", "133–152", "152–171", "≥ 171"])
+        #expect(rows.map(\.time) == ["—", "0:26", "0:38", "0:38", "0:17"])
+        #expect(rows.map(\.percent) == [0, 22, 32, 32, 14])
+    }
+
+    @Test("power zone rows name all seven zones")
+    func powerRows() throws {
+        let activity = try ActivityDetail.decode(golden("activity_show"))
+        let rows = ActivityDetailFormat.zoneRows(power: try #require(activity.powerZones))
+
+        #expect(rows.map(\.label).last == "Z7 · Neuromusculaire")
+        #expect(rows.map(\.range) == ["< 138", "138–188", "188–225", "225–263", "263–300", "300–375", "≥ 375"])
+    }
+
+    @Test("zone time reads m:ss, then h:mm:ss from an hour")
+    func zoneTime() {
+        #expect(ActivityDetailFormat.zoneTime(0) == "—")
+        #expect(ActivityDetailFormat.zoneTime(65) == "1:05")
+        #expect(ActivityDetailFormat.zoneTime(3725) == "1:02:05")
+    }
+
+    @Test("hints to set max HR / FTP show when there's data but no zones")
+    func hints() throws {
+        let full = try ActivityDetail.decode(golden("activity_show"))
+        #expect(!ActivityDetailFormat.showsMaxHeartRateHint(full))
+        #expect(!ActivityDetailFormat.showsFTPHint(full))
+
+        let noGPS = try ActivityDetail.decode(golden("activity_show_no_gps"))
+        #expect(!ActivityDetailFormat.showsMaxHeartRateHint(noGPS))
+        // Average power without a normalized power isn't enough for power zones on the web either.
+        #expect(!ActivityDetailFormat.showsFTPHint(noGPS))
+
+        let noSensors = try ActivityDetail.decode(golden("activity_show_no_sensors"))
+        #expect(!ActivityDetailFormat.showsMaxHeartRateHint(noSensors))
+        #expect(!ActivityDetailFormat.showsFTPHint(noSensors))
+
+        let unset = try ActivityDetail.decode(goldenWithoutZones())
+        #expect(ActivityDetailFormat.showsMaxHeartRateHint(unset))
+        #expect(ActivityDetailFormat.showsFTPHint(unset))
+    }
+}
+
+@Suite("ChartSelection")
+struct ChartSelectionTests {
+    private let samples = [
+        ChartSample(index: 0, elapsed: 0, value: 1),
+        ChartSample(index: 2, elapsed: 8, value: 1),
+        ChartSample(index: 3, elapsed: 12, value: 1),
+        ChartSample(index: 7, elapsed: 28, value: 1),
+    ]
+
+    @Test("a chart position scrubs to the nearest sample's stream index")
+    func nearest() {
+        #expect(ChartSelection.index(at: nil, in: samples) == nil)
+        #expect(ChartSelection.index(at: -5, in: samples) == 0)
+        #expect(ChartSelection.index(at: 9, in: samples) == 2)
+        #expect(ChartSelection.index(at: 11, in: samples) == 3)
+        #expect(ChartSelection.index(at: 100, in: samples) == 7)
+        #expect(ChartSelection.index(at: 5, in: [ChartSample]()) == nil)
+    }
+
+    @Test("the elevation profile scrubs by distance")
+    func elevation() {
+        let profile = [
+            ElevationSample(index: 0, distance: 0, altitude: 100),
+            ElevationSample(index: 4, distance: 1.5, altitude: 110),
+        ]
+        #expect(ChartSelection.index(at: 1.2, in: profile) == 4)
+    }
+
+    @Test("a chart range highlights the stream indices it spans")
+    func range() {
+        #expect(ChartSelection.range(nil, in: samples) == nil)
+        #expect(ChartSelection.range(7...20, in: samples) == 2...3)
+        #expect(ChartSelection.range(-10...100, in: samples) == 0...7)
+        #expect(ChartSelection.range(13...20, in: samples) == nil)
+    }
+
+    @Test("a stream index maps back to the chart position it's drawn at")
+    func position() {
+        #expect(ChartSelection.position(of: 3, in: samples) == 12)
+        #expect(ChartSelection.position(of: 1, in: samples) == nil)
+        #expect(ChartSelection.position(of: nil, in: samples) == nil)
+    }
+}
+
 @Suite("ActivityDetailModel")
 @MainActor
 struct ActivityDetailModelTests {
@@ -289,6 +461,80 @@ struct ActivityDetailModelTests {
 
         #expect(router.routed == ["/gears/411629426"])
     }
+
+    @Test("scrubbing a chart moves the map marker, and none where the point has no position")
+    func scrub() async throws {
+        api.detail = .success(try ActivityDetail.decode(golden("activity_show")))
+        api.streams = .success(.fixture(coordinate: [[2.35, 48.85], nil, [2.36, 48.86]]))
+        let model = model()
+        model.appeared()
+        await model.settle()
+
+        model.scrub(to: 2)
+        #expect(model.scrubIndex == 2)
+        #expect(model.map?.scrubPoint?.latitude == 48.86)
+
+        model.scrub(to: 1)
+        #expect(model.scrubIndex == 1)
+        #expect(model.map?.scrubPoint == nil)
+
+        model.scrub(to: nil)
+        #expect(model.scrubIndex == nil)
+        #expect(model.map?.scrubPoint == nil)
+    }
+
+    @Test("a selected range highlights on the map, and clears")
+    func highlight() async throws {
+        api.detail = .success(try ActivityDetail.decode(golden("activity_show")))
+        api.streams = .success(.fixture(coordinate: [[2.35, 48.85], nil, [2.36, 48.86], [2.37, 48.87]]))
+        let model = model()
+        model.appeared()
+        await model.settle()
+
+        model.highlight(1...3)
+        #expect(model.highlightedRange == 1...3)
+        #expect(model.map?.highlightedTrack.map(\.longitude) == [2.36, 2.37])
+
+        model.highlight(nil)
+        #expect(model.highlightedRange == nil)
+        #expect(model.map?.highlightedTrack.isEmpty == true)
+    }
+
+    @Test("scrubbing without GPS still tracks the selection for the charts")
+    func scrubWithoutMap() async throws {
+        api.detail = .success(try ActivityDetail.decode(golden("activity_show_no_gps")))
+        api.streams = .success(.fixture(altitude: [100, 110]))
+        let model = model()
+        model.appeared()
+        await model.settle()
+
+        model.scrub(to: 1)
+
+        #expect(model.map == nil)
+        #expect(model.scrubIndex == 1)
+    }
+
+    @Test("the picked chart metric sticks")
+    func chartMetric() {
+        let model = model()
+        #expect(model.chartMetric == nil)
+        model.chartMetric = .power
+        #expect(model.chartMetric == .power)
+    }
+
+    @Test("the effort score's link pushes Forme")
+    func forme() {
+        let model = model()
+        model.formeTapped()
+        #expect(router.routed == ["/forme"])
+    }
+
+    @Test("the max HR / FTP hints push the profile settings")
+    func zoneSettings() {
+        let model = model()
+        model.zoneSettingsTapped()
+        #expect(router.routed == ["/user"])
+    }
 }
 
 @Suite("NativeActivityDetailSwitch")
@@ -323,19 +569,30 @@ extension ActivityStreams {
     static func fixture(
         distance: [Double?]? = nil,
         coordinate: [[Double]?]? = nil,
-        altitude: [Double?]? = nil
+        altitude: [Double?]? = nil,
+        speed: [Double?]? = nil,
+        heartRate: [Int?]? = nil
     ) -> ActivityStreams {
-        let count = [distance?.count, coordinate?.count, altitude?.count].compactMap { $0 }.max() ?? 0
+        let count = [distance?.count, coordinate?.count, altitude?.count, speed?.count, heartRate?.count]
+            .compactMap { $0 }.max() ?? 0
         let empty = [Double?](repeating: nil, count: count)
         return ActivityStreams(
             elapsedS: Array(0..<count),
             distance: distance ?? empty,
             coordinate: coordinate ?? [[Double]?](repeating: nil, count: count),
             altitude: altitude ?? empty,
-            speed: empty, cadence: empty, power: empty,
-            heartRate: [Int?](repeating: nil, count: count)
+            speed: speed ?? empty, cadence: empty, power: empty,
+            heartRate: heartRate ?? [Int?](repeating: nil, count: count)
         )
     }
+}
+
+/// The full activity golden as served to a rider who hasn't set a max HR or FTP.
+private func goldenWithoutZones() throws -> Data {
+    var json = try #require(try JSONSerialization.jsonObject(with: golden("activity_show")) as? [String: Any])
+    json["heart_rate_zones"] = NSNull()
+    json["power_zones"] = NSNull()
+    return try JSONSerialization.data(withJSONObject: json)
 }
 
 private final class DetailFakeRouter: NativeRouter {

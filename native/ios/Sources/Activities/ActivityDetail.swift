@@ -11,6 +11,32 @@ struct ActivityDetail: Decodable, Equatable, Sendable {
         let kind: String
     }
 
+    struct EffortScore: Decodable, Equatable, Sendable {
+        let value: Double
+        /// How it compares with the rider's recent outings; `nil` without enough history.
+        let band: String?
+        /// `heart_rate` or `power`.
+        let source: String
+    }
+
+    struct HeartRateZone: Decodable, Equatable, Sendable {
+        let zone: Int
+        let minBpm: Int
+        /// `nil` for the top zone.
+        let maxBpm: Int?
+        let seconds: Int
+        let percent: Int
+    }
+
+    struct PowerZone: Decodable, Equatable, Sendable {
+        let zone: Int
+        let minWatts: Int
+        /// `nil` for the top zone.
+        let maxWatts: Int?
+        let seconds: Int
+        let percent: Int
+    }
+
     /// A GeoJSON LineString.
     struct Track: Decodable, Equatable, Sendable {
         /// `[lng, lat]` pairs.
@@ -41,6 +67,11 @@ struct ActivityDetail: Decodable, Equatable, Sendable {
     let avgCadence: Int?
     let description: String?
     let gear: Gear?
+    let effortScore: EffortScore?
+    /// `nil` until the rider sets a max HR, or without heart-rate data.
+    let heartRateZones: [HeartRateZone]?
+    /// `nil` until the rider sets an FTP, or without power data.
+    let powerZones: [PowerZone]?
     let track: Track?
 
     static func decode(_ data: Data) throws -> ActivityDetail {
@@ -113,6 +144,12 @@ final class ActivityDetailModel {
     private(set) var detail: ActivityDetail?
     private(set) var streams: ActivityStreams?
     private(set) var map: ActivityMapModel?
+    /// The stream index the rider is scrubbing on a chart.
+    private(set) var scrubIndex: Int?
+    /// The stream indices the rider selected on a chart.
+    private(set) var highlightedRange: ClosedRange<Int>?
+    /// The metric chart's pick; `nil` shows the first series with data.
+    var chartMetric: ChartMetric?
 
     @ObservationIgnored private let api: ActivityDetailFetching
     @ObservationIgnored private let router: NativeRouter
@@ -137,6 +174,25 @@ final class ActivityDetailModel {
     func gearTapped() {
         guard let gear = detail?.gear else { return }
         router.route("/gears/\(gear.id)")
+    }
+
+    func scrub(to index: Int?) {
+        scrubIndex = index
+        map?.scrub(to: index)
+    }
+
+    func highlight(_ range: ClosedRange<Int>?) {
+        highlightedRange = range
+        map?.highlight(range)
+    }
+
+    func formeTapped() {
+        router.route("/forme")
+    }
+
+    /// Max HR and FTP are set on the profile page.
+    func zoneSettingsTapped() {
+        router.route("/user")
     }
 
     /// Waits for the load in flight. For tests.
@@ -229,6 +285,99 @@ struct ElevationSample: Equatable {
     let altitude: Double
 }
 
+/// A chart point the rider can point at: `x` is where it's drawn, `index`
+/// is its position in the streams.
+protocol IndexedSample {
+    var index: Int { get }
+    var x: Double { get }
+}
+
+extension ElevationSample: IndexedSample {
+    var x: Double { distance }
+}
+
+/// The metric chart's series, in the web's order.
+enum ChartMetric: String, CaseIterable, Identifiable {
+    case speed
+    case cadence
+    case power
+    case heartRate
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .speed: "Vitesse"
+        case .cadence: "Cadence"
+        case .power: "Puissance"
+        case .heartRate: "FC"
+        }
+    }
+
+    func unit(running: Bool) -> String {
+        switch self {
+        case .speed: "km/h"
+        case .cadence: running ? "spm" : "rpm"
+        case .power: "W"
+        case .heartRate: "bpm"
+        }
+    }
+}
+
+/// One metric chart sample, against elapsed time.
+struct ChartSample: Equatable, IndexedSample {
+    let index: Int
+    /// Seconds from the start.
+    let elapsed: Int
+    let value: Double
+
+    var x: Double { Double(elapsed) }
+}
+
+/// The selection model: turns what the rider points at on a chart into stream
+/// indices, which the map draws as a marker (one index) or a highlight (a range).
+/// Samples are in stream order, so `x` only grows.
+enum ChartSelection {
+    /// The nearest sample's index to a chart position.
+    static func index(at x: Double?, in samples: [some IndexedSample]) -> Int? {
+        guard let x, !samples.isEmpty else { return nil }
+        var low = 0
+        var high = samples.count - 1
+        while low < high {
+            let mid = (low + high) / 2
+            if samples[mid].x < x { low = mid + 1 } else { high = mid }
+        }
+        if low > 0, x - samples[low - 1].x <= samples[low].x - x {
+            return samples[low - 1].index
+        }
+        return samples[low].index
+    }
+
+    /// The first through last index of the samples inside a chart range.
+    static func range(_ xs: ClosedRange<Double>?, in samples: [some IndexedSample]) -> ClosedRange<Int>? {
+        guard let xs else { return nil }
+        let inside = samples.filter { xs.contains($0.x) }
+        guard let first = inside.first, let last = inside.last else { return nil }
+        return first.index...last.index
+    }
+
+    /// Where a stream index is drawn, if this chart has a sample there.
+    static func position(of index: Int?, in samples: [some IndexedSample]) -> Double? {
+        guard let index else { return nil }
+        return samples.first { $0.index == index }?.x
+    }
+}
+
+/// One row of a zones table.
+struct ZoneRow: Equatable, Identifiable {
+    let zone: Int
+    let label: String
+    let range: String
+    let time: String
+    let percent: Int
+    var id: Int { zone }
+}
+
 /// One tile of the summary metrics grid.
 struct SummaryMetric: Equatable, Identifiable {
     let label: String
@@ -302,6 +451,101 @@ enum ActivityDetailFormat {
             return ElevationSample(index: index, distance: distance / 1000, altitude: altitude)
         }
         return samples.count >= 2 ? samples : nil
+    }
+
+    /// The series with data, so the picker never offers an empty chart.
+    static func chartMetrics(_ streams: ActivityStreams?) -> [ChartMetric] {
+        guard let streams else { return [] }
+        return ChartMetric.allCases.filter { chartSamples(streams, $0).count >= 2 }
+    }
+
+    /// A metric against elapsed time, skipping moments without a reading. Speed in km/h.
+    static func chartSamples(_ streams: ActivityStreams, _ metric: ChartMetric) -> [ChartSample] {
+        let values: [Double?] = switch metric {
+        case .speed: streams.speed.map { $0.map { $0 * 3.6 } }
+        case .cadence: streams.cadence
+        case .power: streams.power
+        case .heartRate: streams.heartRate.map { $0.map(Double.init) }
+        }
+        return values.indices.compactMap { index in
+            guard let value = values[index], streams.elapsedS.indices.contains(index) else { return nil }
+            return ChartSample(index: index, elapsed: streams.elapsedS[index], value: value)
+        }
+    }
+
+    /// At most about `limit` evenly spaced samples, first and last kept: Swift
+    /// Charts slows down with thousands of marks, and a phone can't show them anyway.
+    static func thinned<Sample>(_ samples: [Sample], limit: Int = 300) -> [Sample] {
+        guard samples.count > limit, limit > 1 else { return samples }
+        let step = Int((Double(samples.count) / Double(limit - 1)).rounded(.up))
+        var kept = stride(from: 0, to: samples.count, by: step).map { samples[$0] }
+        if (samples.count - 1) % step != 0 { kept.append(samples[samples.count - 1]) }
+        return kept
+    }
+
+    /// `1:02` (h:mm) from seconds, for the chart's time axis.
+    static func elapsed(_ seconds: Double) -> String {
+        let minutes = Int(seconds) / 60
+        return String(format: "%d:%02d", minutes / 60, minutes % 60)
+    }
+
+    static func effortValue(_ score: ActivityDetail.EffortScore) -> String {
+        "\(Int(score.value.rounded()))"
+    }
+
+    static func effortBand(_ score: ActivityDetail.EffortScore) -> String? {
+        switch score.band {
+        case "much_easier": "Bien plus facile que d’habitude"
+        case "easier": "Plus facile que d’habitude"
+        case "typical": "Dans vos habitudes"
+        case "harder": "Plus dur que d’habitude"
+        case "much_harder": "Bien plus dur que d’habitude"
+        default: nil
+        }
+    }
+
+    static func zoneRows(heartRate zones: [ActivityDetail.HeartRateZone]) -> [ZoneRow] {
+        let labels = ["Récupération", "Endurance", "Aérobie", "Seuil", "Anaérobie"]
+        return zones.map { zone in
+            ZoneRow(zone: zone.zone, label: zoneLabel(zone.zone, labels), range: zoneRange(min: zone.minBpm, max: zone.maxBpm),
+                    time: zoneTime(zone.seconds), percent: zone.percent)
+        }
+    }
+
+    static func zoneRows(power zones: [ActivityDetail.PowerZone]) -> [ZoneRow] {
+        let labels = ["Récupération active", "Endurance", "Tempo", "Seuil", "VO2max", "Anaérobie", "Neuromusculaire"]
+        return zones.map { zone in
+            ZoneRow(zone: zone.zone, label: zoneLabel(zone.zone, labels), range: zoneRange(min: zone.minWatts, max: zone.maxWatts),
+                    time: zoneTime(zone.seconds), percent: zone.percent)
+        }
+    }
+
+    /// `1:05`, or `1:02:05` from an hour; `—` for no time in the zone.
+    static func zoneTime(_ seconds: Int) -> String {
+        guard seconds > 0 else { return "—" }
+        let (hours, minutes, secs) = (seconds / 3600, seconds % 3600 / 60, seconds % 60)
+        return hours > 0 ? String(format: "%d:%02d:%02d", hours, minutes, secs) : String(format: "%d:%02d", minutes, secs)
+    }
+
+    /// The JSON doesn't say whether a max HR is set: zones missing despite a
+    /// heart-rate reading is the web's "set your max HR" case.
+    static func showsMaxHeartRateHint(_ activity: ActivityDetail) -> Bool {
+        activity.heartRateZones == nil && activity.avgHeartRate != nil
+    }
+
+    /// Likewise for FTP: the web needs a normalized power for power zones.
+    static func showsFTPHint(_ activity: ActivityDetail) -> Bool {
+        activity.powerZones == nil && activity.normalizedPower != nil
+    }
+
+    private static func zoneLabel(_ zone: Int, _ names: [String]) -> String {
+        names.indices.contains(zone - 1) ? "Z\(zone) · \(names[zone - 1])" : "Z\(zone)"
+    }
+
+    private static func zoneRange(min: Int, max: Int?) -> String {
+        if min == 0, let max { return "< \(max)" }
+        guard let max else { return "≥ \(min)" }
+        return "\(min)–\(max)"
     }
 
     static func gearSymbol(_ kind: String) -> String {
