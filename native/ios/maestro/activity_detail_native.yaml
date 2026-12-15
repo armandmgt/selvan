@@ -1,0 +1,50 @@
+appId: fr.armandmgt.velo
+name: Native activity detail behind the Debug switch (header, metrics, map, profile)
+tags:
+  - regression
+---
+# The served path configuration still routes /activities/:id to the web page;
+# the `nativeActivityDetail` launch argument switches Debug builds to the
+# native screen. Needs an activity with GPS and altitude in the dev data.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+    arguments:
+      "-nativeActivityDetail": true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "Activités"
+    childOf:
+      text: "Tab Bar"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "activities_list"
+    timeout: 20000
+- tapOn:
+    id: "activity_row_.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 10000
+
+- extendedWaitUntil:
+    visible:
+      id: "activity_detail_header"
+    timeout: 20000
+- assertVisible:
+    id: "activity_detail_metrics"
+- assertVisible:
+    id: "activity_detail_map"
+- assertVisible: "DISTANCE.*"
+- takeScreenshot: activity-detail-native
+- scrollUntilVisible:
+    element:
+      id: "activity_detail_elevation"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- takeScreenshot: activity-detail-native-profile

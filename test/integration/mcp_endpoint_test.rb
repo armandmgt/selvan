@@ -64,6 +64,18 @@ class McpEndpointTest < ActionDispatch::IntegrationTest
     assert_equal "Europe/Paris", response.parsed_body.dig("result", "structuredContent", "time_zone")
   end
 
+  test "initialize names the server Velo with its icons and website" do
+    mcp_post({ jsonrpc: "2.0", id: 1, method: "initialize",
+               params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } } },
+             session: @session, protocol_version: nil)
+
+    server_info = response.parsed_body.dig("result", "serverInfo")
+    assert_equal "Velo", server_info["title"]
+    assert_equal "https://www.example.com", server_info["websiteUrl"]
+    assert_equal [ "https://www.example.com/icon.svg", "https://www.example.com/icon-512.png" ],
+                 server_info["icons"].pluck("src")
+  end
+
   test "the sessionless era serves a tool call" do
     result = mcp_call("get_athlete", session: @session)
 

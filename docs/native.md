@@ -72,6 +72,12 @@ identifier `fr.armandmgt.velo`.
   any other page means sign-in succeeded, so the shells cancel it, show a
   spinner and exchange the cookie for a token instead of rendering it. Android rules additionally route every URL to
   `hotwire://fragment/web`.
+- **Native screens in progress:** a native screen stays out of the served path
+  configuration until every section has landed on both platforms. Until then,
+  Debug builds can switch it on with a launch argument. iOS activity detail:
+  `xcrun simctl launch booted fr.armandmgt.velo -nativeActivityDetail YES`
+  (Maestro: `launchApp` with `arguments: { "-nativeActivityDetail": true }`, since Maestro passes keys as given).
+  iOS route planner (`/planned_routes/new`): `-nativePlanner YES`.
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`

@@ -229,6 +229,14 @@ jobs:
         run: mise run test
         working-directory: native/ios
 
+      - name: Keep snapshot diffs from failed runs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: native/ios/build/Logs/Test/*.xcresult
+          if-no-files-found: ignore
+
   # Always-running gates: the only native checks branch protection refers to.
   native-android-gate:
     needs: [changes, native-android]

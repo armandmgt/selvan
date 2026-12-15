@@ -90,6 +90,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             return .reject
         }
 
+        #if DEBUG
+        if fromTabBar, let tabs,
+           NativePlannerSwitch.opens(proposal.url, enabled: UserDefaults.standard.bool(forKey: NativePlannerSwitch.defaultsKey)) {
+            tabs.present(PlannerViewController(api: AuthSession.shared.client), animated: true)
+            return .reject
+        }
+        #endif
+
         if fromTabBar, let screen = nativeScreen(for: proposal, in: navigator) {
             return .acceptCustom(screen)
         }
@@ -99,6 +107,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
 
     /// The native screen the path configuration routes `proposal` to (ADR 0007).
     private func nativeScreen(for proposal: VisitProposal, in navigator: Navigator) -> UIViewController? {
+        #if DEBUG
+        let detailEnabled = UserDefaults.standard.bool(forKey: NativeActivityDetailSwitch.defaultsKey)
+        if proposal.properties["context"] as? String != "modal",
+           let id = NativeActivityDetailSwitch.activityID(for: proposal.url, enabled: detailEnabled) {
+            return ActivityDetailViewController(
+                activityID: id,
+                api: AuthSession.shared.client,
+                router: NavigatorRouter(navigator: navigator)
+            )
+        }
+        #endif
+
         switch proposal.properties["view_controller"] as? String {
         case ActivitiesListViewController.pathConfigurationIdentifier:
             return ActivitiesListViewController(

@@ -15,7 +15,7 @@ module Mcp
       attr_accessor :tools
 
       def build(scopes:)
-        ::MCP::Server.new(name: "velo", title: "Velo", instructions: INSTRUCTIONS,
+        ::MCP::Server.new(name: "velo", title: "Velo", website_url: origin, icons: icons, instructions: INSTRUCTIONS,
                           tools: tools.select { scopes.include?(it.required_scope) })
       end
 
@@ -25,6 +25,11 @@ module Mcp
 
       def origin
         Rails.configuration.x.origin
+      end
+
+      def icons
+        [ { src: "#{origin}/icon.svg", mime_type: "image/svg+xml", sizes: [ "any" ] },
+          { src: "#{origin}/icon-512.png", mime_type: "image/png", sizes: [ "512x512" ] } ]
       end
 
       def resource
