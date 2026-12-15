@@ -1,11 +1,12 @@
 appId: fr.armandmgt.velo
-name: Native activity detail behind the Debug switch (header, metrics, map, profile)
+name: Native activity detail behind the Debug switch (header, metrics, map, profile, efforts, actions)
 tags:
   - regression
 ---
 # The served path configuration still routes /activities/:id to the web page;
 # the `nativeActivityDetail` launch argument switches Debug builds to the
-# native screen. Needs an activity with GPS and altitude in the dev data.
+# native screen. Needs a shareable activity with GPS, altitude and best
+# efforts in the dev data.
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -48,3 +49,34 @@ tags:
     timeout: 10000
     centerElement: true
 - takeScreenshot: activity-detail-native-profile
+
+# Share only shows while the activity is shareable or public.
+- assertVisible:
+    id: "activity_detail_share"
+- takeScreenshot: activity-detail-native-navbar
+- scrollUntilVisible:
+    element:
+      id: "activity_detail_best_efforts"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- assertVisible: "Retirer"
+- tapOn: "Retirer"
+- assertVisible: "Retirer cet effort de vos records ?"
+- tapOn: "Annuler"
+- assertVisible:
+    id: "activity_detail_segment_efforts"
+- takeScreenshot: activity-detail-native-efforts
+
+# "⋯": visibility, then Modifier opens the Hotwire edit form as a modal.
+- tapOn:
+    id: "activity_detail_actions"
+- assertVisible: "Visibilité.*"
+- assertVisible: "Supprimer"
+- takeScreenshot: activity-detail-native-menu
+- tapOn: "Modifier"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Enregistrer.*"
+    timeout: 20000

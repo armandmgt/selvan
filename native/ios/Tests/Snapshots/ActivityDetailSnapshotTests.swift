@@ -47,7 +47,7 @@ struct ActivityDetailSnapshotTests {
 
     @Test("full activity")
     func fullActivity() async throws {
-        try await assertScreen("activity_show", height: 1900)
+        try await assertScreen("activity_show", height: 2250)
     }
 
     @Test("no GPS: no map")
@@ -57,7 +57,7 @@ struct ActivityDetailSnapshotTests {
 
     @Test("no sensors: speeds only")
     func noSensors() async throws {
-        try await assertScreen("activity_show_no_sensors", height: 1050)
+        try await assertScreen("activity_show_no_sensors", height: 1130)
     }
 
     @Test("error")
@@ -145,6 +145,21 @@ struct ActivityDetailSnapshotTests {
             ZoneSettingsHint(kind: .power)
         }
         try await section(view, height: 140)
+    }
+
+    @Test("best efforts with a Retiré row, and segment efforts")
+    func efforts() async throws {
+        let detail = try ActivityDetail.decode(Self.golden("activity_show"))
+        let view = VStack(spacing: 16) {
+            BestEffortsSection(efforts: detail.bestEfforts, running: false, isHighlighted: { $0.startS == 5 })
+            SegmentEffortsSection(efforts: detail.segmentEfforts, canCreate: true)
+        }
+        try await section(view, height: 300)
+    }
+
+    @Test("no segment effort yet")
+    func noSegmentEfforts() async throws {
+        try await section(SegmentEffortsSection(efforts: [], canCreate: true), height: 80)
     }
 
     /// Real map pixels: the live map's layers on a local, network-free style.

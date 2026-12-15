@@ -598,10 +598,11 @@ private func goldenWithoutZones() throws -> Data {
 private final class DetailFakeRouter: NativeRouter {
     var routed: [String] = []
     func route(_ path: String) { routed.append(path) }
+    func pop() {}
 }
 
 @MainActor
-private final class FakeDetailAPI: ActivityDetailFetching, @unchecked Sendable {
+private final class FakeDetailAPI: ActivityDetailAPI, @unchecked Sendable {
     var detail: Result<ActivityDetail, Error> = .failure(URLError(.badURL))
     var streams: Result<ActivityStreams, Error> = .failure(URLError(.badURL))
     /// Each request waits for the other to start, so a sequential load would hang.
@@ -619,6 +620,10 @@ private final class FakeDetailAPI: ActivityDetailFetching, @unchecked Sendable {
         await waitForBoth()
         return try streams.get()
     }
+
+    func setBestEffortRemoved(_ id: Int, removed: Bool) async throws -> BestEffortUpdate { throw URLError(.badURL) }
+    func updateVisibility(_ id: Int, to visibility: ActivityVisibility) async throws -> ActivityUpdate { throw URLError(.badURL) }
+    func deleteActivity(_ id: Int) async throws { throw URLError(.badURL) }
 
     private func waitForBoth() async {
         guard holdUntilBothStarted else { return }
