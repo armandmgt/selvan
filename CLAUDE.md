@@ -44,6 +44,8 @@ password; the pre-fill expects `dev`.
 ## Workflow
 
 - Commit directly to the current branch (usually `main`); do not create new branches unless explicitly asked.
+- Publish via a PR: GitHub rejects direct pushes to `main` (it requires the `native-ios-gate`
+  check), so push the commits to a `claude/<slug>` branch and open a PR from it.
 
 ### Pull Requests
 
