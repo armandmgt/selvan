@@ -1,0 +1,99 @@
+appId: fr.armandmgt.velo
+name: Native route planner behind the Debug switch (sheet, save and edit)
+tags:
+  - regression
+---
+# Enregistrer opens the Hotwire route detail; its Modifier reopens the native
+# planner on the stored route. The preview routes through BRouter, so the dev
+# server needs network access. GPX import goes through the system document
+# picker and is covered by unit tests, not here.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+    permissions:
+      location: inuse
+    arguments:
+      "-nativePlanner": true
+- setLocation:
+    latitude: 48.8566
+    longitude: 2.3522
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "^Parcours$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Nouveau parcours"
+- extendedWaitUntil:
+    visible:
+      id: "planner-save"
+    timeout: 10000
+- waitForAnimationToEnd
+- assertVisible: "Aucun point"
+
+- longPressOn:
+    point: "30%, 40%"
+- longPressOn:
+    point: "70%, 55%"
+- extendedWaitUntil:
+    visible: "2 points · .* km"
+    timeout: 20000
+- assertVisible: "D\\+ .* m"
+- takeScreenshot: planner-sheet-peek
+
+# Without a name, Enregistrer raises the sheet clear of the keyboard and asks for one.
+- tapOn:
+    id: "planner-save"
+- extendedWaitUntil:
+    visible:
+      id: "planner-name-missing"
+    timeout: 5000
+- assertVisible:
+    id: "planner-import"
+- assertVisible:
+    id: "planner-sport"
+- takeScreenshot: planner-sheet-name
+- inputText: "Boucle Maestro"
+- tapOn:
+    id: "planner-save"
+
+# Saved: the tab shows the route's Hotwire detail.
+- extendedWaitUntil:
+    visible: "Boucle Maestro"
+    timeout: 20000
+- assertNotVisible:
+    id: "planner-map"
+
+# Modifier sits below the map, which swallows swipes that start on it: start
+# above it, then below it (never in the bottom 10%, the tab bar).
+- swipe:
+    start: "50%, 40%"
+    end: "50%, 12%"
+    duration: 600
+- swipe:
+    start: "50%, 80%"
+    end: "50%, 15%"
+    duration: 600
+- scrollUntilVisible:
+    element: "Modifier"
+    direction: DOWN
+    timeout: 5000
+    visibilityPercentage: 100
+
+# Modifier reopens the planner on the stored route, without routing again.
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "2 points · .* km"
+    timeout: 10000
+- assertVisible:
+    id: "planner-waypoint-2"
+- takeScreenshot: planner-edit
+- tapOn:
+    id: "planner-save"
+- extendedWaitUntil:
+    visible: "Boucle Maestro"
+    timeout: 20000
+- assertNotVisible:
+    id: "planner-map"

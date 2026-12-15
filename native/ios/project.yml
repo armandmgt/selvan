@@ -98,6 +98,8 @@ targets:
         group: Sources
       - path: Sources/Planner/PlannerModel.swift
         group: Sources
+      - path: Sources/Planner/PlannerAPI.swift
+        group: Sources
     dependencies:
       - package: HotwireNative
     settings:

@@ -33,11 +33,13 @@ struct PlannerPreview: Equatable, Sendable {
     /// Metres.
     let distanceMeters: Double?
     let elevationGainMeters: Double?
+    var elevationSamples: [RouteElevationSample] = []
 
     private struct Body: Decodable {
         let coordinates: [[Double]]
         let distanceMeters: Double?
         let elevationGainMeters: Double?
+        let elevationSamples: [[Double]]?
     }
 
     static func decode(_ data: Data) throws -> PlannerPreview {
@@ -47,7 +49,8 @@ struct PlannerPreview: Equatable, Sendable {
         return PlannerPreview(
             route: body.coordinates.compactMap(LngLat.init(pair:)),
             distanceMeters: body.distanceMeters,
-            elevationGainMeters: body.elevationGainMeters
+            elevationGainMeters: body.elevationGainMeters,
+            elevationSamples: (body.elevationSamples ?? []).compactMap(RouteElevationSample.init(pair:))
         )
     }
 }
@@ -137,7 +140,7 @@ enum PlannerHitTest {
 
 /// The route planner's editing state, ported from `route_planner_controller.js`:
 /// the waypoints, one undo/redo history over every edit, the selected handle,
-/// the handle being dragged and the routed preview.
+/// the handle being dragged, the routed preview, and the name and sport it saves with.
 @MainActor
 @Observable
 final class PlannerModel {
@@ -145,22 +148,36 @@ final class PlannerModel {
     private(set) var route: [LngLat] = []
     private(set) var distanceMeters: Double?
     private(set) var elevationGainMeters: Double?
+    private(set) var elevationSamples: [RouteElevationSample] = []
     private(set) var selectedIndex: Int?
     private(set) var isRouting = false
     private(set) var errorMessage: String?
     /// The handle under the finger and where the finger is.
     private(set) var dragging: (index: Int, coordinate: LngLat)?
-    var sport = "bike"
+    private(set) var sport = "bike"
+    var name = "" {
+        didSet { if isNameMissing, !trimmedName.isEmpty { isNameMissing = false } }
+    }
+    /// Set when Enregistrer was pressed without a name, until one is typed.
+    private(set) var isNameMissing = false
+    /// The saved route being edited; nil until a new route is first saved.
+    private(set) var routeID: Int?
+    private(set) var isLoading = false
+    private(set) var isImporting = false
+    private(set) var isSaving = false
+    /// Bumped when the waypoints arrive all at once (an opened route, a GPX),
+    /// so the map frames them.
+    private(set) var framingRequest = 0
 
     private var history: [[LngLat]] = []
     private var future: [[LngLat]] = []
     static let historyLimit = 50
 
-    @ObservationIgnored private let api: PlannerPreviewing
+    @ObservationIgnored private let api: PlannerAPI
     @ObservationIgnored private let debounce: Duration
     @ObservationIgnored private var previewTask: Task<Void, Never>?
 
-    init(api: PlannerPreviewing, debounce: Duration = .milliseconds(200)) {
+    init(api: PlannerAPI, debounce: Duration = .milliseconds(200)) {
         self.api = api
         self.debounce = debounce
     }
@@ -227,6 +244,91 @@ final class PlannerModel {
         waypoints = next
         selectedIndex = nil
         schedulePreview()
+    }
+
+    func setSport(_ sport: String) {
+        guard sport != self.sport else { return }
+        self.sport = sport
+        schedulePreview()
+    }
+
+    // MARK: Open, import, save
+
+    /// Shows a saved route as stored: no preview until the first edit, and
+    /// nothing to undo.
+    func open(_ document: PlannerDocument) {
+        previewTask?.cancel()
+        routeID = document.id
+        name = document.name
+        sport = document.sport
+        waypoints = document.waypoints
+        route = document.route
+        distanceMeters = document.distanceMeters
+        elevationGainMeters = document.elevationGainMeters
+        elevationSamples = document.elevationSamples
+        history.removeAll()
+        future.removeAll()
+        selectedIndex = nil
+        isRouting = false
+        errorMessage = nil
+        framingRequest += 1
+    }
+
+    func load(routeID: Int) async {
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            open(try await api.plannedRoute(routeID))
+        } catch {
+            errorMessage = message(for: error, fallback: "Impossible d'ouvrir ce parcours. Réessayez dans un instant.")
+        }
+    }
+
+    /// The GPX replaces the waypoints as one undoable step and names the route
+    /// unless it already has a name, like the web planner.
+    func importGPX(_ file: Data, filename: String) async {
+        isImporting = true
+        defer { isImporting = false }
+        do {
+            let imported = try await api.importGPX(file, filename: filename)
+            importWaypoints(imported.waypoints)
+            if trimmedName.isEmpty, let importedName = imported.name { name = importedName }
+            framingRequest += 1
+        } catch {
+            errorMessage = message(for: error, fallback: "Impossible d'importer ce fichier GPX.")
+        }
+    }
+
+    var canSave: Bool {
+        waypoints.count >= 2 && !isRouting && !isSaving && !isImporting && !isLoading
+    }
+
+    /// Creates the route, or updates the one being edited. The saved id, or nil
+    /// when nothing was saved.
+    func save() async -> Int? {
+        guard canSave else { return nil }
+        guard !trimmedName.isEmpty else {
+            isNameMissing = true
+            return nil
+        }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let saved = try await api.save(PlannerDraft(name: trimmedName, sport: sport, waypoints: waypoints), routeID: routeID)
+            routeID = saved.id
+            return saved.id
+        } catch {
+            errorMessage = message(for: error, fallback: "Impossible d'enregistrer le parcours. Réessayez dans un instant.")
+            return nil
+        }
+    }
+
+    private var trimmedName: String {
+        name.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func message(for error: Error, fallback: String) -> String {
+        (error as? PlannerRequestError)?.message ?? fallback
     }
 
     // MARK: Selection
@@ -325,6 +427,7 @@ final class PlannerModel {
             route = []
             distanceMeters = nil
             elevationGainMeters = nil
+            elevationSamples = []
             isRouting = false
             errorMessage = nil
             return
@@ -341,13 +444,13 @@ final class PlannerModel {
                 route = preview.route
                 distanceMeters = preview.distanceMeters
                 elevationGainMeters = preview.elevationGainMeters
+                elevationSamples = preview.elevationSamples
                 errorMessage = nil
                 isRouting = false
             } catch is CancellationError {
             } catch {
                 guard !Task.isCancelled, let self else { return }
-                errorMessage = (error as? PlannerRequestError)?.message
-                    ?? "Impossible de calculer l'itinéraire. Réessayez dans un instant."
+                errorMessage = message(for: error, fallback: "Impossible de calculer l'itinéraire. Réessayez dans un instant.")
                 isRouting = false
             }
         }
@@ -369,14 +472,29 @@ final class PlannerModel {
     }
 }
 
-/// Whether `/planned_routes/new` opens the native planner. Debug builds only:
-/// the served path configuration keeps the web planner until the planner has
-/// landed on both platforms (#39).
+/// What the planner opens on: a blank plan or a saved route.
+enum PlannerDestination: Equatable {
+    case new
+    case edit(routeID: Int)
+}
+
+/// Whether `/planned_routes/new` and `/planned_routes/:id/edit` open the native
+/// planner. Debug builds only: the served path configuration keeps the web
+/// planner until the planner has landed on both platforms (#39).
 enum NativePlannerSwitch {
     /// The launch argument / user default that turns the screen on.
     static let defaultsKey = "nativePlanner"
 
-    static func opens(_ url: URL, enabled: Bool) -> Bool {
-        enabled && url.path == "/planned_routes/new"
+    static func destination(for url: URL, enabled: Bool) -> PlannerDestination? {
+        guard enabled else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        switch parts.count {
+        case 2 where parts == ["planned_routes", "new"]:
+            return .new
+        case 3 where parts[0] == "planned_routes" && parts[2] == "edit":
+            return Int(parts[1]).map { .edit(routeID: $0) }
+        default:
+            return nil
+        }
     }
 }

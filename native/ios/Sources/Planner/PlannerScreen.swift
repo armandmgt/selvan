@@ -1,14 +1,26 @@
 import SwiftUI
 import UIKit
 
-/// Presents the native planner full screen over the tabs.
+/// Presents the native planner full screen over the tabs. Once saved, it
+/// closes onto the route's Hotwire detail.
 final class PlannerViewController: UIHostingController<PlannerScreen> {
-    init(api: PlannerPreviewing) {
+    init(destination: PlannerDestination, api: PlannerAPI, router: NativeRouter) {
         let model = PlannerModel(api: api)
-        var close: () -> Void = {}
-        super.init(rootView: PlannerScreen(model: model, onClose: { close() }))
-        close = { [weak self] in self?.dismiss(animated: true) }
+        var close: (_ savedRouteID: Int?) -> Void = { _ in }
+        super.init(rootView: PlannerScreen(
+            model: model,
+            onClose: { close(nil) },
+            onSaved: { close($0) }
+        ))
+        close = { [weak self] savedRouteID in
+            self?.dismiss(animated: true) {
+                if let savedRouteID { router.route("planned_routes/\(savedRouteID)") }
+            }
+        }
         modalPresentationStyle = .fullScreen
+        if case .edit(let routeID) = destination {
+            Task { await model.load(routeID: routeID) }
+        }
     }
 
     @available(*, unavailable)
@@ -18,12 +30,15 @@ final class PlannerViewController: UIHostingController<PlannerScreen> {
 }
 
 /// The planner's editing surface: the full-screen map, app-drawn waypoint
-/// handles, and the ✕ / undo / redo / clear controls floating at the top.
+/// handles, the ✕ / undo / redo / clear controls floating at the top and the
+/// sheet at the bottom.
 struct PlannerScreen: View {
     let model: PlannerModel
     let onClose: () -> Void
+    let onSaved: (Int) -> Void
     var config: MapConfig = .current
     @State private var projection = MapProjection()
+    @State private var detent = PlannerDetent.peek
 
     private static let mapSpace = "planner-map"
 
@@ -36,7 +51,34 @@ struct PlannerScreen: View {
         .coordinateSpace(name: Self.mapSpace)
         .ignoresSafeArea()
         .overlay(alignment: .top) { topControls }
-        .overlay(alignment: .bottom) { summary }
+        .overlay {
+            if model.isLoading {
+                ProgressView()
+                    .controlSize(.large)
+                    .padding(24)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+                    .accessibilityIdentifier("planner-loading")
+            }
+        }
+        .overlay { sheet }
+    }
+
+    private var sheet: some View {
+        GeometryReader { geometry in
+            let top = geometry.safeAreaInsets.top
+            let bottom = geometry.safeAreaInsets.bottom
+            let full = geometry.size.height + top + bottom
+            PlannerSheet(
+                model: model,
+                detent: $detent,
+                heights: { $0.height(in: full, topInset: top, bottomInset: bottom) },
+                accent: Color(uiColor: config.accentColor),
+                onSaved: onSaved
+            )
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .ignoresSafeArea(edges: .bottom)
+        }
+        .ignoresSafeArea(.keyboard)
     }
 
     // MARK: Handles
@@ -104,25 +146,6 @@ struct PlannerScreen: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
-    }
-
-    private var summary: some View {
-        VStack(spacing: 8) {
-            if model.waypoints.isEmpty {
-                Text("Appui long sur la carte pour placer le départ")
-                    .font(.footnote)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
-            }
-            Text(model.summary)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .background(.regularMaterial, in: Capsule())
-                .accessibilityIdentifier("planner-summary")
-        }
-        .padding(.bottom, 24)
     }
 }
 

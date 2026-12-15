@@ -76,7 +76,9 @@ identifier `fr.armandmgt.velo`.
 - **Native screens in progress:** a native screen stays out of the served path
   configuration until every section has landed on both platforms. Until then,
   Debug builds can switch it on with a launch argument. iOS route planner
-  (`/planned_routes/new`): `xcrun simctl launch booted fr.armandmgt.velo -nativePlanner YES`
+  (`/planned_routes/new` and `/planned_routes/:id/edit`, so the Parcours FAB and
+  the Hotwire Itinéraires list and detail open it):
+  `xcrun simctl launch booted fr.armandmgt.velo -nativePlanner YES`
   (Maestro: `launchApp` with `arguments: { "-nativePlanner": true }`, since Maestro passes keys as given).
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
