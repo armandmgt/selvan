@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -160,6 +162,28 @@ private fun HandleDot(index: Int, selected: Boolean, lifted: Boolean) {
 }
 
 @Composable
+private fun MoreMenu(model: PlannerModel, state: PlannerState) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        FilledTonalIconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.testTag("planner-more").semantics { contentDescription = "Plus d’actions" },
+        ) { Text("⋯") }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Enregistrer comme nouvel itinéraire") },
+                enabled = state.canSave,
+                onClick = {
+                    expanded = false
+                    model.saveAsNew()
+                },
+                modifier = Modifier.testTag("planner-save-as-new"),
+            )
+        }
+    }
+}
+
+@Composable
 private fun TopChrome(model: PlannerModel, state: PlannerState, onClose: () -> Unit, showSummary: Boolean) {
     Column(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -172,6 +196,7 @@ private fun TopChrome(model: PlannerModel, state: PlannerState, onClose: () -> U
             FilledTonalIconButton(onClick = model::undo, enabled = state.canUndo, modifier = Modifier.testTag("planner-undo").semantics { contentDescription = "Annuler" }) { Text("↶") }
             FilledTonalIconButton(onClick = model::redo, enabled = state.canRedo, modifier = Modifier.testTag("planner-redo").semantics { contentDescription = "Rétablir" }) { Text("↷") }
             FilledTonalIconButton(onClick = model::clear, enabled = state.waypoints.isNotEmpty(), modifier = Modifier.testTag("planner-clear").semantics { contentDescription = "Effacer" }) { Text("⌫") }
+            if (state.offersSaveAsNew) MoreMenu(model, state)
         }
         state.selectedIndex?.let { i ->
             Button(onClick = model::deleteSelected, modifier = Modifier.testTag("planner-delete-selected")) {

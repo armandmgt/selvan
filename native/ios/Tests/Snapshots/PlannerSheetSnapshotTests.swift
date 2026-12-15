@@ -7,6 +7,7 @@ private struct NoNetworkPlannerAPI: PlannerAPI {
     func preview(sport: String, waypoints: [LngLat]) async throws -> PlannerPreview { throw CancellationError() }
     func plannedRoute(_ id: Int) async throws -> PlannerDocument { throw CancellationError() }
     func save(_ draft: PlannerDraft, routeID: Int?) async throws -> PlannerSaved { throw CancellationError() }
+    func saveAsNew(_ draft: PlannerDraft, from routeID: Int) async throws -> PlannerSaved { throw CancellationError() }
     func importGPX(_ file: Data, filename: String) async throws -> PlannerImport { throw CancellationError() }
 }
 

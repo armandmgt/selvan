@@ -122,6 +122,7 @@ struct PlannerScreen: View {
                 PlannerControl(symbol: "trash", label: "Tout effacer", id: "planner-clear", disabled: model.waypoints.isEmpty) {
                     model.clear()
                 }
+                if model.offersSaveAsNew { moreMenu }
             }
             if let index = model.selectedIndex {
                 Button(role: .destructive) { model.remove(index) } label: {
@@ -146,6 +147,25 @@ struct PlannerScreen: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Button {
+                Task { if let id = await model.saveAsNew() { onSaved(id) } }
+            } label: {
+                Label("Enregistrer comme nouvel itinéraire", systemImage: "plus.square.on.square")
+            }
+            .disabled(!model.canSave)
+            .accessibilityIdentifier("planner-save-as-new")
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.semibold))
+                .frame(width: 44, height: 44)
+        }
+        .modifier(PlannerControlStyle())
+        .accessibilityLabel("Plus d'actions")
+        .accessibilityIdentifier("planner-more")
     }
 }
 

@@ -20,6 +20,7 @@ private class RecordingPreview : PreviewSource {
 private class FakeStore : RouteStore {
     var created: RouteDraft? = null
     var updated: Pair<Long, RouteDraft>? = null
+    var copied: Pair<Long, RouteDraft>? = null
     var saveResult: SaveResult = SaveResult.Saved(7)
     var importResult: ImportResult = ImportResult.Imported(emptyList(), null)
     var loadResult: LoadResult = LoadResult.Failure("not_found", "Introuvable.")
@@ -32,6 +33,11 @@ private class FakeStore : RouteStore {
 
     override suspend fun update(id: Long, draft: RouteDraft): SaveResult {
         updated = id to draft
+        return saveResult
+    }
+
+    override suspend fun copy(id: Long, draft: RouteDraft): SaveResult {
+        copied = id to draft
         return saveResult
     }
 
@@ -173,6 +179,43 @@ class PlannerSaveModelTest {
         assertEquals(5L to RouteDraft("Boucle Vincennes", "run", listOf(a, c)), store.updated)
         assertNull(store.created)
         assertEquals(7L, state.savedRouteId)
+    }
+
+    @Test
+    fun aNewRouteDoesNotOfferSavingAsANewOne() {
+        model.add(a); model.add(b)
+        model.setName("Boucle")
+        assertFalse(state.offersSaveAsNew)
+        model.saveAsNew()
+        assertNull(store.copied)
+        assertNull(state.savedRouteId)
+    }
+
+    @Test
+    fun savingAsNewCopiesTheCurrentEditsAndShowsTheNewRoute() {
+        store.loadResult = LoadResult.Loaded(stored)
+        store.saveResult = SaveResult.Saved(31)
+        model.open(5)
+        assertTrue(state.offersSaveAsNew)
+        model.move(1, c)
+        model.sport = "trail_run"
+        model.setName(" Boucle bis ")
+        model.saveAsNew()
+        assertEquals(5L to RouteDraft("Boucle bis", "trail_run", listOf(a, c)), store.copied)
+        assertNull(store.updated)
+        assertEquals(31L, state.savedRouteId)
+        assertFalse(state.saving)
+    }
+
+    @Test
+    fun aFailedSaveAsNewShowsTheMessage() {
+        store.loadResult = LoadResult.Loaded(stored)
+        store.saveResult = SaveResult.Failure("routing_failed", "Le routage a échoué.")
+        model.open(5)
+        model.saveAsNew()
+        assertEquals("Le routage a échoué.", state.saveError)
+        assertNull(state.savedRouteId)
+        assertEquals(5L, state.routeId)
     }
 
     @Test

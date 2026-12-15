@@ -57,7 +57,7 @@ the native shell (the web navbar is hidden for native clients by `native.css`).
 | `…/main/MainActivity.kt` | `HotwireActivity` with one navigator host per tab |
 | `…/main/AppTabBar.kt`, `TabBarState.kt` | App-owned Compose tab bar and the plain state behind it, the FAB and its badge |
 | `…/features/web/WebFragment.kt` | Default web destination (`hotwire://fragment/web`) |
-| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as fr.armandmgt.velo touch files/native_planner`, then restart) |
+| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as fr.armandmgt.velo touch files/native_planner`, then restart) |
 | `res/layout/activity_main.xml` | Tab `NavigatorHost`s, the tab bar `ComposeView` and the FAB |
 | `res/xml/network_security_config.xml` | Dev cleartext whitelist |
 | `app/src/main/assets/json/path-configuration.json` | Bundled fallback path config |

@@ -63,6 +63,20 @@ class PlannerRoutesApiTest {
     }
 
     @Test
+    fun saveAsNewPostsTheDraftToTheCopyAndDecodesTheGolden() {
+        server.enqueue(MockResponse().setResponseCode(201).setBody(golden("planned_route_copy")))
+        assertEquals(SaveResult.Saved(1), runBlocking { api.copy(980190962, draft) })
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/planned_routes/980190962/copy", request.path)
+        assertEquals("application/json", request.getHeader("Accept"))
+        val body = Json.parseToJsonElement(request.body.readUtf8()).jsonObject["planned_route"]!!.jsonObject
+        assertEquals("Boucle", body["name"]!!.jsonPrimitive.content)
+        assertEquals("gravel_ride", body["sport"]!!.jsonPrimitive.content)
+        assertEquals(2, body["waypoints"]!!.jsonArray.size)
+    }
+
+    @Test
     fun aValidationEnvelopeBecomesAFailure() {
         server.enqueue(
             MockResponse().setResponseCode(422)

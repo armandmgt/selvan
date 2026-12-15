@@ -87,6 +87,8 @@ sealed interface ImportResult {
 interface RouteStore {
     suspend fun create(draft: RouteDraft): SaveResult
     suspend fun update(id: Long, draft: RouteDraft): SaveResult
+    /** Saves [draft] as a new route copied from [id]; [id] keeps its last saved state. */
+    suspend fun copy(id: Long, draft: RouteDraft): SaveResult
     suspend fun load(id: Long): LoadResult
     suspend fun importGpx(filename: String, bytes: ByteArray): ImportResult
 }
@@ -126,6 +128,9 @@ data class PlannerState(
 ) {
     /** What Enregistrer needs: a routable line, and nothing already in flight. */
     val canSave: Boolean get() = waypoints.size >= 2 && !saving && !loading
+
+    /** Only an opened route can be kept while its edits become a new one. */
+    val offersSaveAsNew: Boolean get() = routeId != null
 
 
     /**
@@ -263,6 +268,22 @@ class PlannerModel(
      */
     fun save() {
         val store = store ?: return
+        val id = state.value.routeId
+        persist { draft -> if (id != null) store.update(id, draft) else store.create(draft) }
+    }
+
+    /**
+     * Enregistrer comme nouvel itinéraire: the current edits become a new route
+     * through the opened route's copy, which stays as it was saved. On success
+     * [PlannerState.savedRouteId] is the new route.
+     */
+    fun saveAsNew() {
+        val store = store ?: return
+        val id = state.value.routeId ?: return
+        persist { draft -> store.copy(id, draft) }
+    }
+
+    private fun persist(send: suspend (RouteDraft) -> SaveResult) {
         val s = state.value
         if (!s.canSave) return
         if (s.name.isBlank()) {
@@ -270,10 +291,9 @@ class PlannerModel(
             return
         }
         val draft = RouteDraft(s.name.trim(), s.sport, s.waypoints)
-        val id = s.routeId
         modify { copy(saving = true, saveError = null) }
         scope.launch {
-            val result = if (id != null) store.update(id, draft) else store.create(draft)
+            val result = send(draft)
             modify {
                 when (result) {
                     is SaveResult.Saved -> copy(saving = false, savedRouteId = result.id)
