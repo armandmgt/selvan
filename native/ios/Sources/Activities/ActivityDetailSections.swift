@@ -195,13 +195,11 @@ struct ZonesSection: View {
 
             VStack(spacing: 6) {
                 row(
-                    Text("ZONE"),
-                    Text(kind.rangeHeader.uppercased(with: Locale(identifier: "fr_FR"))),
-                    Text("TEMPS"),
-                    Text("%")
+                    header("ZONE"),
+                    header(kind.rangeHeader.uppercased(with: Locale(identifier: "fr_FR"))),
+                    header("TEMPS"),
+                    header("%")
                 )
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
 
                 ForEach(rows) { zone in
                     row(
@@ -218,6 +216,14 @@ struct ZonesSection: View {
             }
         }
         .accessibilityIdentifier(kind == .heartRate ? "activity_detail_hr_zones" : "activity_detail_power_zones")
+    }
+
+    /// Styled per label: `.secondary` set on the whole row renders its text with
+    /// anti-aliasing that drifts between runs, which fails the image snapshots.
+    private func header(_ title: String) -> some View {
+        Text(title)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 
     /// Fixed-width columns: each row lays out on its own in one pass, so

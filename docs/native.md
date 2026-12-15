@@ -77,6 +77,7 @@ identifier `fr.armandmgt.velo`.
   Debug builds can switch it on with a launch argument. iOS activity detail:
   `xcrun simctl launch booted fr.armandmgt.velo -nativeActivityDetail YES`
   (Maestro: `launchApp` with `arguments: { "-nativeActivityDetail": true }`, since Maestro passes keys as given).
+  iOS route planner (`/planned_routes/new`): `-nativePlanner YES`.
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`
