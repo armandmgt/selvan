@@ -20,9 +20,12 @@ enum ImageSnapshots {
     }
 
     /// Asserts `view` against its recorded image, or skips with a warning off the pin.
+    /// Liquid Glass only draws through `drawHierarchy`, so a view with glass
+    /// passes `inKeyWindow` and sits in the key window.
     static func assert(
         _ view: UIView,
         size: CGSize,
+        inKeyWindow: Bool = false,
         named name: String? = nil,
         fileID: StaticString = #fileID,
         file: StaticString = #filePath,
@@ -41,6 +44,7 @@ enum ImageSnapshots {
         assertSnapshot(
             of: view,
             as: .image(
+                drawHierarchyInKeyWindow: inKeyWindow,
                 perceptualPrecision: perceptualPrecision,
                 size: size,
                 traits: UITraitCollection(userInterfaceStyle: .light)
