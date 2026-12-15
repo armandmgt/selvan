@@ -6,18 +6,17 @@ import UIKit
 /// `NativeActivityDetailSwitch` is on; release builds keep the web page.
 final class ActivityDetailViewController: UIHostingController<ActivityDetailView> {
     private let model: ActivityDetailModel
-    private let navButtons: UIHostingController<ActivityDetailNavBar>
+    // A SwiftUI `.toolbar` doesn't reach Hotwire's UIKit navigation bar.
+    private lazy var navItems = ActivityDetailNavItems { [weak self] url, item in
+        self?.presentShareSheet(url, from: item)
+    }
 
     init(activityID: Int, api: ActivityDetailAPI, router: NativeRouter) {
         let model = ActivityDetailModel(activityID: activityID, api: api, router: router)
         self.model = model
-        // A SwiftUI `.toolbar` doesn't reach Hotwire's UIKit navigation bar.
-        navButtons = UIHostingController(rootView: ActivityDetailNavBar(model: model))
         super.init(rootView: ActivityDetailView(model: model))
         title = "Activité"
-        navButtons.sizingOptions = .intrinsicContentSize
-        navButtons.view.backgroundColor = .clear
-        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: navButtons.view)
+        observeNavItems()
         NotificationCenter.default.addObserver(self, selector: #selector(modalDismissed), name: .modalStackDidDismiss, object: nil)
     }
 
@@ -29,26 +28,35 @@ final class ActivityDetailViewController: UIHostingController<ActivityDetailView
         model.appeared()
     }
 
+    private func observeNavItems() {
+        withObservationTracking {
+            navItems.update(
+                shareURL: model.shareURL,
+                visibility: model.detail?.visibility ?? .private,
+                enabled: model.detail != nil,
+                handlers: ActivityDetailActions(
+                    onVisibility: model.visibilityPicked,
+                    onEdit: model.editTapped,
+                    onDelete: model.deleteTapped
+                )
+            )
+        } onChange: { [weak self] in
+            Task { @MainActor in self?.observeNavItems() }
+        }
+        if navigationItem.rightBarButtonItems != navItems.items {
+            navigationItem.setRightBarButtonItems(navItems.items, animated: true)
+        }
+    }
+
+    private func presentShareSheet(_ url: URL, from item: UIBarButtonItem) {
+        let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceItem = item
+        present(sheet, animated: true)
+    }
+
     /// Sheets don't send their presenter appearance callbacks.
     @objc private func modalDismissed() {
         if navigationController?.topViewController === self { model.modalDismissed() }
-    }
-}
-
-struct ActivityDetailNavBar: View {
-    let model: ActivityDetailModel
-
-    var body: some View {
-        ActivityDetailNavButtons(
-            shareURL: model.shareURL,
-            visibility: model.detail?.visibility ?? .private,
-            actions: ActivityDetailActions(
-                onVisibility: model.visibilityPicked,
-                onEdit: model.editTapped,
-                onDelete: model.deleteTapped
-            )
-        )
-        .disabled(model.detail == nil)
     }
 }
 

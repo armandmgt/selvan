@@ -169,35 +169,6 @@ private struct RankBadge: View {
 
 /// The nav bar's share button (only with a share link) and "⋯" menu: visibility,
 /// Modifier, Supprimer.
-struct ActivityDetailNavButtons: View {
-    let shareURL: URL?
-    let visibility: ActivityVisibility
-    var actions = ActivityDetailActions()
-
-    var body: some View {
-        HStack(spacing: 16) {
-            if let shareURL {
-                ShareLink(item: shareURL) {
-                    Label("Partager", systemImage: "square.and.arrow.up")
-                }
-                .accessibilityIdentifier("activity_detail_share")
-            }
-            Menu {
-                Picker("Visibilité", selection: Binding(get: { visibility }, set: actions.onVisibility)) {
-                    ForEach(ActivityVisibility.allCases) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.menu)
-                Button("Modifier", systemImage: "pencil", action: actions.onEdit)
-                Button("Supprimer", systemImage: "trash", role: .destructive, action: actions.onDelete)
-            } label: {
-                Label("Actions", systemImage: "ellipsis")
-            }
-            .accessibilityIdentifier("activity_detail_actions")
-        }
-        .labelStyle(.iconOnly)
-    }
-}
-
 extension ActivityDetailModel.Confirmation {
     var title: String {
         switch self {

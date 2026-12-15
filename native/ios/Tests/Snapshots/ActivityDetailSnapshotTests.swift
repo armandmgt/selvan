@@ -162,22 +162,6 @@ struct ActivityDetailSnapshotTests {
         try await section(SegmentEffortsSection(efforts: [], canCreate: true), height: 80)
     }
 
-    private func toolbar(shareURL: URL?, visibility: ActivityVisibility, testName: String = #function) async throws {
-        let view = ActivityDetailNavButtons(shareURL: shareURL, visibility: visibility)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-        try await section(view, height: 60, testName: testName)
-    }
-
-    @Test("a shareable activity has a share button")
-    func shareButton() async throws {
-        try await toolbar(shareURL: URL(string: "https://velo.example/a/token"), visibility: .shareable)
-    }
-
-    @Test("a private activity has no share button")
-    func noShareButton() async throws {
-        try await toolbar(shareURL: nil, visibility: .private)
-    }
-
     /// Real map pixels: the live map's layers on a local, network-free style.
     @Test("map snapshot is stable over 5 renders")
     func mapPixels() async throws {

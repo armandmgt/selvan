@@ -53,6 +53,7 @@ tags:
 # Share only shows while the activity is shareable or public.
 - assertVisible:
     id: "activity_detail_share"
+- takeScreenshot: activity-detail-native-navbar
 - scrollUntilVisible:
     element:
       id: "activity_detail_best_efforts"
@@ -70,7 +71,7 @@ tags:
 # "⋯": visibility, then Modifier opens the Hotwire edit form as a modal.
 - tapOn:
     id: "activity_detail_actions"
-- assertVisible: "Visibilité"
+- assertVisible: "Visibilité.*"
 - assertVisible: "Supprimer"
 - takeScreenshot: activity-detail-native-menu
 - tapOn: "Modifier"
