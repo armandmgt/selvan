@@ -8,7 +8,9 @@
 # A worktree is removed only when all of these hold:
 #   - Orca created it for an automation on this repo;
 #   - no run is using it: it has no live terminal, or every agent in it has been done for
-#     DONE_MINUTES (its terminals are closed first), and none is unverifiable;
+#     DONE_MINUTES (its terminals are closed first), and none is unverifiable. Once the worktree's
+#     PR is merged or closed, an agent whose state hasn't changed for DONE_MINUTES counts as done
+#     whatever that state is: a leftover background shell keeps an idle agent marked "working";
 #   - it is older than MIN_AGE_MINUTES, since another automation may be setting it up right now;
 #   - `git status --porcelain` is empty and HEAD has no commit missing from every remote;
 #   - its branch has no open PR. The maintainer gives feedback on a PR to the agent that opened it,
@@ -57,9 +59,11 @@ candidates=$(orca worktree ps --json 2>/dev/null | jq -r --arg repo "$repo_id" \
   .result.worktrees[]?
   | select(.repoId == $repo and .automationCreated == true and (.isMainWorktree | not))
   | select(.unverifiableTerminalCount == 0 and .createdAt < $cutoff)
+  | (.linkedPR.state // "" | IN("merged", "closed")) as $pr_finished
   | select(.liveTerminalCount == 0
       or ((.agents | length) > 0
-          and all(.agents[]; .state == "done" and (.stateStartedAt // .updatedAt) < $done_cutoff)))
+          and all(.agents[]; (.state == "done" or $pr_finished)
+                             and (.stateStartedAt // .updatedAt) < $done_cutoff)))
   | [.worktreeId, .path, .liveTerminalCount] | @tsv') || {
   log "skip: orca worktree ps failed"
   exit 0
