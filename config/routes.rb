@@ -30,6 +30,8 @@ Rails.application.routes.draw do
   get "configurations/android_v1" => "configurations#android_v1", as: :android_configuration
   get "configurations/ios_v2"     => "configurations#ios_v2",     as: :ios_v2_configuration
   get "configurations/android_v2" => "configurations#android_v2", as: :android_v2_configuration
+  get "configurations/ios_v3"     => "configurations#ios_v3",     as: :ios_v3_configuration
+  get "configurations/android_v3" => "configurations#android_v3", as: :android_v3_configuration
 
   # Browser errors are posted here and reported through Rails.error, so they land
   # wherever server-side errors do.

@@ -537,20 +537,15 @@ struct ActivityDetailModelTests {
     }
 }
 
-@Suite("NativeActivityDetailSwitch")
-struct NativeActivityDetailSwitchTests {
-    private func id(_ path: String, enabled: Bool = true) -> Int? {
-        NativeActivityDetailSwitch.activityID(for: URL(string: "http://localhost:3000\(path)")!, enabled: enabled)
+@Suite("ActivityDetailRoute")
+struct ActivityDetailRouteTests {
+    private func id(_ path: String) -> Int? {
+        ActivityDetailRoute.activityID(for: URL(string: "http://localhost:3000\(path)")!)
     }
 
-    @Test("maps an activity URL to its id when on")
-    func on() {
+    @Test("maps an activity URL to its id")
+    func detail() {
         #expect(id("/activities/42") == 42)
-    }
-
-    @Test("leaves everything to the web when off")
-    func off() {
-        #expect(id("/activities/42", enabled: false) == nil)
     }
 
     @Test("leaves other activity URLs alone")

@@ -1,0 +1,40 @@
+appId: fr.armandmgt.velo
+name: Native activity detail — change the visibility from the "⋯" menu
+tags:
+  - regression
+---
+# Needs a newest activity that is shareable in the dev data; the flow sets it
+# back. Partager only shows while the activity has a share link, so it tracks
+# the visibility: gone once Privée, back once Partageable.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+- runFlow: subflows/open_first_activity.yaml
+- assertVisible:
+    id: "activity_detail_share"
+
+- tapOn:
+    id: "activity_detail_actions"
+- tapOn: "Visibilité.*"
+- tapOn: "Privée"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "activity_detail_share"
+    timeout: 10000
+
+- tapOn:
+    id: "activity_detail_actions"
+- assertVisible: "Visibilité.*Privée.*"
+- tapOn: "Visibilité.*"
+- tapOn: "Partageable"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "activity_detail_share"
+    timeout: 10000

@@ -1,0 +1,44 @@
+appId: fr.armandmgt.velo
+name: Native activity detail — Retirer then Rétablir a best effort
+tags:
+  - regression
+---
+# Android mirror of native/ios/maestro/activity_detail_efforts.yaml. Needs a
+# newest activity with at least one best effort in the dev data. The flow leaves
+# the effort as it found it.
+- launchApp:
+    clearState: true
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+- runFlow: subflows/open_first_activity.yaml
+
+- scrollUntilVisible:
+    element:
+      text: "Retirer"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    text: "Retirer"
+    index: 0
+- assertVisible: "Retirer cet effort de vos records ?"
+- tapOn:
+    text: "Retirer"
+    below: "Retirer cet effort de vos records ?"
+- extendedWaitUntil:
+    visible: "Rétablir"
+    timeout: 10000
+- takeScreenshot: activity-detail-effort-removed
+
+- tapOn:
+    text: "Rétablir"
+    index: 0
+- assertVisible: "Rétablir cet effort dans vos records ?"
+- tapOn:
+    text: "Rétablir"
+    below: "Rétablir cet effort dans vos records ?"
+- extendedWaitUntil:
+    notVisible: "Rétablir"
+    timeout: 10000
+- assertVisible: "Retirer"

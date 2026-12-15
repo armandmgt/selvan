@@ -137,13 +137,24 @@ extension AppTabsController: NativeRouter {
 /// Routes into the navigator a native screen lives in.
 struct NavigatorRouter: NativeRouter {
     weak var navigator: Navigator?
+    /// Where `pop()` goes from a stack's only screen. Cross-tab routing into a
+    /// tab never shown makes the routed screen that tab's root, with nothing
+    /// under it to pop back to.
+    var root: URL?
 
     func route(_ path: String) {
         navigator?.route(AppConfig.baseURL.appending(path: path))
     }
 
     func pop() {
-        navigator?.pop()
+        guard let navigator else { return }
+        if let root,
+           navigator.activeNavigationController === navigator.rootViewController,
+           navigator.rootViewController.viewControllers.count == 1 {
+            navigator.route(root, options: VisitOptions(action: .replace))
+        } else {
+            navigator.pop()
+        }
     }
 }
 

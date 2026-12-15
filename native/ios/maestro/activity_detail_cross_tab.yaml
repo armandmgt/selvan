@@ -1,0 +1,43 @@
+appId: fr.armandmgt.velo
+name: An activity opened from the Hotwire dashboard shows the native detail in the Activités tab
+tags:
+  - regression
+---
+# The dashboard stays a Hotwire page. Its activity cards link to /activities/:id,
+# which path configuration ios_v3 tags with the Activités tab and routes to the
+# native detail: the app switches tabs and shows the detail there.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- extendedWaitUntil:
+    visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+    timeout: 20000
+# Activity cards expose "<date> · <location>" as one string; the distance card
+# above them reads "DISTANCE · CETTE SEMAINE", so anchor below the section title.
+- tapOn:
+    text: ".* · .*"
+    below: "ACTIVITÉS RÉCENTES|Activités récentes"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "activity_detail_header"
+    timeout: 20000
+- takeScreenshot: activity-detail-from-dashboard
+
+# The detail sits in the Activités tab, not on the dashboard's stack.
+- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- tapOn:
+    text: "Tableau de bord"
+    childOf:
+      text: "Tab Bar"
+- waitForAnimationToEnd:
+    timeout: 10000
+- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertNotVisible:
+    id: "activity_detail_header"

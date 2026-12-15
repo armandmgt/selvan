@@ -1,10 +1,10 @@
 appId: fr.armandmgt.velo
-name: Native Activités list (load, open a row, pull to refresh)
+name: Native Activités list (load, open a row's native detail, pull to refresh)
 tags:
   - regression
 ---
-# Path configuration ios_v2 routes /activities to the native list
-# (ActivitiesListViewController). Rows are matched by their accessibility
+# Path configuration ios_v3 routes /activities to the native list
+# (ActivitiesListViewController) and /activities/:id to the native detail. Rows are matched by their accessibility
 # identifier, so the flow runs against any dev data with at least one activity.
 - launchApp:
     clearState: true
@@ -27,14 +27,15 @@ tags:
     id: "activity_row_.*"
     index: 0
 
-# A row hands /activities/:id to the tab's navigator, which pushes the web detail.
+# A row hands /activities/:id to the tab's navigator, which pushes the native detail.
 - tapOn:
     id: "activity_row_.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 10000
 - extendedWaitUntil:
-    visible: "DÉNIVELÉ POSITIF"
+    visible:
+      id: "activity_detail_header"
     timeout: 20000
 
 # Reselecting the tab pops back to the native root.
@@ -44,7 +45,8 @@ tags:
       text: "Tab Bar"
 - waitForAnimationToEnd:
     timeout: 10000
-- assertNotVisible: "DÉNIVELÉ POSITIF"
+- assertNotVisible:
+    id: "activity_detail_header"
 - assertVisible:
     id: "activities_list"
 

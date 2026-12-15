@@ -39,8 +39,17 @@ maestro test maestro
   page. Exercises the `is_after_sign_out_path` path-property hand-off that
   swaps the window root back to the unauthenticated navigator.
 - `activities_list.yaml` — Opens the native Activités list (path configuration
-  `ios_v2`), opens a row's web detail, pops back by reselecting the tab, and
+  `ios_v3`), opens a row's native detail, pops back by reselecting the tab, and
   pulls to refresh.
+- `activity_detail_native.yaml`, `activity_detail_efforts.yaml`,
+  `activity_detail_visibility.yaml` — The native detail's sections, Retirer then
+  Rétablir on a best effort, and Privée then Partageable from the "⋯" menu. They
+  open the newest activity, which must be shareable and have GPS, altitude and
+  a best effort (e.g. `test/fixtures/files/fit/run.fit`); each leaves it as found.
+- `activity_detail_cross_tab.yaml` — An activity card on the Hotwire dashboard
+  opens the native detail in the Activités tab.
+- `activity_detail_delete.yaml` — Records a short ride, deletes it from its
+  native detail and lands on the Activités list without it.
 - `activities_list_revoked.yaml` — Run right after `activities_list.yaml` and
   `bin/rails runner 'Session.destroy_all'`: a pull to refresh on the native
   list gets a 401 and lands the app on sign-in.

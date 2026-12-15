@@ -2,9 +2,10 @@ import Charts
 import SwiftUI
 import UIKit
 
-/// The native activity detail. Debug builds open it for `/activities/:id` when
-/// `NativeActivityDetailSwitch` is on; release builds keep the web page.
+/// The native activity detail, for `/activities/:id` from path configuration `ios_v3` on.
 final class ActivityDetailViewController: UIHostingController<ActivityDetailView> {
+    static let pathConfigurationIdentifier = "activity_detail"
+
     private let model: ActivityDetailModel
     // A SwiftUI `.toolbar` doesn't reach Hotwire's UIKit navigation bar.
     private lazy var navItems = ActivityDetailNavItems { [weak self] url, item in

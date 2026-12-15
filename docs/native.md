@@ -61,10 +61,11 @@ identifier `fr.armandmgt.velo`.
     `"ACTIVITÉS RÉCENTES|Activités récentes"`. `record_flow` drops a
     `record-review.png` in the CWD (a `takeScreenshot` artifact) — don't commit it.
 - **Path configuration:** native apps fetch routing rules pre-login from
-  `ConfigurationsController` (`/configurations/ios_v2`, `/configurations/android_v2`,
+  `ConfigurationsController` (`/configurations/ios_v3`, `/configurations/android_v3`,
   both `allow_unauthenticated_access`). Versions are frozen once shipped: the
-  current apps fetch v2, which adds the native-screen rules (`/activities` →
-  the native Activités list) on top of v1, still served to older builds. `MODAL_PATTERNS` (routes ending in
+  current apps fetch v3, which adds the native-screen rules (`/activities` →
+  the native Activités list, `/activities/:id` → the native activity detail) on
+  top of v1; v1 and v2 are still served to older builds. `MODAL_PATTERNS` (routes ending in
   `/new` or `/edit`) present modally; `AUTH_PATTERNS` (`/session/new`,
   `/users/new`) disable pull-to-refresh; everything else pushes onto the
   native nav stack. `UNAUTHENTICATED_PATTERNS` mark every page a signed-out
@@ -74,10 +75,9 @@ identifier `fr.armandmgt.velo`.
   `hotwire://fragment/web`.
 - **Native screens in progress:** a native screen stays out of the served path
   configuration until every section has landed on both platforms. Until then,
-  Debug builds can switch it on with a launch argument. iOS activity detail:
-  `xcrun simctl launch booted fr.armandmgt.velo -nativeActivityDetail YES`
-  (Maestro: `launchApp` with `arguments: { "-nativeActivityDetail": true }`, since Maestro passes keys as given).
-  iOS route planner (`/planned_routes/new`): `-nativePlanner YES`.
+  Debug builds can switch it on with a launch argument. iOS route planner
+  (`/planned_routes/new`): `xcrun simctl launch booted fr.armandmgt.velo -nativePlanner YES`
+  (Maestro: `launchApp` with `arguments: { "-nativePlanner": true }`, since Maestro passes keys as given).
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`

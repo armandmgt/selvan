@@ -1,18 +1,14 @@
 appId: fr.armandmgt.velo
-name: Native activity detail behind the Debug switch (header, metrics, map, profile, efforts, actions)
+name: Native activity detail (header, metrics, map, profile, efforts, actions)
 tags:
   - regression
 ---
-# The served path configuration still routes /activities/:id to the web page;
-# the `nativeActivityDetail` launch argument switches Debug builds to the
-# native screen. Needs a shareable activity with GPS, altitude and best
-# efforts in the dev data.
+# Path configuration ios_v3 routes /activities/:id to the native screen. Needs
+# a shareable activity with GPS, altitude and best efforts in the dev data.
 - launchApp:
     clearState: true
     clearKeychain: true
     stopApp: true
-    arguments:
-      "-nativeActivityDetail": true
 
 - runFlow: subflows/sign_in_if_needed.yaml
 

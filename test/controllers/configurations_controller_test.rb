@@ -25,7 +25,8 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
     signed_in_paths = %w[/ /activities /activities/42 /planned_routes /planned_routes/new]
 
     { ios_configuration_path => "ios_v1", android_configuration_path => "android_v1",
-      ios_v2_configuration_path => "ios_v2", android_v2_configuration_path => "android_v2" }.each do |path, platform|
+      ios_v2_configuration_path => "ios_v2", android_v2_configuration_path => "android_v2",
+      ios_v3_configuration_path => "ios_v3", android_v3_configuration_path => "android_v3" }.each do |path, platform|
       get path
       rules = response.parsed_body["rules"]
 
@@ -84,6 +85,56 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
       assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
       get android_v2_configuration_path
       assert_equal "hotwire://fragment/web", properties_for(response.parsed_body["rules"], location)["uri"], location
+    end
+  end
+
+  test "v3 keeps every v2 rule for both platforms" do
+    { ios_v2_configuration_path => ios_v3_configuration_path,
+      android_v2_configuration_path => android_v3_configuration_path }.each do |v2, v3|
+      get v2
+      v2_body = response.parsed_body
+      get v3
+
+      assert_response :success
+      assert_equal v2_body["settings"], response.parsed_body["settings"]
+      assert_equal v2_body["rules"], response.parsed_body["rules"].first(v2_body["rules"].size)
+    end
+  end
+
+  test "v3 routes the activity detail to its native screen; v2 keeps the web page" do
+    %w[/activities/42 /activities/7].each do |location|
+      get ios_v3_configuration_path
+      assert_equal "activity_detail", properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v3_configuration_path
+      assert_equal "activity_detail", properties_for(response.parsed_body["rules"], location)["native_screen"], location
+
+      get ios_v2_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v2_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["native_screen"], location
+    end
+  end
+
+  test "v3 keeps the Activités list native and the detail's neighbours on the web" do
+    get ios_v3_configuration_path
+    assert_equal "activities_list", properties_for(response.parsed_body["rules"], "/activities")["view_controller"]
+    get android_v3_configuration_path
+    assert_equal "hotwire://fragment/activities_list", properties_for(response.parsed_body["rules"], "/activities")["uri"]
+
+    %w[/activities/new /activities/42/edit /activities/42.gpx /activities/import /activities/42/streams].each do |location|
+      get ios_v3_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v3_configuration_path
+      properties = properties_for(response.parsed_body["rules"], location)
+      assert_nil properties["native_screen"], location
+      assert_equal "hotwire://fragment/web", properties["uri"], location
+    end
+  end
+
+  test "the detail's edit form stays a Hotwire modal in v3" do
+    { ios_v3_configuration_path => "ios_v3", android_v3_configuration_path => "android_v3" }.each do |path, platform|
+      get path
+      assert_equal "modal", properties_for(response.parsed_body["rules"], "/activities/42/edit")["context"], platform
     end
   end
 
