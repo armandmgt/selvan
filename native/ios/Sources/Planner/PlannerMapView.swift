@@ -70,6 +70,7 @@ struct PlannerMapView: UIViewRepresentable {
         private var routeSource: MLNShapeSource?
         private var bandSource: MLNShapeSource?
         private var centeredOnUser = false
+        private var framedRequest = 0
 
         init(model: PlannerModel, projection: MapProjection, accent: UIColor) {
             self.model = model
@@ -118,6 +119,19 @@ struct PlannerMapView: UIViewRepresentable {
         @MainActor private func draw() {
             routeSource?.shape = polyline(model.route)
             bandSource?.shape = model.rubberBand.flatMap(polyline)
+            if model.framingRequest != framedRequest {
+                framedRequest = model.framingRequest
+                frame(model.route.isEmpty ? model.waypoints : model.route)
+            }
+        }
+
+        /// Clear of the controls above and the sheet's peek below.
+        @MainActor private func frame(_ coordinates: [LngLat]) {
+            guard let mapView, coordinates.count >= 2 else { return }
+            centeredOnUser = true
+            var locations = coordinates.map(\.location)
+            let padding = UIEdgeInsets(top: 120, left: 48, bottom: PlannerDetent.peekHeight + 72, right: 48)
+            mapView.setVisibleCoordinates(&locations, count: UInt(locations.count), edgePadding: padding, animated: false)
         }
 
         private func polyline(_ coordinates: [LngLat]) -> MLNPolylineFeature? {

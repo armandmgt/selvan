@@ -92,8 +92,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
 
         #if DEBUG
         if fromTabBar, let tabs,
-           NativePlannerSwitch.opens(proposal.url, enabled: UserDefaults.standard.bool(forKey: NativePlannerSwitch.defaultsKey)) {
-            tabs.present(PlannerViewController(api: AuthSession.shared.client), animated: true)
+           let destination = NativePlannerSwitch.destination(
+               for: proposal.url,
+               enabled: UserDefaults.standard.bool(forKey: NativePlannerSwitch.defaultsKey)
+           ) {
+            let planner = PlannerViewController(
+                destination: destination,
+                api: AuthSession.shared.client,
+                router: NavigatorRouter(navigator: navigator)
+            )
+            tabs.present(planner, animated: true)
             return .reject
         }
         #endif
