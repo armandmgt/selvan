@@ -1,13 +1,14 @@
 class Shared::PlannedRoutesController < ApplicationController
-  allow_unauthenticated_access only: :show
+  include LinkPreview
+
+  allow_unauthenticated_access only: %i[show preview]
   layout "shared"
 
   rescue_from ActiveSupport::MessageVerifier::InvalidSignature, with: :not_found
 
-  def show
-    @planned_route = PlannedRoute.find_signed!(params[:token], purpose: :share)
-    return not_found unless @planned_route.shareable_link?
+  before_action :set_planned_route
 
+  def show
     respond_to do |format|
       format.html
       format.gpx do
@@ -19,6 +20,13 @@ class Shared::PlannedRoutesController < ApplicationController
   end
 
   private
+
+  def set_planned_route
+    @planned_route = PlannedRoute.find_signed!(params[:token], purpose: :share)
+    not_found unless @planned_route.shareable_link?
+  end
+
+  def shared_record = @planned_route
 
   def not_found
     head :not_found

@@ -1,4 +1,6 @@
 <% content_for :title, @planned_route.name %>
+<%= render "shared/link_preview", card: link_preview_card,
+           image_url: shared_planned_route_preview_url(params[:token], v: link_preview_card.digest) %>
 
 <main class="prose dark:prose-invert md:py-16 p-4">
   <%= render "planned_routes/planned_route", planned_route: @planned_route %>
