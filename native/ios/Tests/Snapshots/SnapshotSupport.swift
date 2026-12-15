@@ -15,13 +15,17 @@ enum ImageSnapshots {
     /// (Delta E ≤ 2); any moved or recoloured element still fails.
     static let perceptualPrecision: Float = 0.98
 
+    /// Liquid Glass's specular rim can land a pixel or two differently between
+    /// runs on the pin; this lets that many through (about 57 at 390×492 @3x).
+    static let glassPrecision: Float = 0.9999
+
     static var isEnabled: Bool {
         ProcessInfo.processInfo.environment["VELO_IMAGE_SNAPSHOTS"] == "1"
     }
 
     /// Asserts `view` against its recorded image, or skips with a warning off the pin.
     /// Liquid Glass only draws through `drawHierarchy`, so a view with glass
-    /// passes `inKeyWindow` and sits in the key window.
+    /// passes `inKeyWindow`, sits in the key window, and gets `glassPrecision`.
     static func assert(
         _ view: UIView,
         size: CGSize,
@@ -45,6 +49,7 @@ enum ImageSnapshots {
             of: view,
             as: .image(
                 drawHierarchyInKeyWindow: inKeyWindow,
+                precision: inKeyWindow ? glassPrecision : 1,
                 perceptualPrecision: perceptualPrecision,
                 size: size,
                 traits: UITraitCollection(userInterfaceStyle: .light)
