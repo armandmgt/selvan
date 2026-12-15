@@ -10,6 +10,11 @@ import UIKit
 /// Text `.dump` snapshots do not go through here: they are strict everywhere.
 @MainActor
 enum ImageSnapshots {
+    /// Even on the pin, CI runs sometimes draw `.secondary` text up to 2/255 off
+    /// in a channel (Delta E up to 0.93). 0.98 accepts what the eye can't tell apart
+    /// (Delta E ≤ 2); any moved or recoloured element still fails.
+    static let perceptualPrecision: Float = 0.98
+
     static var isEnabled: Bool {
         ProcessInfo.processInfo.environment["VELO_IMAGE_SNAPSHOTS"] == "1"
     }
@@ -35,7 +40,11 @@ enum ImageSnapshots {
 
         assertSnapshot(
             of: view,
-            as: .image(size: size, traits: UITraitCollection(userInterfaceStyle: .light)),
+            as: .image(
+                perceptualPrecision: perceptualPrecision,
+                size: size,
+                traits: UITraitCollection(userInterfaceStyle: .light)
+            ),
             named: name,
             fileID: fileID,
             file: file,
