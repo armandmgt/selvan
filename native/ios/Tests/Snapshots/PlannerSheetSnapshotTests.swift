@@ -48,7 +48,7 @@ struct PlannerSheetSnapshotTests {
         }
         host.view.layoutIfNeeded()
         try await Task.sleep(for: .milliseconds(200))
-        ImageSnapshots.assert(host.view, size: size, inKeyWindow: true, testName: testName)
+        ImageSnapshots.assertGlass(host.view, size: size, testName: testName)
     }
 
     @Test("peek: distance, D+ and Enregistrer")

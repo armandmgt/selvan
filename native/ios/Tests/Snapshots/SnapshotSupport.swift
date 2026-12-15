@@ -24,12 +24,9 @@ enum ImageSnapshots {
     }
 
     /// Asserts `view` against its recorded image, or skips with a warning off the pin.
-    /// Liquid Glass only draws through `drawHierarchy`, so a view with glass
-    /// passes `inKeyWindow`, sits in the key window, and gets `glassPrecision`.
     static func assert(
         _ view: UIView,
         size: CGSize,
-        inKeyWindow: Bool = false,
         named name: String? = nil,
         fileID: StaticString = #fileID,
         file: StaticString = #filePath,
@@ -37,19 +34,10 @@ enum ImageSnapshots {
         line: UInt = #line,
         column: UInt = #column
     ) {
-        guard isEnabled else {
-            FileHandle.standardError.write(Data((
-                "\n⚠️⚠️⚠️ IMAGE SNAPSHOT SKIPPED: \(testName) — not on the pinned Xcode/simulator " +
-                "(see native/ios/.xcode-version and mise.toml). Run `mise run test` for strict image checks.\n\n"
-            ).utf8))
-            return
-        }
-
+        guard warnIfDisabled(testName) else { return }
         assertSnapshot(
             of: view,
             as: .image(
-                drawHierarchyInKeyWindow: inKeyWindow,
-                precision: inKeyWindow ? glassPrecision : 1,
                 perceptualPrecision: perceptualPrecision,
                 size: size,
                 traits: UITraitCollection(userInterfaceStyle: .light)
@@ -61,5 +49,46 @@ enum ImageSnapshots {
             line: line,
             column: column
         )
+    }
+
+    /// For a view with Liquid Glass, which only draws through `drawHierarchy`
+    /// with the view in the key window. The capture is flattened to 8-bit
+    /// standard range: compared live, glass's extended-range pixels differ
+    /// from the recorded PNG on most of the image.
+    static func assertGlass(
+        _ view: UIView,
+        size: CGSize,
+        named name: String? = nil,
+        fileID: StaticString = #fileID,
+        file: StaticString = #filePath,
+        testName: String = #function,
+        line: UInt = #line,
+        column: UInt = #column
+    ) {
+        guard warnIfDisabled(testName) else { return }
+        let format = UIGraphicsImageRendererFormat(for: UITraitCollection(userInterfaceStyle: .light))
+        format.preferredRange = .standard
+        let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            _ = view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
+        }
+        assertSnapshot(
+            of: image,
+            as: .image(precision: glassPrecision, perceptualPrecision: perceptualPrecision),
+            named: name,
+            fileID: fileID,
+            file: file,
+            testName: testName,
+            line: line,
+            column: column
+        )
+    }
+
+    private static func warnIfDisabled(_ testName: String) -> Bool {
+        guard !isEnabled else { return true }
+        FileHandle.standardError.write(Data((
+            "\n⚠️⚠️⚠️ IMAGE SNAPSHOT SKIPPED: \(testName) — not on the pinned Xcode/simulator " +
+            "(see native/ios/.xcode-version and mise.toml). Run `mise run test` for strict image checks.\n\n"
+        ).utf8))
+        return false
     }
 }
