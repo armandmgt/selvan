@@ -51,7 +51,7 @@ description = "Build and run the app in debug variant"
 depends = ["emulator"]
 run = """
 ./gradlew :app:installDebug
-adb shell am start -n fr.armandmgt.selvan/.main.LoginActivity
+adb shell am start -n app.selvan/.main.LoginActivity
 echo "Backend: run bin/dev-native from the repo root (not bin/dev) for the dev server."
 """
 

@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 ---
 # Sign in with the pre-filled dev user unless the session cookie survived, then
 # settle on the dashboard, retrying a tap a slow first page load swallowed. Wait for either screen first: a cold launch shows a

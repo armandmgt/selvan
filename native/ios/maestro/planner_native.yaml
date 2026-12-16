@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Native route planner behind the Debug switch (map, waypoints, handles)
 tags:
   - regression

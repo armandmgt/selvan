@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 ---
 # Relaunch after a kill, signing in again only if the session cookie didn't survive.
 - launchApp:

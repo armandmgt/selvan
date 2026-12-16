@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 ---
 # Mirror of the iOS subflow. Signed in: open the newest activity's native detail
 # from the Activités tab.

@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 ---
 # Mirror of the iOS subflow. Sign in with the pre-filled dev user unless the
 # session survived, then settle on the dashboard. Wait for either screen first, so

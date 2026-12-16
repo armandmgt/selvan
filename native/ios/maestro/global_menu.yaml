@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Global menu ("⋯" on tab roots) and the Tableau de bord badge
 tags:
   - regression

@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: An activity opened from the Hotwire dashboard shows the native detail in the Activités tab
 tags:
   - regression

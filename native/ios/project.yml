@@ -1,6 +1,6 @@
 name: Selvan
 options:
-  bundleIdPrefix: fr.armandmgt
+  bundleIdPrefix: app.selvan
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -28,7 +28,7 @@ targets:
       - package: MapLibre
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fr.armandmgt.selvan
+        PRODUCT_BUNDLE_IDENTIFIER: app.selvan
         INFOPLIST_FILE: Sources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: "0.1.0"

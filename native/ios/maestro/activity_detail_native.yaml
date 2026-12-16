@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Native activity detail (header, metrics, map, profile, efforts, actions)
 tags:
   - regression

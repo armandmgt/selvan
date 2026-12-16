@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Reselecting the shown tab pops it to its root
 tags:
   - regression

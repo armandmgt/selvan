@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Record flow (record → stop → upload → land on the new activity)
 tags:
   - regression

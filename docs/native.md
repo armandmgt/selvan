@@ -2,7 +2,7 @@
 
 The Rails app is wrapped by native iOS and Android apps under `native/`, using
 Hotwire Native (Strada bridge). The web side and the native shells share
-identifier `fr.armandmgt.selvan`.
+identifier `app.selvan`.
 
 - **Layout:** `native/ios/` is an Xcode project — generated from `project.yml`
   via `xcodegen`. `native/android/` is a Gradle project.
@@ -23,7 +23,7 @@ identifier `fr.armandmgt.selvan`.
     The `simulator` task can be run alone to just boot a device.
   - `cd native/android && mise run debug` — boots an emulator (first available
     AVD) if none is attached, then `./gradlew :app:installDebug` and starts
-    `fr.armandmgt.selvan/.main.MainActivity`. The `emulator` task boots alone.
+    `app.selvan/.main.MainActivity`. The `emulator` task boots alone.
 - **Native tests — the agent's check: `mise run test`.** Run it in
   `native/ios` or `native/android` after changing that platform; it runs every
   unit test and exits non-zero on any failure (CI runs the same command). iOS
@@ -78,7 +78,7 @@ identifier `fr.armandmgt.selvan`.
   Debug builds can switch it on with a launch argument. iOS route planner
   (`/planned_routes/new` and `/planned_routes/:id/edit`, so the Parcours FAB and
   the Hotwire Itinéraires list and detail open it):
-  `xcrun simctl launch booted fr.armandmgt.selvan -nativePlanner YES`
+  `xcrun simctl launch booted app.selvan -nativePlanner YES`
   (Maestro: `launchApp` with `arguments: { "-nativePlanner": true }`, since Maestro passes keys as given).
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,

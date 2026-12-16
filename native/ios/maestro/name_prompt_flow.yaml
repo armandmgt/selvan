@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: Naming an activity from the dashboard prompt updates its card (#13)
 tags:
   - regression

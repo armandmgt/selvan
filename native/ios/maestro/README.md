@@ -1,7 +1,7 @@
 # iOS Maestro flows
 
 Non-regression checks for the Hotwire Native iOS shell. Flows run against a
-booted simulator with the **debug** build of `fr.armandmgt.selvan` already
+booted simulator with the **debug** build of `app.selvan` already
 installed (the `mise run debug` task takes care of that).
 
 ## Run one flow

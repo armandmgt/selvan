@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 ---
 # Mirror of the iOS subflow. Delete the activity whose native detail is on screen
 # ("⋯" → Supprimer, then the native confirm), then wait for the screen to close.

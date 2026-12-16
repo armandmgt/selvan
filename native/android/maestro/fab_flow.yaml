@@ -1,4 +1,4 @@
-appId: fr.armandmgt.selvan
+appId: app.selvan
 name: FAB flow (contextual bottom-nav FAB — record ⇄ new activity ⇄ new route)
 tags:
   - regression

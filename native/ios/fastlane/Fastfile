@@ -18,7 +18,7 @@ platform :ios do
       app_name: "Selvan - Activity Tracker",
       language: "fr-FR",
       app_version: "0.1.0",
-      sku: "fr.armandmgt.selvan",
+      sku: "app.selvan",
     )
   end
 

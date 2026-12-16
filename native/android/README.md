@@ -34,7 +34,7 @@ sdk.dir=/Users/<you>/Library/Android/sdk
    ```bash
    cd native/android
    ./gradlew :app:installDebug
-   adb shell am start -n fr.armandmgt.selvan/.main.MainActivity
+   adb shell am start -n app.selvan/.main.MainActivity
    ```
    Or open `native/android` in Android Studio and press **Run**.
 
@@ -57,7 +57,7 @@ the native shell (the web navbar is hidden for native clients by `native.css`).
 | `…/main/MainActivity.kt` | `HotwireActivity` with one navigator host per tab |
 | `…/main/AppTabBar.kt`, `TabBarState.kt` | App-owned Compose tab bar and the plain state behind it, the FAB and its badge |
 | `…/features/web/WebFragment.kt` | Default web destination (`hotwire://fragment/web`) |
-| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as fr.armandmgt.selvan touch files/native_planner`, then restart) |
+| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as app.selvan touch files/native_planner`, then restart) |
 | `res/layout/activity_main.xml` | Tab `NavigatorHost`s, the tab bar `ComposeView` and the FAB |
 | `res/xml/network_security_config.xml` | Dev cleartext whitelist |
 | `app/src/main/assets/json/path-configuration.json` | Bundled fallback path config |
@@ -101,8 +101,8 @@ bundled `src/debug/assets/json/path-configuration-native-dashboard.json`
 instead of the server's config):
 
 ```bash
-adb shell run-as fr.armandmgt.selvan touch files/native_dashboard   # on
-adb shell run-as fr.armandmgt.selvan rm files/native_dashboard      # off
+adb shell run-as app.selvan touch files/native_dashboard   # on
+adb shell run-as app.selvan rm files/native_dashboard      # off
 ```
 
 ## Native activity detail

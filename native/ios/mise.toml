@@ -47,7 +47,7 @@ xcodebuild -project Selvan.xcodeproj -scheme Selvan -configuration Debug \\
   build
 APP_PATH="build/Build/Products/Debug-iphonesimulator/Selvan.app"
 xcrun simctl install "$UDID" "$APP_PATH"
-xcrun simctl launch "$UDID" fr.armandmgt.selvan
+xcrun simctl launch "$UDID" app.selvan
 echo "Backend: run bin/dev-native from the repo root (not bin/dev) for the dev server."
 """
 

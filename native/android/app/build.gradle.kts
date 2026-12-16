@@ -14,12 +14,12 @@ val keystoreProps = Properties().also { props ->
 }
 
 android {
-    namespace = "fr.armandmgt.selvan"
+    namespace = "app.selvan"
     // compileSdk 37 is required by material3 1.5.0-alpha (the Expressive ToggleButton).
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "fr.armandmgt.selvan"
+        applicationId = "app.selvan"
         minSdk = 30
         targetSdk = 36
         // Override at build time with `-Pselvan.versionCode=N` (fastlane does this from
