@@ -90,6 +90,7 @@ struct PlannerImport: Equatable, Sendable {
 }
 
 /// What Enregistrer sends: a new route is a `POST`, an edited one a `PATCH`.
+/// Enregistrer comme nouvel itinéraire posts it to the edited route's copy.
 struct PlannerDraft: Equatable, Sendable {
     let name: String
     let sport: String
@@ -98,6 +99,10 @@ struct PlannerDraft: Equatable, Sendable {
     func endpoint(routeID: Int?) -> (method: String, path: String) {
         guard let routeID else { return ("POST", "planned_routes.json") }
         return ("PATCH", "planned_routes/\(routeID).json")
+    }
+
+    func copyEndpoint(routeID: Int) -> (method: String, path: String) {
+        ("POST", "planned_routes/\(routeID)/copy.json")
     }
 
     func body() throws -> Data {
@@ -124,6 +129,7 @@ enum PlannerGPXUpload {
 protocol PlannerAPI: PlannerPreviewing {
     func plannedRoute(_ id: Int) async throws -> PlannerDocument
     func save(_ draft: PlannerDraft, routeID: Int?) async throws -> PlannerSaved
+    func saveAsNew(_ draft: PlannerDraft, from routeID: Int) async throws -> PlannerSaved
     func importGPX(_ file: Data, filename: String) async throws -> PlannerImport
 }
 
@@ -133,12 +139,19 @@ extension APIClient: PlannerAPI {
     }
 
     func save(_ draft: PlannerDraft, routeID: Int?) async throws -> PlannerSaved {
-        let endpoint = draft.endpoint(routeID: routeID)
+        try await send(draft, to: draft.endpoint(routeID: routeID), expecting: routeID == nil ? 201 : 200)
+    }
+
+    func saveAsNew(_ draft: PlannerDraft, from routeID: Int) async throws -> PlannerSaved {
+        try await send(draft, to: draft.copyEndpoint(routeID: routeID), expecting: 201)
+    }
+
+    private func send(_ draft: PlannerDraft, to endpoint: (method: String, path: String), expecting status: Int) async throws -> PlannerSaved {
         var request = request(endpoint.path)
         request.httpMethod = endpoint.method
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try draft.body()
-        return try PlannerSaved.decode(await plannerData(for: request, expecting: routeID == nil ? 201 : 200))
+        return try PlannerSaved.decode(await plannerData(for: request, expecting: status))
     }
 
     func importGPX(_ file: Data, filename: String) async throws -> PlannerImport {

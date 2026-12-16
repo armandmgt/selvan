@@ -1,0 +1,103 @@
+appId: fr.armandmgt.velo
+name: Native route planner saves an edited route as a new one
+tags:
+  - regression
+---
+# Android mirror of native/ios/maestro/planner_save_as_new.yaml. Creates a
+# route, reopens it with Modifier, moves a waypoint and saves the edit as a new
+# route through the ⋯ menu: the copy's Hotwire detail opens with the " (copie)"
+# name. The preview routes through BRouter, so the dev server needs network access.
+#
+# The planner sits behind the Debug switch until #84, a marker file that
+# clearState would delete. Turn it on before running, in a Debug build:
+#   adb shell run-as fr.armandmgt.velo touch files/native_planner
+- launchApp:
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "^Parcours$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Nouveau parcours"
+# Only the map screen exposes its test tags; the sheet is matched by text.
+- extendedWaitUntil:
+    visible: "Appui long sur la carte pour placer le départ"
+    timeout: 10000
+- waitForAnimationToEnd
+
+- longPressOn:
+    point: "30%, 35%"
+- longPressOn:
+    point: "70%, 50%"
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #.*"
+    timeout: 20000
+
+# Creating a route offers no ⋯ menu.
+- assertNotVisible:
+    id: "planner-more"
+
+# The name field is in the expanded sheet.
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 35%"
+    duration: 800
+- tapOn: "Nom"
+- inputText: "Boucle Copie Maestro"
+- tapOn: "^Enregistrer$"
+- extendedWaitUntil:
+    visible: "Boucle Copie Maestro"
+    timeout: 20000
+- assertNotVisible:
+    id: "planner-map"
+
+# Modifier sits below the map, which swallows swipes that start on it, and the
+# page gutter is in the back-gesture edge: swipe up from the content under the
+# map (just above the tab bar, left of the FAB), which stays under it as it scrolls.
+# A fixed count: the web view reports Modifier as visible even off screen.
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: "20%, 85%"
+          end: "20%, 30%"
+          duration: 600
+- scrollUntilVisible:
+    element: "Modifier"
+    direction: DOWN
+    timeout: 5000
+    visibilityPercentage: 100
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #0"
+    timeout: 10000
+- waitForAnimationToEnd
+
+# Move the second waypoint and wait for the new preview. Down, not left like
+# iOS: a drag that reaches the side edge is taken by the back gesture.
+- swipe:
+    from:
+      id: "planner-waypoint-2"
+    direction: DOWN
+    duration: 1000
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #1"
+    timeout: 20000
+
+- tapOn:
+    id: "planner-more"
+- extendedWaitUntil:
+    visible: "Enregistrer comme nouvel itinéraire"
+    timeout: 5000
+- takeScreenshot: android-planner-save-as-new-menu
+- tapOn: "Enregistrer comme nouvel itinéraire"
+
+# The new route's detail opens; the original keeps its name.
+- extendedWaitUntil:
+    visible: "Boucle Copie Maestro \\(copie\\)"
+    timeout: 20000
+- assertNotVisible:
+    id: "planner-map"
+- takeScreenshot: android-planner-save-as-new-detail

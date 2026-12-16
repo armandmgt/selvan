@@ -34,6 +34,7 @@ private final class FakePlannerAPI: PlannerAPI, @unchecked Sendable {
     private(set) var requests: [[LngLat]] = []
     private(set) var opened: [Int] = []
     private(set) var saves: [(draft: PlannerDraft, routeID: Int?)] = []
+    private(set) var copies: [(draft: PlannerDraft, routeID: Int)] = []
     private(set) var uploads: [String] = []
 
     func preview(sport: String, waypoints: [LngLat]) async throws -> PlannerPreview {
@@ -48,6 +49,11 @@ private final class FakePlannerAPI: PlannerAPI, @unchecked Sendable {
 
     func save(_ draft: PlannerDraft, routeID: Int?) async throws -> PlannerSaved {
         saves.append((draft, routeID))
+        return try saved.get()
+    }
+
+    func saveAsNew(_ draft: PlannerDraft, from routeID: Int) async throws -> PlannerSaved {
+        copies.append((draft, routeID))
         return try saved.get()
     }
 
@@ -473,6 +479,11 @@ struct PlannerDraftTests {
         #expect(draft.endpoint(routeID: 12) == ("PATCH", "planned_routes/12.json"))
     }
 
+    @Test("saving as a new route posts to the edited route's copy")
+    func copyEndpoint() {
+        #expect(draft.copyEndpoint(routeID: 12) == ("POST", "planned_routes/12/copy.json"))
+    }
+
     @Test("the body nests name, sport and [lng, lat] waypoints under planned_route")
     func body() throws {
         struct Body: Decodable, Equatable {
@@ -690,5 +701,59 @@ struct PlannerPersistenceTests {
         #expect(await model.save() == nil)
         #expect(model.errorMessage == "Aucun itinéraire trouvé.")
         #expect(model.routeID == nil)
+    }
+
+    // MARK: Save as a new route
+
+    @Test("a new route doesn't offer saving as a new one; an opened route does")
+    func saveAsNewOnlyWhenEditing() async {
+        let model = model([ll(1, 1), ll(2, 2)])
+        #expect(!model.offersSaveAsNew)
+
+        model.open(document)
+
+        #expect(model.offersSaveAsNew)
+    }
+
+    @Test("saving as new sends the current name, sport and waypoints to the copy and returns the new id")
+    func saveAsNew() async {
+        api.saved = .success(PlannerSaved(id: 31))
+        let model = model()
+        model.open(document)
+        model.move(1, to: ll(2.5, 2.5))
+        await model.settle()
+        model.setSport("bike")
+        await model.settle()
+        model.name = " Boucle bis "
+
+        let id = await model.saveAsNew()
+
+        #expect(id == 31)
+        #expect(api.saves.isEmpty)
+        #expect(api.copies.count == 1)
+        #expect(api.copies.first?.routeID == 12)
+        #expect(api.copies.first?.draft == PlannerDraft(name: "Boucle bis", sport: "bike", waypoints: [ll(1, 1), ll(2.5, 2.5)]))
+        #expect(!model.isSaving)
+    }
+
+    @Test("a refused save as new shows the server's message")
+    func saveAsNewFails() async {
+        api.saved = .failure(PlannerRequestError(status: 502, code: "routing_failed", message: "Le calcul d'itinéraire est indisponible."))
+        let model = model()
+        model.open(document)
+
+        #expect(await model.saveAsNew() == nil)
+        #expect(model.errorMessage == "Le calcul d'itinéraire est indisponible.")
+        #expect(model.routeID == 12)
+    }
+
+    @Test("a new route can't be saved as a new one")
+    func saveAsNewWithoutRoute() async {
+        let model = model([ll(1, 1), ll(2, 2)])
+        await model.settle()
+        model.name = "Boucle"
+
+        #expect(await model.saveAsNew() == nil)
+        #expect(api.copies.isEmpty)
     }
 }

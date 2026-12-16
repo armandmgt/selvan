@@ -105,4 +105,42 @@ class PlannerScreenTest {
         composeRule.onNodeWithTag("planner-redo").assertIsEnabled()
         composeRule.runOnIdle { assertEquals(emptyList<Coord>(), model.state.value.waypoints) }
     }
+
+    private class OpenedRouteStore(private val route: StoredRoute) : RouteStore {
+        var copied: Pair<Long, RouteDraft>? = null
+        override suspend fun create(draft: RouteDraft) = SaveResult.Saved(1)
+        override suspend fun update(id: Long, draft: RouteDraft) = SaveResult.Saved(id)
+        override suspend fun copy(id: Long, draft: RouteDraft): SaveResult {
+            copied = id to draft
+            return SaveResult.Saved(31)
+        }
+        override suspend fun load(id: Long) = LoadResult.Loaded(route)
+        override suspend fun importGpx(filename: String, bytes: ByteArray) = ImportResult.Failure("none", "none")
+    }
+
+    @Test
+    fun aNewRouteHasNoOverflowMenu() {
+        show(model())
+        composeRule.onNodeWithTag("planner-clear").assertIsDisplayed()
+        composeRule.onNodeWithTag("planner-more").assertDoesNotExist()
+    }
+
+    @Test
+    fun anOpenedRouteOffersSavingAsANewOneInTheOverflowMenu() {
+        val store = OpenedRouteStore(
+            StoredRoute(5, "Boucle", "bike", listOf(a, b), listOf(a, b), 1000.0, 10.0, emptyList()),
+        )
+        val model = PlannerModel(scope, { _, _ -> PreviewResult.Failure("none", "none") }, store = store, debounceMs = 0)
+        model.open(5)
+        show(model)
+
+        composeRule.onNodeWithTag("planner-save-as-new").assertDoesNotExist()
+        composeRule.onNodeWithTag("planner-more").performClick()
+        composeRule.onNodeWithText("Enregistrer comme nouvel itinéraire").performClick()
+
+        composeRule.runOnIdle {
+            assertEquals(5L to RouteDraft("Boucle", "bike", listOf(a, b)), store.copied)
+            assertEquals(31L, model.state.value.savedRouteId)
+        }
+    }
 }

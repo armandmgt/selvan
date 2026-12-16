@@ -1,6 +1,8 @@
 package fr.armandmgt.velo.features.planner
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -30,7 +32,8 @@ import kotlin.coroutines.resume
 /**
  * The planner's endpoints through the shared bearer-token client (#60):
  * `POST /planned_routes/preview`, `POST /planned_routes`, `PATCH` and `GET
- * /planned_routes/:id`, and the multipart `POST /planned_routes/import_gpx`.
+ * /planned_routes/:id`, `POST /planned_routes/:id/copy`, and the multipart
+ * `POST /planned_routes/import_gpx`.
  * Every failure comes back as a `Failure` result carrying the envelope's code
  * and French message; only coroutine cancellation throws.
  */
@@ -46,7 +49,9 @@ class PlannerApi(private val client: OkHttpClient, private val baseUrl: HttpUrl)
             .post(body.toString().toRequestBody(JSON))
             .build()
         return try {
-            client.newCall(request).await().use { response -> decode(response.code, response.body.string()) }
+            withContext(Dispatchers.IO) {
+                client.newCall(request).await().use { response -> decode(response.code, response.body.string()) }
+            }
         } catch (_: IOException) {
             PreviewResult.Failure(CODE_NETWORK, "Impossible de joindre le serveur.")
         }
@@ -59,6 +64,11 @@ class PlannerApi(private val client: OkHttpClient, private val baseUrl: HttpUrl)
 
     override suspend fun update(id: Long, draft: RouteDraft): SaveResult =
         send(request("/planned_routes/$id").patch(saveBody(draft).toRequestBody(JSON)).build()) { status, text ->
+            decodeSaved(status, text)
+        }
+
+    override suspend fun copy(id: Long, draft: RouteDraft): SaveResult =
+        send(request("/planned_routes/$id/copy").post(saveBody(draft).toRequestBody(JSON)).build()) { status, text ->
             decodeSaved(status, text)
         }
 
@@ -77,7 +87,9 @@ class PlannerApi(private val client: OkHttpClient, private val baseUrl: HttpUrl)
         Request.Builder().url(baseUrl.resolve(path)!!).header("Accept", "application/json")
 
     private suspend fun <T> send(request: Request, decode: (Int, String) -> T): T = try {
-        client.newCall(request).await().use { response -> decode(response.code, response.body.string()) }
+        withContext(Dispatchers.IO) {
+            client.newCall(request).await().use { response -> decode(response.code, response.body.string()) }
+        }
     } catch (_: IOException) {
         decode(NETWORK_STATUS, "")
     }
@@ -109,7 +121,7 @@ class PlannerApi(private val client: OkHttpClient, private val baseUrl: HttpUrl)
 
         private fun parse(text: String) = runCatching { parser.parseToJsonElement(text).jsonObject }.getOrNull()
 
-        /** The body of a create or update: `{ planned_route: { name, sport, waypoints: [[lng, lat], …] } }`. */
+        /** The body of a create, update or copy: `{ planned_route: { name, sport, waypoints: [[lng, lat], …] } }`. */
         fun saveBody(draft: RouteDraft): String = buildJsonObject {
             putJsonObject("planned_route") {
                 put("name", draft.name)

@@ -303,9 +303,24 @@ final class PlannerModel {
         waypoints.count >= 2 && !isRouting && !isSaving && !isImporting && !isLoading
     }
 
+    /// Only an opened route can be kept while its edits become a new one.
+    var offersSaveAsNew: Bool { routeID != nil }
+
     /// Creates the route, or updates the one being edited. The saved id, or nil
     /// when nothing was saved.
     func save() async -> Int? {
+        let routeID = routeID
+        return await persist { try await self.api.save($0, routeID: routeID) }
+    }
+
+    /// Saves the edits as a new route and leaves the opened one as it was.
+    /// The new route's id, or nil when nothing was saved.
+    func saveAsNew() async -> Int? {
+        guard let routeID else { return nil }
+        return await persist { try await self.api.saveAsNew($0, from: routeID) }
+    }
+
+    private func persist(_ send: (PlannerDraft) async throws -> PlannerSaved) async -> Int? {
         guard canSave else { return nil }
         guard !trimmedName.isEmpty else {
             isNameMissing = true
@@ -314,7 +329,7 @@ final class PlannerModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            let saved = try await api.save(PlannerDraft(name: trimmedName, sport: sport, waypoints: waypoints), routeID: routeID)
+            let saved = try await send(PlannerDraft(name: trimmedName, sport: sport, waypoints: waypoints))
             routeID = saved.id
             return saved.id
         } catch {
