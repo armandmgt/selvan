@@ -37,7 +37,7 @@ ship its replacement beside it, then remove the old one only once
 
 ## Native builds
 
-The apps send `Velo-iOS/<build>` or `Velo-Android/<build>` as their User-Agent
+The apps send `Selvan-iOS/<build>` or `Selvan-Android/<build>` as their User-Agent
 (`NativeClient.from_user_agent`). On JSON, a build below its platform's
 `MINIMUM_NATIVE_BUILD` gets a **426** `upgrade_required` before authentication,
 and the app shows an "update the app" screen. `allow_browser` doesn't guard

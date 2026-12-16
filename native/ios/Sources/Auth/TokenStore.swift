@@ -14,7 +14,7 @@ final class KeychainTokenStore: TokenStore, @unchecked Sendable {
     private let service: String
     private let account = "native_api_token"
 
-    init(service: String = "fr.armandmgt.velo.native-api") {
+    init(service: String = "fr.armandmgt.selvan.native-api") {
         self.service = service
     }
 

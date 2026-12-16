@@ -1,6 +1,6 @@
 import Testing
 import UIKit
-@testable import Velo
+@testable import Selvan
 
 @Suite("Activity detail nav items")
 @MainActor
@@ -10,7 +10,7 @@ struct ActivityDetailNavItemsTests {
         let items = ActivityDetailNavItems { _, _ in }
         items.update(shareURL: nil, visibility: .private, enabled: true, handlers: ActivityDetailActions())
         #expect(items.items == [items.actions])
-        items.update(shareURL: URL(string: "https://velo.example/a/t"), visibility: .shareable, enabled: true, handlers: ActivityDetailActions())
+        items.update(shareURL: URL(string: "https://selvan.example/a/t"), visibility: .shareable, enabled: true, handlers: ActivityDetailActions())
         #expect(items.items == [items.actions, items.share])
     }
 

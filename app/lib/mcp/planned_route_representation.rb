@@ -59,7 +59,7 @@ module Mcp
       object
     end
 
-    # The write tools' answer: the detail without path, and the route's page in Velo.
+    # The write tools' answer: the detail without path, and the route's page in Selvan.
     def saved(route)
       { **detail(route), url: "#{Server.origin}#{Rails.application.routes.url_helpers.planned_route_path(route)}" }
     end

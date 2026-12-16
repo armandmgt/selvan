@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 ---
 # Delete the activity whose native detail is on screen ("⋯" → Supprimer, then
 # the native confirm), then wait for the list to come back.

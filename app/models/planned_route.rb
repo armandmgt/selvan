@@ -133,7 +133,7 @@ class PlannedRoute < ApplicationRecord
     elevations = elevation_samples || []
 
     Nokogiri::XML::Builder.new(encoding: "UTF-8") do |xml|
-      xml.gpx(version: "1.1", creator: "Velo",
+      xml.gpx(version: "1.1", creator: "Selvan",
               xmlns: "http://www.topografix.com/GPX/1/1") do
         xml.trk do
           xml.name name

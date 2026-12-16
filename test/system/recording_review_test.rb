@@ -59,6 +59,6 @@ class RecordingReviewTest < ApplicationSystemTestCase
     gpx = encode_gpx(handoff.merge("sport" => "workout"), "android")
 
     assert_no_match(/<type>/, gpx)
-    assert_match(/creator="Velo Android"/, gpx)
+    assert_match(/creator="Selvan Android"/, gpx)
   end
 end

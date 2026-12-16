@@ -1,6 +1,6 @@
 require "test_helper"
 
-# Velo as the authorization server for /mcp (ADR 0011): an assistant identified by its CIMD
+# Selvan as the authorization server for /mcp (ADR 0011): an assistant identified by its CIMD
 # client_id gets a code through the rider's consent, then trades it for tokens.
 class OauthFlowTest < ActionDispatch::IntegrationTest
   CLIENT_ID = "https://assistant.example/oauth/client.json"

@@ -14,16 +14,16 @@ shims="$HOME/.local/share/mise/shims"
 export PATH="$shims:$PATH"
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
   # psql (structure loads, `db:prepare`) reads these; database.yml has its own defaults.
-  echo "export PATH=\"$shims:\$PATH\" PGHOST=localhost PGUSER=velo PGPASSWORD=password" >> "$CLAUDE_ENV_FILE"
+  echo "export PATH=\"$shims:\$PATH\" PGHOST=localhost PGUSER=selvan PGPASSWORD=password" >> "$CLAUDE_ENV_FILE"
 fi
-export PGHOST=localhost PGUSER=velo PGPASSWORD=password
+export PGHOST=localhost PGUSER=selvan PGPASSWORD=password
 
 # Ruby at the version mise.toml pins.
 mise trust -q
 ruby -v | grep -q "$(mise current ruby)" || mise install ruby
 
 # Gems: only when the Gemfile, the lockfile or this script changed.
-gem_hashes="$(ruby -e 'print Gem.dir')/.velo-session-start.sha256"
+gem_hashes="$(ruby -e 'print Gem.dir')/.selvan-session-start.sha256"
 if ! sha256sum --check --status "$gem_hashes" 2>/dev/null; then
   rm -f "$gem_hashes"
   bundle install --quiet
@@ -42,7 +42,7 @@ fi
 
 # Test database: only when the schema or this script changed. The hash lives in
 # the cluster's data directory, so a new cluster loads the schema again.
-db_hashes=/var/lib/postgresql/17/main/.velo-session-start.sha256
+db_hashes=/var/lib/postgresql/17/main/.selvan-session-start.sha256
 if ! sha256sum --check --status "$db_hashes" 2>/dev/null; then
   rm -f "$db_hashes"
   RAILS_ENV=test bin/rails db:prepare >/dev/null

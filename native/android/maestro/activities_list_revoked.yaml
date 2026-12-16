@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: Native Activités list signs out when the session is revoked
 tags:
   - regression

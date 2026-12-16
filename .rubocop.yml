@@ -1,7 +1,7 @@
 # Omakase Ruby styling for Rails
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 require:
-  - ./lib/rubocop/cop/velo/render_json_body
+  - ./lib/rubocop/cop/selvan/render_json_body
 
 # Overwrite or add rules to create your own house style
 #
@@ -11,8 +11,8 @@ require:
 Bundler/OrderedGems:
   Enabled: true
 
-# House cops, under lib/rubocop/cop/velo/.
-Velo/RenderJsonBody:
+# House cops, under lib/rubocop/cop/selvan/.
+Selvan/RenderJsonBody:
   Enabled: true
   Include:
     - "app/controllers/**/*.rb"

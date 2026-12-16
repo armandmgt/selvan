@@ -3,6 +3,6 @@
 # Dev server for Hotwire Native work (iOS/Android shells, Maestro runs):
 # same as bin/dev, but with Herb/ReActionView debug mode and Hotwire Spark off.
 # See config/environments/development.rb.
-export VELO_NATIVE_DEV=1
+export SELVAN_NATIVE_DEV=1
 
 exec "$(dirname "$0")/dev" "$@"

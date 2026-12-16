@@ -1,4 +1,4 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "Velo <noreply@amgt.fr>"
+  default from: "Selvan <noreply@selvan.app>"
   layout "mailer"
 end

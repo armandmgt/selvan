@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: Unsent recordings (strand → list → send / delete)
 tags:
   - regression

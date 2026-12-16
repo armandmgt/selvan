@@ -12,19 +12,19 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 # Removes finished runs' worktrees; it never fails, and keeps to its own time budget.
 "$(dirname "$0")/sweep-automation-worktrees"
 
-LOCK="$HOME/.cache/velo-agents/implement.lock"
+LOCK="$HOME/.cache/selvan-agents/implement.lock"
 if [ -f "$LOCK" ] && [ -n "$(find "$LOCK" -mmin -180)" ]; then
   echo "skip: a previous run still holds $LOCK"
   exit 1
 fi
 
-issues=$(gh issue list --repo armandmgt/velo --label ready-for-agent --state open --limit 50 \
+issues=$(gh issue list --repo armandmgt/selvan --label ready-for-agent --state open --limit 50 \
   --json number,author,body,assignees,labels,comments --jq '
     [.[] | select((.assignees | length) == 0)
          | select([.] + .comments | any(.author.login == "armandmgt" and (.body | contains("## Agent Brief"))))
          | select([.labels[].name] | any(IN("needs-info", "needs-triage", "ready-for-human", "wontfix")) | not)
          | .number] | .[]' 2>/dev/null) || { echo "skip: gh issue list failed"; exit 1; }
-branches=$(gh pr list --repo armandmgt/velo --state open --limit 50 --json headRefName --jq '.[].headRefName' 2>/dev/null) || {
+branches=$(gh pr list --repo armandmgt/selvan --state open --limit 50 --json headRefName --jq '.[].headRefName' 2>/dev/null) || {
   echo "skip: gh pr list failed"
   exit 1
 }
@@ -33,12 +33,12 @@ branches=$(gh pr list --repo armandmgt/velo --state open --limit 50 --json headR
 # When GitHub can't answer, the issue counts as unblocked and the agent re-checks.
 blocked() {
   local refs ref
-  refs=$(gh api "repos/armandmgt/velo/issues/$1" --jq '
+  refs=$(gh api "repos/armandmgt/selvan/issues/$1" --jq '
     (.issue_dependencies_summary.blocked_by // 0),
     ((.body // "") | [scan("(?i)blocked by:? *#([0-9]+)")[0]] | .[])' 2>/dev/null) || return 1
   [ "$(head -n1 <<<"$refs")" -gt 0 ] && return 0
   for ref in $(tail -n +2 <<<"$refs"); do
-    [ "$(gh api "repos/armandmgt/velo/issues/$ref" --jq .state 2>/dev/null)" = open ] && return 0
+    [ "$(gh api "repos/armandmgt/selvan/issues/$ref" --jq .state 2>/dev/null)" = open ] && return 0
   done
   return 1
 }

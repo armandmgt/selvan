@@ -1,6 +1,6 @@
-# Velo iOS (Hotwire Native)
+# Selvan iOS (Hotwire Native)
 
-Native iOS shell around the Velo web app, built with
+Native iOS shell around the Selvan web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WKWebView`, shares its cookie session for auth, and presents screens
 according to the path configuration served at `/configurations/ios_v3`.
@@ -17,7 +17,7 @@ The `.xcodeproj` is **not** committed — it's generated from `project.yml`:
 ```bash
 cd native/ios
 xcodegen generate
-open Velo.xcodeproj
+open Selvan.xcodeproj
 ```
 
 Re-run `xcodegen generate` whenever `project.yml` or the file layout changes.
@@ -30,7 +30,7 @@ Re-run `xcodegen generate` whenever `project.yml` or the file layout changes.
    bin/dev-native
    ```
    `bin/dev-native` is `bin/dev` with Herb debug mode and Hotwire Spark
-   turned off (`VELO_NATIVE_DEV=1`): both inject dev-only markup that makes
+   turned off (`SELVAN_NATIVE_DEV=1`): both inject dev-only markup that makes
    the native web views misbehave (see CLAUDE.md, "Native apps"). Use it for
    `mise run debug` and Maestro runs.
 2. In Xcode, pick an iOS Simulator and press **Run** (⌘R).
@@ -38,9 +38,9 @@ Re-run `xcodegen generate` whenever `project.yml` or the file layout changes.
 DEBUG builds point at `http://localhost:3000` (see `Sources/AppConfig.swift`).
 The Simulator shares the host network, so `localhost` resolves directly; the
 plain-HTTP exception for `localhost` lives in `Sources/Info.plist`. Release
-builds target `https://velo.armandmgt.fr`.
+builds target `https://selvan.app`.
 
-Log in with your normal Velo credentials — the web login form renders inside
+Log in with your normal Selvan credentials — the web login form renders inside
 the native shell (without the web navbar, which `native.css` hides for native
 clients).
 

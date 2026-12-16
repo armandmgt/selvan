@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import Velo
+@testable import Selvan
 
 @Suite("Activités list snapshots")
 @MainActor

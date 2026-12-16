@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 ---
 # Record, Arrêter, and kill the app while the review page is up: the recording
 # is stopped but never committed. Pause automatique is switched off first, as in

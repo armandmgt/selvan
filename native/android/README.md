@@ -1,6 +1,6 @@
-# Velo Android (Hotwire Native)
+# Selvan Android (Hotwire Native)
 
-Native Android shell around the Velo web app, built with
+Native Android shell around the Selvan web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WebView`, shares its cookie session for auth, and presents screens
 according to the path configuration served at `/configurations/android_v3`.
@@ -27,14 +27,14 @@ sdk.dir=/Users/<you>/Library/Android/sdk
    bin/dev-native
    ```
    `bin/dev-native` is `bin/dev` with Herb debug mode and Hotwire Spark
-   turned off (`VELO_NATIVE_DEV=1`): both inject dev-only markup that makes
+   turned off (`SELVAN_NATIVE_DEV=1`): both inject dev-only markup that makes
    the native web views misbehave (see CLAUDE.md, "Native apps"). Use it for
    `mise run debug` and Maestro runs (Maestro 2.12.1, see CLAUDE.md).
 2. Build and install on a running emulator:
    ```bash
    cd native/android
    ./gradlew :app:installDebug
-   adb shell am start -n fr.armandmgt.velo/.main.MainActivity
+   adb shell am start -n fr.armandmgt.selvan/.main.MainActivity
    ```
    Or open `native/android` in Android Studio and press **Run**.
 
@@ -42,10 +42,10 @@ DEBUG builds point at `http://10.0.2.2:3000` — the alias the Android emulator
 uses to reach the host's `localhost` (see `app/build.gradle.kts`,
 `BuildConfig.BASE_URL`). Cleartext HTTP to that host is whitelisted in
 `res/xml/network_security_config.xml`; production
-(`https://velo.armandmgt.fr`) stays HTTPS-only. Release builds target
+(`https://selvan.app`) stays HTTPS-only. Release builds target
 production.
 
-Log in with your normal Velo credentials — the web login form renders inside
+Log in with your normal Selvan credentials — the web login form renders inside
 the native shell (the web navbar is hidden for native clients by `native.css`).
 
 ## Layout
@@ -53,11 +53,11 @@ the native shell (the web navbar is hidden for native clients by `native.css`).
 | Path | Purpose |
 | --- | --- |
 | `app/build.gradle.kts` | App module, deps, dev/prod `BASE_URL` |
-| `…/VeloApplication.kt` | Hotwire config + path-configuration loading |
+| `…/SelvanApplication.kt` | Hotwire config + path-configuration loading |
 | `…/main/MainActivity.kt` | `HotwireActivity` with one navigator host per tab |
 | `…/main/AppTabBar.kt`, `TabBarState.kt` | App-owned Compose tab bar and the plain state behind it, the FAB and its badge |
 | `…/features/web/WebFragment.kt` | Default web destination (`hotwire://fragment/web`) |
-| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as fr.armandmgt.velo touch files/native_planner`, then restart) |
+| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as fr.armandmgt.selvan touch files/native_planner`, then restart) |
 | `res/layout/activity_main.xml` | Tab `NavigatorHost`s, the tab bar `ComposeView` and the FAB |
 | `res/xml/network_security_config.xml` | Dev cleartext whitelist |
 | `app/src/main/assets/json/path-configuration.json` | Bundled fallback path config |
@@ -68,7 +68,7 @@ the native shell (the web navbar is hidden for native clients by `native.css`).
 sign-in, `AuthenticationComponent` (the `bridge--authentication` connect event)
 swaps the webview cookie for a bearer token via `GET /session.json`; the token
 is AES-GCM encrypted with a Keystore key in `filesDir/native_token.bin`. The
-client adds `Authorization: Bearer` and `User-Agent: Velo-Android/<versionCode>`,
+client adds `Authorization: Bearer` and `User-Agent: Selvan-Android/<versionCode>`,
 re-exchanges once on a 401, and signs out locally on a second one. Activities
 observe `AuthSession.state` and swap their root (`LoginActivity`, `MainActivity`,
 `UpdateRequiredActivity` on a 426). Sign-out goes through `signOutLocally()`.
@@ -101,8 +101,8 @@ bundled `src/debug/assets/json/path-configuration-native-dashboard.json`
 instead of the server's config):
 
 ```bash
-adb shell run-as fr.armandmgt.velo touch files/native_dashboard   # on
-adb shell run-as fr.armandmgt.velo rm files/native_dashboard      # off
+adb shell run-as fr.armandmgt.selvan touch files/native_dashboard   # on
+adb shell run-as fr.armandmgt.selvan rm files/native_dashboard      # off
 ```
 
 ## Native activity detail
@@ -148,7 +148,7 @@ requirement before production access.
    `native/android/` — `.jks` files are gitignored):
    ```bash
    cd native/android
-   keytool -genkey -v -keystore velo-release.jks -alias velo \
+   keytool -genkey -v -keystore selvan-release.jks -alias selvan \
      -keyalg RSA -keysize 2048 -validity 10000
    cp keystore.properties.example keystore.properties
    # then edit keystore.properties with the real passwords
@@ -158,7 +158,7 @@ requirement before production access.
 
 2. **Create the app in Play Console.** Go to
    [play.google.com/console](https://play.google.com/console), create a new
-   app `Velo`, then fill out the mandatory store listing (short/long
+   app `Selvan`, then fill out the mandatory store listing (short/long
    description, feature graphic, screenshots, content rating, target
    audience, data safety, privacy policy URL). Google requires the **first**
    AAB to be uploaded via the web UI — `fastlane supply` cannot create a new
@@ -173,7 +173,7 @@ requirement before production access.
    - In Google Cloud → IAM, create a JSON key for the service account and
      download it (only available once).
    - Back in Play Console → Users and permissions, invite the service
-     account's email and grant it **Admin (all permissions)** for the Velo
+     account's email and grant it **Admin (all permissions)** for the Selvan
      app (or at minimum: Release manager + view app information).
 
 4. **Drop the JSON key** at
@@ -195,7 +195,7 @@ mise run testflight   # → bundle exec fastlane beta
 
 This fetches the highest `versionCode` from the Play closed-testing (`alpha`)
 track, bumps to `latest + 1`, builds a signed AAB with that code (via
-`-Pvelo.versionCode=N` — no file mutation), and uploads to the closed-testing
+`-Pselvan.versionCode=N` — no file mutation), and uploads to the closed-testing
 track. `versionName` lives in `app/build.gradle.kts`; bump it there when you
 cut a new marketing version.
 

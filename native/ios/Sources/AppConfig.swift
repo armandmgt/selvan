@@ -9,7 +9,7 @@ enum AppConfig {
     #if DEBUG
     static let baseURL = URL(string: "http://localhost:3000")!
     #else
-    static let baseURL = URL(string: "https://velo.armandmgt.fr")!
+    static let baseURL = URL(string: "https://selvan.app")!
     #endif
 
     /// Remote Hotwire Native path configuration (served by ConfigurationsController).

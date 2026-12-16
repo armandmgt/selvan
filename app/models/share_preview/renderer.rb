@@ -55,14 +55,14 @@ class SharePreview::Renderer
     canvas = draw_pill(canvas, @card.sport_label, x: MARGIN, y: MAP_HEIGHT + 30)
     canvas = paint(canvas, text(@card.title.truncate(38), size: 44, bold: true), INK, x: MARGIN, y: MAP_HEIGHT + 96)
     canvas = paint(canvas, text(@card.stat_values.join("  ·  "), size: 30), MUTED, x: MARGIN, y: MAP_HEIGHT + 156)
-    wordmark = text("Velo", size: 36, bold: true)
+    wordmark = text("Selvan", size: 36, bold: true)
     canvas = paint(canvas, wordmark, ACCENT, x: WIDTH - MARGIN - wordmark.width, y: MAP_HEIGHT + 36)
     paint(canvas, solid(WIDTH, 14), ACCENT, x: 0, y: HEIGHT - 14)
   end
 
   def draw_stats(canvas)
     canvas = paint(canvas, icon_mask(520), ACCENT_FAINT, x: WIDTH - 470, y: 40)
-    canvas = paint(canvas, text("Velo", size: 36, bold: true), ACCENT, x: MARGIN, y: 64)
+    canvas = paint(canvas, text("Selvan", size: 36, bold: true), ACCENT, x: MARGIN, y: 64)
     canvas = draw_pill(canvas, @card.sport_label, x: MARGIN, y: 150)
     canvas = paint(canvas, title_mask, INK, x: MARGIN, y: 222)
     canvas = draw_metrics(canvas, y: 430)

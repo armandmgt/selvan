@@ -30,7 +30,7 @@ class Oauth::AuthorizationsController < ApplicationController
         redirect_back_to_client(**error.to_h)
       end
     rescue Oauth::ClientMetadata::Invalid
-      render_error "Velo n’a pas pu vérifier l’identité de cet assistant."
+      render_error "Selvan n’a pas pu vérifier l’identité de cet assistant."
     rescue Oauth::AuthorizationRequest::InvalidRedirectUri
       render_error "Cet assistant n’a pas déclaré cette adresse de redirection."
     end

@@ -119,7 +119,7 @@ class JsonApiConventionsTest < ActionDispatch::IntegrationTest
 
   test "a build below the minimum gets 426 upgrade_required on JSON" do
     with_probe_routes do
-      get "/probe/ok.json", headers: { "User-Agent" => "Velo-iOS/#{NativeClient::MINIMUM_NATIVE_BUILD[:ios] - 1}" }
+      get "/probe/ok.json", headers: { "User-Agent" => "Selvan-iOS/#{NativeClient::MINIMUM_NATIVE_BUILD[:ios] - 1}" }
 
       assert_response 426
       assert_golden "error_upgrade_required"
@@ -128,17 +128,17 @@ class JsonApiConventionsTest < ActionDispatch::IntegrationTest
 
   test "the minimum is checked per platform" do
     with_probe_routes do
-      get "/probe/ok.json", headers: { "User-Agent" => "Velo-Android/#{NativeClient::MINIMUM_NATIVE_BUILD[:android] - 1}" }
+      get "/probe/ok.json", headers: { "User-Agent" => "Selvan-Android/#{NativeClient::MINIMUM_NATIVE_BUILD[:android] - 1}" }
       assert_response 426
 
-      get "/probe/ok.json", headers: { "User-Agent" => "Velo-Android/#{NativeClient::MINIMUM_NATIVE_BUILD[:android]}" }
+      get "/probe/ok.json", headers: { "User-Agent" => "Selvan-Android/#{NativeClient::MINIMUM_NATIVE_BUILD[:android]}" }
       assert_response :success
     end
   end
 
   test "a current build is served" do
     with_probe_routes do
-      get "/probe/ok.json", headers: { "User-Agent" => "Velo-iOS/#{NativeClient::MINIMUM_NATIVE_BUILD[:ios]} (iPhone; iOS 18.0)" }
+      get "/probe/ok.json", headers: { "User-Agent" => "Selvan-iOS/#{NativeClient::MINIMUM_NATIVE_BUILD[:ios]} (iPhone; iOS 18.0)" }
 
       assert_response :success
       assert_equal({ "ok" => true }, response.parsed_body)
@@ -146,13 +146,13 @@ class JsonApiConventionsTest < ActionDispatch::IntegrationTest
   end
 
   test "the gate runs before authentication so an old build learns to update rather than sign in" do
-    get activities_path(format: :json), headers: { "User-Agent" => "Velo-iOS/0" }
+    get activities_path(format: :json), headers: { "User-Agent" => "Selvan-iOS/0" }
 
     assert_response 426
   end
 
   test "an old build still gets HTML pages" do
-    get new_session_path, headers: { "User-Agent" => "Velo-iOS/0" }
+    get new_session_path, headers: { "User-Agent" => "Selvan-iOS/0" }
 
     assert_response :success
   end
@@ -160,7 +160,7 @@ class JsonApiConventionsTest < ActionDispatch::IntegrationTest
   # allow_browser
 
   test "allow_browser lets native User-Agents through" do
-    [ "Velo-iOS/42", "Velo-iOS/42 (iPhone; iOS 18.0)", "Velo-Android/42", "Velo-Android/42 (Android 15)" ].each do |user_agent|
+    [ "Selvan-iOS/42", "Selvan-iOS/42 (iPhone; iOS 18.0)", "Selvan-Android/42", "Selvan-Android/42 (Android 15)" ].each do |user_agent|
       get new_session_path, headers: { "User-Agent" => user_agent }
       assert_response :success, "#{user_agent} was blocked"
     end

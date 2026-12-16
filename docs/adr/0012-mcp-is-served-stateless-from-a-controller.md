@@ -11,7 +11,7 @@ sampling, elicitation or roots.
 
 Production is kamal-proxy → Thruster → one Puma process with 3 threads. Thruster
 cuts any response at 30 s and kamal-proxy times out waiting for headers at 30 s,
-and an open stream holds one of the 3 threads that also serve the web app. Velo's
+and an open stream holds one of the 3 threads that also serve the web app. Selvan's
 tools are short reads and planned-route writes that need none of what streaming
 buys. The 2026-07-28 spec is sessionless anyway and lets a server answer with
 plain JSON.
@@ -19,7 +19,7 @@ plain JSON.
 ## Considered and rejected
 
 - **Mounting the SDK's transport** (`mount transport => "/mcp"`). It is the only
-  way to hold streams open, and no Velo controller runs inside it, so `Current`
+  way to hold streams open, and no Selvan controller runs inside it, so `Current`
   would be set from inside the SDK instead of by a `before_action`.
 - **fast-mcp.** Only speaks the 2024-11-05 HTTP+SSE transport the spec deprecated,
   and is unmaintained. It came in only through the dev-only `rails-mcp-server`,
@@ -30,7 +30,7 @@ plain JSON.
 
 ## Consequences
 
-- Velo code lives under `Mcp::` (default Zeitwerk spelling, no acronym inflection)
+- Selvan code lives under `Mcp::` (default Zeitwerk spelling, no acronym inflection)
   so it never reopens the gem's `MCP`.
 - Tools a session's scopes don't allow are left out when the server is built.
 - Streaming later is a fresh effort needing all of: the mount pattern, a higher

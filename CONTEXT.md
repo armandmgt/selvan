@@ -1,4 +1,4 @@
-# Velo
+# Selvan
 
 A self-hosted cycling and running activity tracker: a Rails web app, wrapped by
 iOS and Android shells that can also record activities natively. French is the
@@ -119,7 +119,7 @@ _Avoid_: Attempt, match, lap
 The rank a best effort or segment effort earns against the rider's own earlier
 ones, fixed when its Activity is ingested. An Activity shows that rank; a
 segment's page instead marks only the rider's current fastest effort as their PR.
-_Avoid_: KOM (a leaderboard title Velo doesn't award), personal best
+_Avoid_: KOM (a leaderboard title Selvan doesn't award), personal best
 
 **Effort score** (score d'effort):
 An Activity's training stress — zone-weighted heart-rate time, or TSS when it
@@ -127,7 +127,7 @@ has power and the rider has an FTP. Absent when it has neither.
 _Avoid_: Relative Effort, Suffer Score, load (load is the curve, not the score)
 
 **FTP** (puissance au seuil):
-The power a rider can hold for about an hour, set by the rider in watts. Velo
+The power a rider can hold for about an hour, set by the rider in watts. Selvan
 suggests 95 % of their best 20-minute power from the last six months but never
 applies it on its own. Anchors the power zones and TSS.
 _Avoid_: Threshold, CP
@@ -199,7 +199,7 @@ _Avoid_: Category, label, folder
 ### Assistants
 
 **Assistant connecté** (connected assistant):
-An AI assistant a rider has allowed, through MCP, to read their Velo data and
+An AI assistant a rider has allowed, through MCP, to read their Selvan data and
 optionally to create and edit their **Planned routes**. Each authorization the
 rider grants makes a new one, even for an assistant already connected on another
 device. Lasts until the rider revokes it or resets their password.

@@ -101,7 +101,7 @@ final class HeartRatePairingViewController: UIViewController {
         let straps = monitor.discoveredStraps
         if monitor.isBluetoothUnavailable {
             spinner.stopAnimating()
-            status.text = "Bluetooth est désactivé ou non autorisé pour Velo."
+            status.text = "Bluetooth est désactivé ou non autorisé pour Selvan."
         } else {
             spinner.startAnimating()
             status.text = straps.isEmpty ? "Recherche des ceintures à proximité…" : "Touchez votre ceinture pour l'associer."

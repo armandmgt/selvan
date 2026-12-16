@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: FAB flow (contextual tab-bar FAB — record ⇄ new activity ⇄ new route)
 tags:
   - regression

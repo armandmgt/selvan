@@ -2,7 +2,7 @@
 
 # Configuration
 # Martin URL for Shortbread source
-BASE_URL="https://velo.armandmgt.fr/tiles/addresses,aerialways,boundaries,boundary_labels,bridges,buildings,dam_lines,dam_polygons,ferries,land,pier_lines,pier_polygons,place_labels,pois,public_transport,sites,street_labels,street_polygons,streets,streets_labels_points,streets_low,streets_med,streets_polygons_labels,water_lines,water_lines_labels,water_polygons,water_polygons_labels"
+BASE_URL="https://selvan.app/tiles/addresses,aerialways,boundaries,boundary_labels,bridges,buildings,dam_lines,dam_polygons,ferries,land,pier_lines,pier_polygons,place_labels,pois,public_transport,sites,street_labels,street_polygons,streets,streets_labels_points,streets_low,streets_med,streets_polygons_labels,water_lines,water_lines_labels,water_polygons,water_polygons_labels"
 GLYPHS_URL="<%= root_url %>/fonts/{fontstack}/{range}.pbf"
 SPRITE_URL="<%= root_url %>/sprites/basics/sprites"
 OUTPUT_FILE="app/views/map_styles/show.json.erb"

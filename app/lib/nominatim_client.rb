@@ -2,7 +2,7 @@ class NominatimClient
   include HTTParty
 
   base_uri "https://api.maptiler.com"
-  headers "User-Agent" => "Velo"
+  headers "User-Agent" => "Selvan"
 
   # MapTiler context ids, most specific first. The first one present in the
   # response wins, so a rural point resolves to its town/commune rather than

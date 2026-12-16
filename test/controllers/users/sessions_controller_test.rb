@@ -2,9 +2,9 @@ require "test_helper"
 
 class Users::SessionsControllerTest < ActionDispatch::IntegrationTest
   FIREFOX_MACOS = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0"
-  IOS_WEBVIEW = "Velo iOS; Hotwire Native iOS; Turbo Native iOS; bridge-components: [form menu]; " \
+  IOS_WEBVIEW = "Selvan iOS; Hotwire Native iOS; Turbo Native iOS; bridge-components: [form menu]; " \
                 "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"
-  ANDROID_WEBVIEW = "Velo Android; Hotwire Native Android; Turbo Native Android; bridge-components: [form menu]; " \
+  ANDROID_WEBVIEW = "Selvan Android; Hotwire Native Android; Turbo Native Android; bridge-components: [form menu]; " \
                     "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"
 
   setup do
@@ -35,7 +35,7 @@ class Users::SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "a native API user agent is labelled as its app" do
-    session = @user.sessions.create!(user_agent: "Velo-iOS/42")
+    session = @user.sessions.create!(user_agent: "Selvan-iOS/42")
     login(@user)
 
     get user_path

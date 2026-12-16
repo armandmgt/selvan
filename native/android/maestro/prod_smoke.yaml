@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: Prod smoke (sign in, Activités loads, upload a recording, delete it)
 tags:
   - prod-smoke

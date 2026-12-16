@@ -166,7 +166,7 @@ extension Notification.Name {
 }
 
 /// Every navigator's main and modal stack (`Hotwire.config.defaultNavigationController`).
-final class VeloNavigationController: HotwireNavigationController {
+final class SelvanNavigationController: HotwireNavigationController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         if isBeingDismissed {

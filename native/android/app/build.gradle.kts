@@ -14,17 +14,17 @@ val keystoreProps = Properties().also { props ->
 }
 
 android {
-    namespace = "fr.armandmgt.velo"
+    namespace = "fr.armandmgt.selvan"
     // compileSdk 37 is required by material3 1.5.0-alpha (the Expressive ToggleButton).
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "fr.armandmgt.velo"
+        applicationId = "fr.armandmgt.selvan"
         minSdk = 30
         targetSdk = 36
-        // Override at build time with `-Pvelo.versionCode=N` (fastlane does this from
+        // Override at build time with `-Pselvan.versionCode=N` (fastlane does this from
         // the latest Play Console internal-track code + 1).
-        versionCode = (project.findProperty("velo.versionCode") as String?)?.toIntOrNull() ?: 1
+        versionCode = (project.findProperty("selvan.versionCode") as String?)?.toIntOrNull() ?: 1
         versionName = "0.1.0"
     }
 
@@ -46,7 +46,7 @@ android {
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
-            buildConfigField("String", "BASE_URL", "\"https://velo.armandmgt.fr\"")
+            buildConfigField("String", "BASE_URL", "\"https://selvan.app\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

@@ -22,7 +22,7 @@ const GPX_TYPES = {
   swim: "swimming",
 }
 
-const CREATORS = { ios: "Velo iOS", android: "Velo Android" }
+const CREATORS = { ios: "Selvan iOS", android: "Selvan Android" }
 
 function iso8601(value) {
   return new Date(value).toISOString().replace(/\.\d+Z$/, "Z")
@@ -66,7 +66,7 @@ function trackpoint(point) {
 
 export function encodeGpx(handoff, platform) {
   const points = handoff.points ?? []
-  const creator = CREATORS[platform] ?? "Velo"
+  const creator = CREATORS[platform] ?? "Selvan"
 
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',

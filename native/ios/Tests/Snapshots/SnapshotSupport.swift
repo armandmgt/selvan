@@ -3,7 +3,7 @@ import SnapshotTesting
 import UIKit
 
 /// Image snapshots are pixel-exact only on the Xcode and simulator pinned in
-/// `.xcode-version` / `mise.toml`. `mise run test` sets `VELO_IMAGE_SNAPSHOTS=1`
+/// `.xcode-version` / `mise.toml`. `mise run test` sets `SELVAN_IMAGE_SNAPSHOTS=1`
 /// when the run matches the pin and `0` otherwise; this gate turns a mismatch
 /// into a loud skip instead of a spurious failure.
 ///
@@ -20,7 +20,7 @@ enum ImageSnapshots {
     static let glassPrecision: Float = 0.9999
 
     static var isEnabled: Bool {
-        ProcessInfo.processInfo.environment["VELO_IMAGE_SNAPSHOTS"] == "1"
+        ProcessInfo.processInfo.environment["SELVAN_IMAGE_SNAPSHOTS"] == "1"
     }
 
     /// Asserts `view` against its recorded image, or skips with a warning off the pin.

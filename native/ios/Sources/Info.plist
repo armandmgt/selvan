@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>Velo</string>
+	<string>Selvan</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -26,12 +26,12 @@
 	     this keeps the GPS feed alive while the app is backgrounded *during* a
 	     recording (blue status-bar pill), which is all the recorder needs. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Velo utilise votre position pour enregistrer le tracé GPS de vos sorties, y compris lorsque l'écran est verrouillé pendant un enregistrement.</string>
+	<string>Selvan utilise votre position pour enregistrer le tracé GPS de vos sorties, y compris lorsque l'écran est verrouillé pendant un enregistrement.</string>
 	<!-- Heart-rate strap (#59). Asked only when a rider pairs a strap; the
 	     `bluetooth-central` mode keeps its readings (and its reconnection)
 	     flowing with the screen locked during a recording. -->
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Velo se connecte à votre ceinture cardio pour enregistrer votre fréquence cardiaque pendant vos sorties, y compris lorsque l'écran est verrouillé.</string>
+	<string>Selvan se connecte à votre ceinture cardio pour enregistrer votre fréquence cardiaque pendant vos sorties, y compris lorsque l'écran est verrouillé.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>
@@ -72,7 +72,7 @@
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<!-- DEBUG only: allow the local Rails dev server over plain HTTP.
-		     Production (velo.armandmgt.fr) is HTTPS and unaffected. -->
+		     Production (selvan.app) is HTTPS and unaffected. -->
 		<key>NSExceptionDomains</key>
 		<dict>
 			<key>localhost</key>

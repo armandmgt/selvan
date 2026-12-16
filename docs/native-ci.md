@@ -12,18 +12,18 @@ Implements #49 (`mise run test`), #50 (CI jobs and required checks) and #53
 
 Both exit non-zero on any failure.
 
-**iOS test bundles (#51).** The Velo scheme runs two bundles:
+**iOS test bundles (#51).** The Selvan scheme runs two bundles:
 
-- `VeloLogicTests` (`native/ios/Tests/Logic/`) is hostless. It compiles the logic
+- `SelvanLogicTests` (`native/ios/Tests/Logic/`) is hostless. It compiles the logic
   sources it covers straight into the bundle (listed in `project.yml`), so it
   never launches the app: no Hotwire shell, no `localhost:3000`. A new logic test
   that reaches a new source file adds that file to the target's `includes`.
-- `VeloSnapshotTests` (`native/ios/Tests/Snapshots/`) stays hosted by the app,
+- `SelvanSnapshotTests` (`native/ios/Tests/Snapshots/`) stays hosted by the app,
   so image snapshots render in the environment they were recorded in. `mise run test:record` re-records snapshots
 (Roborazzi PNGs on Android, `__Snapshots__/` on iOS); review and commit the diff.
 
 **iOS pins.** Xcode is in `native/ios/.xcode-version`; the simulator (device and
-iOS runtime) is `VELO_SIM_DEVICE` / `VELO_SIM_OS` in `native/ios/mise.toml`.
+iOS runtime) is `SELVAN_SIM_DEVICE` / `SELVAN_SIM_OS` in `native/ios/mise.toml`.
 `scripts/pinned-simulator.sh` picks that simulator, boots it, and fails with the
 list of available ones when it is missing. Change the pins and re-record together.
 
@@ -31,7 +31,7 @@ list of available ones when it is missing. Change the pins and re-record togethe
 everywhere. Image snapshots go through `ImageSnapshots.assert`
 (`native/ios/Tests/Snapshots/SnapshotSupport.swift`): strict only when Xcode and the
 simulator match the pins, otherwise skipped with a warning on stderr. Setting
-`VELO_SIM_UDID` runs on another simulator (and so skips image snapshots).
+`SELVAN_SIM_UDID` runs on another simulator (and so skips image snapshots).
 
 **Android snapshots** (Roborazzi on Robolectric): verify is the default;
 `-Proborazzi.record` records. A changed snapshot fails the build.
@@ -62,7 +62,7 @@ for `main` (or Settings > Rules > Rulesets):
 CLI equivalent (review before running):
 
 ```sh
-gh api -X PUT repos/armandmgt/velo/branches/main/protection \
+gh api -X PUT repos/armandmgt/selvan/branches/main/protection \
   -f 'required_status_checks[strict]=false' \
   -f 'required_status_checks[contexts][]=test' \
   -f 'required_status_checks[contexts][]=lint' \
@@ -80,7 +80,7 @@ has rules.)
 1. fail fast unless `SMOKE_EMAIL` and `SMOKE_PASSWORD` are set;
 2. `mise run test`;
 3. a Release build pointed at production (iOS: simulator build; Android: signed
-   release APK on an emulator, `VELO_AVD` names the AVD to boot unprompted);
+   release APK on an emulator, `SELVAN_AVD` names the AVD to boot unprompted);
 4. `maestro test --include-tags prod-smoke -e SMOKE_EMAIL=… -e SMOKE_PASSWORD=…
    maestro` with `native/{ios,android}/maestro/prod_smoke.yaml`: sign in, the
    Activités tab loads, upload a recording, delete that activity (a sweep at the

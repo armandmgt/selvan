@@ -1,4 +1,4 @@
-# What every Velo MCP tool shares (ADR 0010, docs/mcp.md). Tools read through
+# What every Selvan MCP tool shares (ADR 0010, docs/mcp.md). Tools read through
 # Current.user, which McpController sets from the assistant's session.
 module Mcp
   class Tool < ::MCP::Tool

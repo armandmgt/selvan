@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: Native Activités list (load, open a row's native detail, pull to refresh)
 tags:
   - regression

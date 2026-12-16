@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: fr.armandmgt.selvan
 name: Auth flow (cold-start, sign-in, bottom nav appears)
 tags:
   - regression

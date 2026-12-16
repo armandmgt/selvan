@@ -5,7 +5,7 @@ module Mcp
       title "Create planned route"
       description <<~TEXT.squish
         Routes a new planned route through the waypoints with BRouter and saves it, private to the rider.
-        Returns the route and url, its page in Velo. #{PlannedRouteRepresentation::DESCRIPTION}
+        Returns the route and url, its page in Selvan. #{PlannedRouteRepresentation::DESCRIPTION}
         Limited to #{ROUTING_LIMIT.to} routings every #{ROUTING_LIMIT.within.in_minutes.to_i} minutes per rider,
         shared with update_planned_route.
       TEXT
