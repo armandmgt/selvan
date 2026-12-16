@@ -62,10 +62,22 @@ class ConfigurationsController < ApplicationController
   # Full-screen maps: a downward drag pans the map, it must not reload the page.
   MAP_PATTERNS = [ "^/heatmap(\\?|$)" ].freeze
 
-  # URLs a v2 build shows as a native screen (ADR 0007). Each version is frozen
+  # URLs a build shows as a native screen (ADR 0007). Each version is frozen
   # once shipped: a build that adds native screens fetches the next version, so
   # older builds keep the web pages they know how to show.
   NATIVE_ACTIVITIES_LIST = [ "^/activities$" ].freeze
+  NATIVE_ACTIVITY_DETAIL = [ "^/activities/\\d+$" ].freeze
+
+  IOS_ACTIVITIES_LIST = { patterns: NATIVE_ACTIVITIES_LIST, properties: { view_controller: "activities_list" } }.freeze
+  ANDROID_ACTIVITIES_LIST = {
+    patterns: NATIVE_ACTIVITIES_LIST,
+    properties: { uri: "hotwire://fragment/activities_list", pull_to_refresh_enabled: false }
+  }.freeze
+  IOS_ACTIVITY_DETAIL = { patterns: NATIVE_ACTIVITY_DETAIL, properties: { view_controller: "activity_detail" } }.freeze
+  # The Android detail is an Activity of its own, not a fragment destination: a
+  # route decision handler starts it, and `uri` keeps the web fragment for
+  # anything that bypasses the handler.
+  ANDROID_ACTIVITY_DETAIL = { patterns: NATIVE_ACTIVITY_DETAIL, properties: { native_screen: "activity_detail" } }.freeze
 
   def ios_v1
     render json: ios_configuration
@@ -76,13 +88,19 @@ class ConfigurationsController < ApplicationController
   end
 
   def ios_v2
-    render json: with_native_screens(ios_configuration,
-      { patterns: NATIVE_ACTIVITIES_LIST, properties: { view_controller: "activities_list" } })
+    render json: with_native_screens(ios_configuration, IOS_ACTIVITIES_LIST)
   end
 
   def android_v2
-    render json: with_native_screens(android_configuration,
-      { patterns: NATIVE_ACTIVITIES_LIST, properties: { uri: "hotwire://fragment/activities_list", pull_to_refresh_enabled: false } })
+    render json: with_native_screens(android_configuration, ANDROID_ACTIVITIES_LIST)
+  end
+
+  def ios_v3
+    render json: with_native_screens(ios_configuration, IOS_ACTIVITIES_LIST, IOS_ACTIVITY_DETAIL)
+  end
+
+  def android_v3
+    render json: with_native_screens(android_configuration, ANDROID_ACTIVITIES_LIST, ANDROID_ACTIVITY_DETAIL)
   end
 
   private

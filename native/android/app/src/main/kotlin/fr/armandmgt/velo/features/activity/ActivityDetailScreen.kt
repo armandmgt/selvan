@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,7 @@ sealed interface ActivityDetailState {
 const val MAP_TEST_TAG = "activity-map"
 const val ELEVATION_TEST_TAG = "activity-elevation"
 const val GEAR_TEST_TAG = "activity-gear"
+const val DETAIL_TEST_TAG = "activity-detail"
 
 /** Fills the map's box. The real one is [MapLibreActivityMap]; tests pass a placeholder. */
 typealias MapSlot = @Composable (map: ActivityMapModel, modifier: Modifier) -> Unit
@@ -69,7 +72,13 @@ fun ActivityDetailScreen(
     confirmation: Confirmation? = null,
     message: String? = null,
 ) {
-    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .semantics { testTagsAsResourceId = true }
+            .testTag(DETAIL_TEST_TAG),
+    ) {
         when (state) {
             ActivityDetailState.Loading ->
                 CircularProgressIndicator(Modifier.align(Alignment.Center))

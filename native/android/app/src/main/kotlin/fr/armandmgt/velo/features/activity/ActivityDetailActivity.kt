@@ -16,9 +16,8 @@ import fr.armandmgt.velo.main.MainActivity
 import fr.armandmgt.velo.ui.theme.VeloTheme
 
 /**
- * The native activity detail (#71): header, metrics, map and elevation profile.
- * Reached only through [DebugActivityDetailRouteDecisionHandler] until the last
- * section has landed on both platforms (build sequencing, #39).
+ * The native activity detail: header, metrics, map, elevation profile, efforts
+ * and actions. Started by [ActivityDetailRouteDecisionHandler].
  */
 class ActivityDetailActivity : ComponentActivity() {
     private lateinit var controller: ActivityDetailController
@@ -84,19 +83,4 @@ class ActivityDetailActivity : ComponentActivity() {
         fun intent(context: Context, id: Long) =
             Intent(context, ActivityDetailActivity::class.java).putExtra(EXTRA_ACTIVITY_ID, id)
     }
-}
-
-/** Debug-only switches. Release builds never read them. */
-object DebugSwitches {
-    private const val PREFS = "debug_switches"
-    private const val NATIVE_ACTIVITY_DETAIL = "native_activity_detail"
-
-    fun nativeActivityDetail(context: Context): Boolean =
-        BuildConfig.DEBUG && prefs(context).getBoolean(NATIVE_ACTIVITY_DETAIL, false)
-
-    fun setNativeActivityDetail(context: Context, enabled: Boolean) {
-        if (BuildConfig.DEBUG) prefs(context).edit().putBoolean(NATIVE_ACTIVITY_DETAIL, enabled).apply()
-    }
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }

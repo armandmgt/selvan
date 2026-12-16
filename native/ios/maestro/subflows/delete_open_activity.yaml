@@ -1,9 +1,17 @@
 appId: fr.armandmgt.velo
 ---
-# Delete the activity whose show page is on screen (web `Supprimer` button behind
-# a turbo_confirm dialog), then wait for the list to come back.
+# Delete the activity whose native detail is on screen ("⋯" → Supprimer, then
+# the native confirm), then wait for the list to come back.
+- extendedWaitUntil:
+    visible:
+      id: "activity_detail_actions"
+    timeout: 20000
+- tapOn:
+    id: "activity_detail_actions"
 - tapOn: "Supprimer"
-# The confirmation wraps the page's JS confirm(); accept it.
-- tapOn: "OK|Confirmer|Supprimer"
+- assertVisible: ".*upprimer cette activité.*"
+- tapOn:
+    text: "Supprimer"
+    below: ".*upprimer cette activité.*"
 - waitForAnimationToEnd:
     timeout: 10000

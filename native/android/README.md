@@ -3,7 +3,7 @@
 Native Android shell around the Velo web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WebView`, shares its cookie session for auth, and presents screens
-according to the path configuration served at `/configurations/android_v2`.
+according to the path configuration served at `/configurations/android_v3`.
 
 ## Prerequisites
 
@@ -105,7 +105,14 @@ adb shell run-as fr.armandmgt.velo touch files/native_dashboard   # on
 adb shell run-as fr.armandmgt.velo rm files/native_dashboard      # off
 ```
 
-## Native activity detail actions
+## Native activity detail
+
+`android_v3` marks `/activities/:id` with `native_screen: activity_detail`.
+The detail is an Activity of its own (`ActivityDetailActivity`), not a fragment
+destination, so `ActivityDetailRouteDecisionHandler` starts it before cross-tab
+routing runs; Back returns to whatever screen linked to it.
+
+### Actions
 
 `features/activity/ActivityDetailController` is the detail's screen model: it owns the loaded
 state and every action. `ActivityActionsApi` makes the writes (`PATCH` visibility,

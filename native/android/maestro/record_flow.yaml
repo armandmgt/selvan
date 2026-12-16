@@ -147,10 +147,11 @@ tags:
 # the page reports back and the shell leaves the modal for the created activity.
 - tapOn: "Enregistrer"
 
-# Landed on the created activity's show page inside the bottom-nav shell. The
-# device names recordings "Sortie enregistrée sur le téléphone" (the <trk><name>
-# default), which only appears on the activity page.
+# Landed on the created activity's native detail, started over the bottom-nav
+# shell. The device names recordings "Sortie enregistrée sur le téléphone" (the
+# <trk><name> default), which only appears on the activity page.
 - extendedWaitUntil:
     visible: "Sortie enregistrée sur le téléphone"
     timeout: 30000
-- assertVisible: "Tableau de bord"
+- assertVisible:
+    id: "activity-detail"

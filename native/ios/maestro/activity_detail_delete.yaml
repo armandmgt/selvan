@@ -1,0 +1,77 @@
+appId: fr.armandmgt.velo
+name: Native activity detail — delete an activity and land back on the list without it
+tags:
+  - regression
+---
+# Records a short ride first, so the flow deletes an activity of its own rather
+# than dev data. The upload lands on the new activity's native detail.
+- launchApp:
+    clearState: true
+    clearKeychain: true
+    stopApp: true
+    permissions:
+      location: inuse
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+# Sweep: a red run may have left its recording behind; delete it first so the
+# final assertion proves *this* run's delete.
+- tapOn:
+    text: "Activités"
+    childOf:
+      text: "Tab Bar"
+- extendedWaitUntil:
+    visible:
+      id: "activities_list"
+    timeout: 20000
+- repeat:
+    while:
+      visible: "Sortie enregistrée sur le téléphone"
+    commands:
+      - tapOn: "Sortie enregistrée sur le téléphone"
+      - extendedWaitUntil:
+          visible:
+            id: "activity_detail_header"
+          timeout: 20000
+      - runFlow: subflows/delete_open_activity.yaml
+      - extendedWaitUntil:
+          visible:
+            id: "activities_list"
+          timeout: 20000
+
+- tapOn:
+    text: "Tableau de bord"
+    childOf:
+      text: "Tab Bar"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Enregistrer"
+- assertVisible: "Démarrer"
+- tapOn: "Démarrer"
+- setLocation:
+    latitude: 48.8566
+    longitude: 2.3522
+- assertVisible: "GPS (bon|correct|moyen|faible)"
+- tapOn: "Arrêter"
+- extendedWaitUntil:
+    visible: "Nom"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn: "Enregistrer"
+- extendedWaitUntil:
+    visible:
+      id: "activity_detail_header"
+    timeout: 60000
+- assertVisible: "Sortie enregistrée sur le téléphone"
+
+- runFlow: subflows/delete_open_activity.yaml
+- extendedWaitUntil:
+    visible:
+      id: "activities_list"
+    timeout: 20000
+- assertNotVisible:
+    id: "activity_detail_header"
+- assertNotVisible: "Sortie enregistrée sur le téléphone"
+- assertVisible:
+    id: "activity_row_.*"
+    index: 0

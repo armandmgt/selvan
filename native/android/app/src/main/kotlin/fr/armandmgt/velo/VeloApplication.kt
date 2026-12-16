@@ -20,7 +20,7 @@ import fr.armandmgt.velo.bridge.AuthenticationComponent
 import fr.armandmgt.velo.bridge.NavbarButtonsComponent
 import fr.armandmgt.velo.bridge.NotificationCountComponent
 import fr.armandmgt.velo.bridge.RecordingReviewComponent
-import fr.armandmgt.velo.features.activity.DebugActivityDetailRouteDecisionHandler
+import fr.armandmgt.velo.features.activity.ActivityDetailRouteDecisionHandler
 import fr.armandmgt.velo.features.activities.ActivitiesListFragment
 import fr.armandmgt.velo.features.dashboard.DashboardFragment
 import fr.armandmgt.velo.features.dashboard.DebugSwitches
@@ -72,7 +72,7 @@ class VeloApplication : Application() {
             } else {
                 PathConfiguration.Location(
                     assetFilePath = "json/path-configuration.json",
-                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v2"
+                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v3"
                 )
             }
         )
@@ -91,15 +91,15 @@ class VeloApplication : Application() {
 
         // Replaces the library defaults; the custom handlers run first so they
         // intercept before AppNavigation hands a location to in-app routing:
-        // SignIn turns the login screen's redirect past the auth wall into a
+        // ActivityDetail starts the native detail wherever it is linked from, SignIn turns the login screen's redirect past the auth wall into a
         // switch to the tabs, SignOut swaps back to LoginActivity on /session/new, FileDownload
         // diverts file exports (e.g. GPX) to the system DownloadManager instead
         // of a web destination that can't render the attachment, and TabRouting
         // switches to the tab that owns a section before routing there.
-        // Debug builds also get the native activity detail (#71) and route planner (#83) switches.
+        // Debug builds also get the native route planner switch (#83).
         Hotwire.registerRouteDecisionHandlers(
+            ActivityDetailRouteDecisionHandler(),
             *listOfNotNull(
-                DebugActivityDetailRouteDecisionHandler(this).takeIf { BuildConfig.DEBUG },
                 DebugPlannerRouteDecisionHandler(this).takeIf { BuildConfig.DEBUG },
             ).toTypedArray(),
             SignInRouteDecisionHandler(),

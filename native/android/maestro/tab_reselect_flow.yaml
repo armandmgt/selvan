@@ -3,9 +3,9 @@ name: Reselecting the shown tab pops it to its root
 tags:
   - regression
 ---
-# Android mirror of native/ios/maestro/tab_reselect_flow.yaml: a detail pushed
-# on the Activités tab, then the Activités bottom-nav item tapped again, must
-# leave the tab on its list.
+# Android counterpart of native/ios/maestro/tab_reselect_flow.yaml: a page
+# pushed on a tab, then that tab's bottom-nav item tapped again, must leave the
+# tab on its root.
 - launchApp:
     clearState: true
     stopApp: true
@@ -20,31 +20,22 @@ tags:
     visible: "ACTIVITÉS RÉCENTES|Activités récentes"
     timeout: 20000
 
+# The activity detail is its own Activity over the tabs, so the page pushed on
+# the tab's stack is Records, from the tab root's "⋯" menu.
+- tapOn: "Menu"
+- tapOn: "Records"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Meilleurs efforts|MEILLEURS EFFORTS"
+    timeout: 12000
+- assertNotVisible: "Menu"
+
 - tapOn:
-    text: "Activités"
+    text: "Tableau de bord"
     childOf:
       id: ".*bottom_nav"
 - waitForAnimationToEnd:
     timeout: 10000
-# Activity cards expose "<date> · <location>" as one string.
-- extendedWaitUntil:
-    visible: ".* · .*"
-    timeout: 12000
-
-- tapOn:
-    text: ".* · .*"
-    index: 0
-- waitForAnimationToEnd:
-    timeout: 10000
-- extendedWaitUntil:
-    visible: "DÉNIVELÉ POSITIF|Dénivelé positif"
-    timeout: 12000
-
-- tapOn:
-    text: "Activités"
-    childOf:
-      id: ".*bottom_nav"
-- waitForAnimationToEnd:
-    timeout: 10000
-- assertNotVisible: "DÉNIVELÉ POSITIF|Dénivelé positif"
-- assertVisible: ".* · .*"
+- assertNotVisible: "Meilleurs efforts|MEILLEURS EFFORTS"
+- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"

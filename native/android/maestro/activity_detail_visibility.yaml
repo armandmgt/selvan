@@ -1,0 +1,38 @@
+appId: fr.armandmgt.velo
+name: Native activity detail — change the visibility from the "⋯" menu
+tags:
+  - regression
+---
+# Android mirror of native/ios/maestro/activity_detail_visibility.yaml. Needs a
+# newest activity that is shareable in the dev data; the flow sets it back.
+# Partager only shows while the activity has a share link, so it tracks the
+# visibility: gone once Privée, back once Partageable.
+- launchApp:
+    clearState: true
+    stopApp: true
+
+- runFlow: subflows/sign_in_if_needed.yaml
+- runFlow: subflows/open_first_activity.yaml
+- assertVisible:
+    id: "activity-share"
+
+- tapOn:
+    id: "activity-menu"
+- tapOn: "Privée"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    notVisible:
+      id: "activity-share"
+    timeout: 10000
+
+- tapOn:
+    id: "activity-menu"
+- assertVisible: "✓ Privée"
+- tapOn: "Partageable"
+- waitForAnimationToEnd:
+    timeout: 10000
+- extendedWaitUntil:
+    visible:
+      id: "activity-share"
+    timeout: 10000

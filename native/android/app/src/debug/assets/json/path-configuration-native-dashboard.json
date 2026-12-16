@@ -47,6 +47,10 @@
     {
       "patterns": ["^/activities$"],
       "properties": { "uri": "hotwire://fragment/activities_list", "pull_to_refresh_enabled": false }
+    },
+    {
+      "patterns": ["^/activities/\\d+$"],
+      "properties": { "native_screen": "activity_detail" }
     }
   ]
 }

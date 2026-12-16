@@ -893,15 +893,9 @@ enum EffortFormat {
     ]
 }
 
-/// Which `/activities/:id` URLs open the native detail. Debug builds only: the
-/// served path configuration doesn't route there until every section has
-/// landed on both platforms (#39).
-enum NativeActivityDetailSwitch {
-    /// The launch argument / user default that turns the screen on.
-    static let defaultsKey = "nativeActivityDetail"
-
-    static func activityID(for url: URL, enabled: Bool) -> Int? {
-        guard enabled else { return nil }
+/// The activity a URL the path configuration routes to the native detail names.
+enum ActivityDetailRoute {
+    static func activityID(for url: URL) -> Int? {
         let parts = url.pathComponents.filter { $0 != "/" }
         guard parts.count == 2, parts[0] == "activities", url.pathExtension.isEmpty else { return nil }
         return Int(parts[1])
