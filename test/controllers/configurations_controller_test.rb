@@ -26,7 +26,8 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
 
     { ios_configuration_path => "ios_v1", android_configuration_path => "android_v1",
       ios_v2_configuration_path => "ios_v2", android_v2_configuration_path => "android_v2",
-      ios_v3_configuration_path => "ios_v3", android_v3_configuration_path => "android_v3" }.each do |path, platform|
+      ios_v3_configuration_path => "ios_v3", android_v3_configuration_path => "android_v3",
+      ios_v4_configuration_path => "ios_v4", android_v4_configuration_path => "android_v4" }.each do |path, platform|
       get path
       rules = response.parsed_body["rules"]
 
@@ -135,6 +136,48 @@ class ConfigurationsControllerTest < ActionDispatch::IntegrationTest
     { ios_v3_configuration_path => "ios_v3", android_v3_configuration_path => "android_v3" }.each do |path, platform|
       get path
       assert_equal "modal", properties_for(response.parsed_body["rules"], "/activities/42/edit")["context"], platform
+    end
+  end
+
+  test "v4 keeps every v3 rule for both platforms" do
+    { ios_v3_configuration_path => ios_v4_configuration_path,
+      android_v3_configuration_path => android_v4_configuration_path }.each do |v3, v4|
+      get v3
+      v3_body = response.parsed_body
+      get v4
+
+      assert_response :success
+      assert_equal v3_body["settings"], response.parsed_body["settings"]
+      assert_equal v3_body["rules"], response.parsed_body["rules"].first(v3_body["rules"].size)
+    end
+  end
+
+  test "v4 routes the route planner to its native screen as a modal; v3 keeps the web page" do
+    %w[/planned_routes/new /planned_routes/new?sport=run /planned_routes/42/edit].each do |location|
+      get ios_v4_configuration_path
+      properties = properties_for(response.parsed_body["rules"], location)
+      assert_equal "planner", properties["view_controller"], location
+      assert_equal "modal", properties["context"], location
+      get android_v4_configuration_path
+      properties = properties_for(response.parsed_body["rules"], location)
+      assert_equal "planner", properties["native_screen"], location
+      assert_equal "modal", properties["context"], location
+
+      get ios_v3_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v3_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["native_screen"], location
+    end
+  end
+
+  test "v4 leaves the planner's neighbours on the web" do
+    %w[/planned_routes /planned_routes/42 /planned_routes/42.gpx /planned_routes/42/edit.json /planned_routes/new/extra].each do |location|
+      get ios_v4_configuration_path
+      assert_nil properties_for(response.parsed_body["rules"], location)["view_controller"], location
+      get android_v4_configuration_path
+      properties = properties_for(response.parsed_body["rules"], location)
+      assert_nil properties["native_screen"], location
+      assert_equal "hotwire://fragment/web", properties["uri"], location
     end
   end
 

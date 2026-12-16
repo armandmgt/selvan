@@ -14,6 +14,6 @@ enum AppConfig {
 
     /// Remote Hotwire Native path configuration (served by ConfigurationsController).
     static var pathConfigurationURL: URL {
-        baseURL.appending(path: "configurations/ios_v3")
+        baseURL.appending(path: "configurations/ios_v4")
     }
 }

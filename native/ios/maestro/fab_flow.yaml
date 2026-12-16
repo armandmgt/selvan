@@ -80,13 +80,17 @@ tags:
     duration: 400
 - assertNotVisible: "Description"
 
-# Action wiring B — the Parcours FAB opens /planned_routes/new modally. Its
-# title + back link are `hotwire-native:hidden`, so assert the route-planner
-# hint text, which is visible and unique to that form.
+# Action wiring B — the Parcours FAB routes /planned_routes/new to the native
+# planner, full screen over the tabs.
 - tapOn:
     text: "^Parcours$"
 - tapOn: "Nouveau parcours"
 - extendedWaitUntil:
-    visible: "Cliquez sur la carte.*"
+    visible:
+      id: "planner-map"
     timeout: 10000
+- assertVisible: "Appui long sur la carte pour placer le départ"
 - takeScreenshot: ios-fab-parcours-modal
+- tapOn:
+    id: "planner-close"
+- assertVisible: "Nouveau parcours"

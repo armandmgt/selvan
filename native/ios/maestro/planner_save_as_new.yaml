@@ -13,8 +13,6 @@ tags:
     stopApp: true
     permissions:
       location: inuse
-    arguments:
-      "-nativePlanner": true
 
 - runFlow: subflows/sign_in_if_needed.yaml
 
@@ -49,9 +47,12 @@ tags:
 - inputText: "Boucle Copie Maestro"
 - tapOn:
     id: "planner-save"
+# The name field matches too: wait for the planner to close first.
 - extendedWaitUntil:
-    visible: "Boucle Copie Maestro"
+    notVisible:
+      id: "planner-map"
     timeout: 20000
+- assertVisible: "Boucle Copie Maestro"
 
 # Modifier sits below the map, which swallows swipes that start on it: swipe in
 # the page gutter beside it (never in the bottom 10%, the tab bar).

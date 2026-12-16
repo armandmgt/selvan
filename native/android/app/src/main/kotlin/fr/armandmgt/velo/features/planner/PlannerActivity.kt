@@ -30,10 +30,8 @@ import java.io.InputStream
  * The native route planner: a map, the editing handles and the bottom sheet.
  * Opened with no extras it plans a new route (`EXTRA_SPORT` preselects the
  * sport); with [EXTRA_ROUTE_ID] it edits that route from its stored geometry.
- * A save hands the new route's Hotwire page to the tabs' navigator.
- *
- * Reached only through [DebugPlannerRouteDecisionHandler] until the screen is
- * on both platforms (build sequencing, #39).
+ * A save hands the new route's Hotwire page to the tabs' navigator. Reached
+ * through [PlannerRouteDecisionHandler].
  */
 class PlannerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
