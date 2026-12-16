@@ -3,17 +3,17 @@ default: &default
   encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
-  username: <%= ENV.fetch("DB_USER") { "velo" } %>
+  username: <%= ENV.fetch("DB_USER") { "selvan" } %>
   password: <%= ENV.fetch("DB_PASSWORD") { "password" } %>
 
 development:
   <<: *default
-  database: <%= ENV.fetch("DEV_DB_NAME") { "velo_development" } %>
+  database: <%= ENV.fetch("DEV_DB_NAME") { "selvan_development" } %>
   schema_format: :sql
 
 test:
   <<: *default
-  database: <%= ENV.fetch("TEST_DB_NAME") { "velo_test" } %>
+  database: <%= ENV.fetch("TEST_DB_NAME") { "selvan_test" } %>
   schema_format: :sql
   # libpq's GSSAPI negotiation calls into the macOS Kerberos framework, which is
   # not fork-safe and segfaults in Rails' forked parallel test workers. We don't
@@ -23,7 +23,7 @@ test:
 production:
   primary:
     <<: *default
-    database: velo_production
+    database: selvan_production
     schema_format: :sql
   cache:
     <<: *default

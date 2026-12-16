@@ -1,6 +1,6 @@
-name: Velo
+name: Selvan
 options:
-  bundleIdPrefix: fr.armandmgt
+  bundleIdPrefix: app.selvan
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -17,7 +17,7 @@ packages:
     from: "1.18.0"
 
 targets:
-  Velo:
+  Selvan:
     type: application
     platform: iOS
     sources:
@@ -28,7 +28,7 @@ targets:
       - package: MapLibre
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: fr.armandmgt.velo
+        PRODUCT_BUNDLE_IDENTIFIER: app.selvan
         INFOPLIST_FILE: Sources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: "0.1.0"
@@ -44,12 +44,12 @@ targets:
         CODE_SIGN_STYLE: Automatic
     scheme:
       testTargets:
-        - VeloLogicTests
-        - VeloSnapshotTests
+        - SelvanLogicTests
+        - SelvanSnapshotTests
 
   # Hostless: compiles the logic sources it covers straight into the bundle, so
   # it never launches the app (no Hotwire shell, no localhost:3000).
-  VeloLogicTests:
+  SelvanLogicTests:
     type: bundle.unit-test
     platform: iOS
     sources:
@@ -109,7 +109,7 @@ targets:
 
   # Image snapshots stay hosted by the app so they render in the app's
   # environment they were recorded in.
-  VeloSnapshotTests:
+  SelvanSnapshotTests:
     type: bundle.unit-test
     platform: iOS
     sources:
@@ -117,7 +117,7 @@ targets:
         excludes:
           - __Snapshots__
     dependencies:
-      - target: Velo
+      - target: Selvan
       - package: SnapshotTesting
     settings:
       base:

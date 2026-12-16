@@ -3,7 +3,7 @@ class IgpsportClient
 
   base_uri "https://prod.en.igpsport.com"
   headers(
-    "User-Agent"       => "Velo",
+    "User-Agent"       => "Selvan",
     "Accept"           => "application/json, text/plain, */*",
     "Content-Type"     => "application/json",
     "Qiwu-App-Version" => "8.07.06"

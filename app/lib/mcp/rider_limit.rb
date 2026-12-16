@@ -1,5 +1,5 @@
 # A cap on one MCP tool's calls per rider, shared by all their Assistants connectés, for tools
-# that cost Velo an upstream request. The per-session limit in McpController covers the rest.
+# that cost Selvan an upstream request. The per-session limit in McpController covers the rest.
 module Mcp
   class RiderLimit
     attr_reader :to, :within

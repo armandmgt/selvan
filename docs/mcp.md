@@ -32,7 +32,7 @@ This page is the house style every tool follows. The native equivalent is
 
 ## Authorization
 
-Velo is its own authorization server (`Oauth::` controllers, metadata at
+Selvan is its own authorization server (`Oauth::` controllers, metadata at
 `/.well-known/oauth-authorization-server`), following MCP 2026-07-28:
 
 - **Clients are CIMD only**, never registered: the `client_id` is an https URL serving

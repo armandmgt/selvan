@@ -17,5 +17,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Velo"
+rootProject.name = "Selvan"
 include(":app")

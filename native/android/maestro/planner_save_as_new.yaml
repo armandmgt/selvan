@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Native route planner saves an edited route as a new one
 tags:
   - regression
@@ -10,7 +10,7 @@ tags:
 #
 # The planner sits behind the Debug switch until #84, a marker file that
 # clearState would delete. Turn it on before running, in a Debug build:
-#   adb shell run-as fr.armandmgt.velo touch files/native_planner
+#   adb shell run-as app.selvan touch files/native_planner
 - launchApp:
     stopApp: true
 

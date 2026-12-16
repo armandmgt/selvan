@@ -1,5 +1,5 @@
-service: velo
-image: armandmgt/velo
+service: selvan
+image: armandmgt/selvan
 servers:
   web:
     - minipc.armandmgt.fr
@@ -14,7 +14,7 @@ deploy_timeout: 1200
 
 proxy:
   ssl: true
-  host: velo.armandmgt.fr
+  host: selvan.app
 
 registry:
   server: ghcr.io
@@ -31,7 +31,7 @@ env:
     - RAILS_MASTER_KEY
     - DB_PASSWORD
   clear:
-    DB_HOST: "velo-db"
+    DB_HOST: "selvan-db"
     DB_USER: "postgres"
 
 accessories:
@@ -43,9 +43,9 @@ accessories:
         - POSTGRES_PASSWORD:DB_PASSWORD
       clear:
         POSTGRES_USER: postgres
-        POSTGRES_DB: velo_production
+        POSTGRES_DB: selvan_production
     volumes:
-      - velo_data:/var/lib/postgresql/data:z
+      - selvan_data:/var/lib/postgresql/data:z
 
 aliases:
   console: app exec --interactive --reuse "bin/rails console"
@@ -54,7 +54,7 @@ aliases:
   dbc: app exec --interactive --reuse "bin/rails dbconsole --include-password"
 
 volumes:
-  - "velo_storage:/rails/storage:z"
+  - "selvan_storage:/rails/storage:z"
 
 
 asset_path: /rails/public/assets:z

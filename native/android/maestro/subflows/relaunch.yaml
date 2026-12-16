@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 ---
 # Relaunch after a kill, signing in again only if the session didn't survive.
 - launchApp:

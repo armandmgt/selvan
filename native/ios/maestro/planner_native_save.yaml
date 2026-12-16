@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Native route planner behind the Debug switch (sheet, save and edit)
 tags:
   - regression

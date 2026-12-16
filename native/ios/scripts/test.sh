@@ -4,7 +4,7 @@
 #
 # Image snapshots (swift-snapshot-testing .image) are pixel-exact only on the
 # Xcode + simulator pinned in .xcode-version / mise.toml. On anything else they
-# are skipped with a loud warning (VELO_IMAGE_SNAPSHOTS=0 below); text .dump
+# are skipped with a loud warning (SELVAN_IMAGE_SNAPSHOTS=0 below); text .dump
 # snapshots and every other test stay strict everywhere.
 #
 # Set SNAPSHOT_RECORD=all to re-record snapshots (`mise run test:record`).
@@ -36,11 +36,11 @@ xcodegen generate
 
 # xcodebuild forwards TEST_RUNNER_-prefixed variables to the test process, minus
 # the prefix.
-export TEST_RUNNER_VELO_IMAGE_SNAPSHOTS="$image_snapshots"
+export TEST_RUNNER_SELVAN_IMAGE_SNAPSHOTS="$image_snapshots"
 export TEST_RUNNER_SNAPSHOT_TESTING_RECORD="${SNAPSHOT_RECORD:-missing}"
 
 xcodebuild test \
-  -project Velo.xcodeproj \
-  -scheme Velo \
+  -project Selvan.xcodeproj \
+  -scheme Selvan \
   -destination "platform=iOS Simulator,id=$udid" \
   -derivedDataPath build

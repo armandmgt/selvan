@@ -16,7 +16,7 @@ module SessionsHelper
 
   private
     # The webview signs in, so a native app's session carries the Hotwire Native user agent;
-    # NativeClient covers the `Velo-<platform>/<build>` form its API client sends.
+    # NativeClient covers the `Selvan-<platform>/<build>` form its API client sends.
     def native_platform(user_agent)
       NativeClient.from_user_agent(user_agent)&.platform&.then { it == :ios ? "iOS" : "Android" } ||
         user_agent.to_s[NATIVE_WEBVIEW, 1]

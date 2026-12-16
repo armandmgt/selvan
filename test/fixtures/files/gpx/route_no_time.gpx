@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- A planned route rather than a recording: <ele> but no <time>, matching what
      PlannedRoute#to_gpx emits and what Komoot / RideWithGPS export. -->
-<gpx creator="Velo" version="1.1" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx creator="Selvan" version="1.1" xmlns="http://www.topografix.com/GPX/1/1">
  <trk>
   <name>Boucle planifiée</name>
   <type>bike</type>

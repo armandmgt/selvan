@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Native activity detail — delete an activity and land back on the list without it
 tags:
   - regression

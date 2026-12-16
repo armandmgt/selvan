@@ -2,12 +2,12 @@
 
 The Rails app is wrapped by native iOS and Android apps under `native/`, using
 Hotwire Native (Strada bridge). The web side and the native shells share
-identifier `fr.armandmgt.velo`.
+identifier `app.selvan`.
 
 - **Layout:** `native/ios/` is an Xcode project — generated from `project.yml`
   via `xcodegen`. `native/android/` is a Gradle project.
 - **Dev server for native work: `bin/dev-native`, not `bin/dev`.** It sets
-  `VELO_NATIVE_DEV=1`, which `config/environments/development.rb` reads to turn
+  `SELVAN_NATIVE_DEV=1`, which `config/environments/development.rb` reads to turn
   off two dev-only features that make the native web views fail where
   production doesn't: Herb/ReActionView `debug_mode` (wraps ERB output in
   `<span>`s even inside `<head>`, so the parser closes `<head>` early, tracked
@@ -18,12 +18,12 @@ identifier `fr.armandmgt.velo`.
 - **Run them:** each folder has a `mise.toml` exposing platform tasks (start
   `bin/dev-native` from the repo root first).
   - `cd native/ios && mise run debug` — boots an iOS simulator (auto-picks an
-    available iPhone), regenerates `Velo.xcodeproj` via `xcodegen` if missing,
+    available iPhone), regenerates `Selvan.xcodeproj` via `xcodegen` if missing,
     builds the Debug scheme, installs to the simulator, and launches the app.
     The `simulator` task can be run alone to just boot a device.
   - `cd native/android && mise run debug` — boots an emulator (first available
     AVD) if none is attached, then `./gradlew :app:installDebug` and starts
-    `fr.armandmgt.velo/.main.MainActivity`. The `emulator` task boots alone.
+    `app.selvan/.main.MainActivity`. The `emulator` task boots alone.
 - **Native tests — the agent's check: `mise run test`.** Run it in
   `native/ios` or `native/android` after changing that platform; it runs every
   unit test and exits non-zero on any failure (CI runs the same command). iOS
@@ -78,7 +78,7 @@ identifier `fr.armandmgt.velo`.
   Debug builds can switch it on with a launch argument. iOS route planner
   (`/planned_routes/new` and `/planned_routes/:id/edit`, so the Parcours FAB and
   the Hotwire Itinéraires list and detail open it):
-  `xcrun simctl launch booted fr.armandmgt.velo -nativePlanner YES`
+  `xcrun simctl launch booted app.selvan -nativePlanner YES`
   (Maestro: `launchApp` with `arguments: { "-nativePlanner": true }`, since Maestro passes keys as given).
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,

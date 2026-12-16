@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Allow plain HTTP only to the local dev server (emulator host alias and
-     localhost). Production traffic to velo.armandmgt.fr stays HTTPS-only. -->
+     localhost). Production traffic to selvan.app stays HTTPS-only. -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>

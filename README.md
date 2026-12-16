@@ -1,6 +1,6 @@
-# Velo
+# Selvan
 
-Velo is a self-hosted cycling and running tracker: a personal alternative to Strava that keeps
+Selvan is a self-hosted cycling and running tracker: a personal alternative to Strava that keeps
 your activities on your own server. The interface is in French.
 
 ![An activity: route map and elevation profile](docs/screenshots/activity.jpg)
@@ -58,8 +58,8 @@ Requirements: Ruby (version in `.ruby-version`; `mise install` sets it up), Dock
 PostgreSQL client (`psql`) on your `PATH`.
 
 ```bash
-git clone https://github.com/armandmgt/velo.git
-cd velo
+git clone https://github.com/armandmgt/selvan.git
+cd selvan
 bundle install
 (cd lib/ruby_fit && rake compile)   # the app won't boot without the FIT extension
 docker compose up -d db              # PostgreSQL + PostGIS on port 5432

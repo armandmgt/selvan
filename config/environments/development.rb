@@ -3,13 +3,13 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
-  # Native profile (`bin/dev-native`, or VELO_NATIVE_DEV=1): turn off the dev-only
+  # Native profile (`bin/dev-native`, or SELVAN_NATIVE_DEV=1): turn off the dev-only
   # features that make the Hotwire Native web views misbehave. Herb/ReActionView
   # debug mode wraps ERB output in <span>s, even inside <head>, which closes <head>
   # early and makes tracked assets differ between pages (Turbo then invalidates
   # every push); Hotwire Spark live-swaps CSS, hiding the deploy trigger.
   # Read by config/initializers/reactionview.rb too.
-  config.x.native_dev = ActiveModel::Type::Boolean.new.cast(ENV.fetch("VELO_NATIVE_DEV", false))
+  config.x.native_dev = ActiveModel::Type::Boolean.new.cast(ENV.fetch("SELVAN_NATIVE_DEV", false))
   config.hotwire.spark.enabled = false if config.x.native_dev
 
   # Make code changes take effect immediately without server restart.

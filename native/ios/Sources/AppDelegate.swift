@@ -15,8 +15,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Prefix the WKWebView user agent. Hotwire Native already appends its own
         // "Hotwire Native iOS" marker, which is what turbo-rails' `hotwire_native_app?`
         // keys on to hide the web navbar and load native.css.
-        Hotwire.config.applicationUserAgentPrefix = "Velo iOS;"
-        Hotwire.config.defaultNavigationController = { VeloNavigationController() }
+        Hotwire.config.applicationUserAgentPrefix = "Selvan iOS;"
+        Hotwire.config.defaultNavigationController = { SelvanNavigationController() }
 
         // Native counterparts to the web's bridge Stimulus controllers.
         Hotwire.registerBridgeComponents([

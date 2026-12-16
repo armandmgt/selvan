@@ -7,7 +7,7 @@ module Mcp
         Changes only the fields sent. BRouter re-routes only when waypoints or sport are sent and differ, and
         only those updates count toward the limit of #{ROUTING_LIMIT.to} routings every
         #{ROUTING_LIMIT.within.in_minutes.to_i} minutes per rider, shared with create_planned_route.
-        Returns the route and url, its page in Velo. #{PlannedRouteRepresentation::DESCRIPTION}
+        Returns the route and url, its page in Selvan. #{PlannedRouteRepresentation::DESCRIPTION}
       TEXT
       annotations read_only_hint: false, destructive_hint: false, idempotent_hint: true, open_world_hint: false
       required_scope "planned_routes:write"

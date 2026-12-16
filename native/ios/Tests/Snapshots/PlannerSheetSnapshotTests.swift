@@ -1,7 +1,7 @@
 import SwiftUI
 import Testing
 import UIKit
-@testable import Velo
+@testable import Selvan
 
 private struct NoNetworkPlannerAPI: PlannerAPI {
     func preview(sport: String, waypoints: [LngLat]) async throws -> PlannerPreview { throw CancellationError() }

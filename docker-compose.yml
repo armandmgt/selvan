@@ -2,9 +2,9 @@ services:
   db:
     image: postgis/postgis:17-3.7
     environment:
-      POSTGRES_USER: velo
+      POSTGRES_USER: selvan
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: velo_development
+      POSTGRES_DB: selvan_development
     ports:
       - "127.0.0.1:5432:5432"
     volumes:

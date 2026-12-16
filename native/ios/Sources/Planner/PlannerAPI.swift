@@ -155,7 +155,7 @@ extension APIClient: PlannerAPI {
     }
 
     func importGPX(_ file: Data, filename: String) async throws -> PlannerImport {
-        let boundary = "velo-\(UUID().uuidString)"
+        let boundary = "selvan-\(UUID().uuidString)"
         var request = request("planned_routes/import_gpx.json")
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")

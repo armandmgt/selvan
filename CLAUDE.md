@@ -31,7 +31,7 @@ bin/rails db:migrate:with_data # Run schema + data migrations (data_migrate gem)
 ```
 
 Locally, the database runs in Docker (`docker-compose.yml`: `postgis/postgis:17-3.7`, role
-`velo`, db `velo_development`, port 5432). Always use `docker compose up -d db` — do not start a
+`selvan`, db `selvan_development`, port 5432). Always use `docker compose up -d db` — do not start a
 locally installed (e.g. Homebrew) Postgres, which won't have this data. Cloud sessions have no
 Docker: `.claude/hooks/session-start.sh` starts the container's Postgres 17 + PostGIS on the
 same role and port and prepares the test database.
@@ -53,7 +53,7 @@ password; the pre-fill expects `dev`.
 - **Write the PR body with the `mattpocock-skills:pr` skill** (invoke it before opening the PR): Summary, Evidence (before/after), Merge Danger. If the skill isn't available, use those three headings anyway. End the body with `Closes #<issue>` when the PR resolves an issue.
 - **Capturing UI screenshots:** reuse the Capybara/Selenium system-test harness — write a throwaway test under `test/system/` that logs in (`login(users(:one))`, password `password`), opens the UI, and calls `page.save_screenshot(Rails.root.join("tmp/<name>.png").to_s)`, then delete the test after the run. **Always capture both a desktop and a mobile view** (not just one). For the mobile view, resize first: `page.driver.browser.manage.window.resize_to(390, 844)`, then re-`visit` and save a separate `<name>-mobile.png`. Embed both in the PR body.
   - Before running, build CSS with `bin/rails tailwindcss:build` (`bin/rails server` alone does **not** compile Tailwind, so screenshots come out unstyled).
-  - The test DB load shells out to `psql`: mise installs a prebuilt one (`mise install`, conda-forge); pass `PGHOST=localhost PGUSER=velo PGPASSWORD=password`. If the test DB is stale, drop/recreate `velo_test` and load `db/structure.sql` with that `psql`.
+  - The test DB load shells out to `psql`: mise installs a prebuilt one (`mise install`, conda-forge); pass `PGHOST=localhost PGUSER=selvan PGPASSWORD=password`. If the test DB is stale, drop/recreate `selvan_test` and load `db/structure.sql` with that `psql`.
 - **Attaching screenshots:** never commit them. Reference each file from the body (`![Desktop](./tmp/<name>.png)`) and pass it with `--attach` to `gh pr create`, `gh pr edit` or `gh pr comment`: gh uploads it and rewrites the reference to the hosted copy. Native screenshots (Maestro `takeScreenshot`) go the same way. Open the PR afterwards and check the images render.
 - **Maintainer-only setup** (local tool paths) lives in an untracked `CLAUDE.local.md`. Read it when present; never commit its contents.
 
@@ -69,7 +69,7 @@ read [`docs/native.md`](docs/native.md).
 
 ## Architecture
 
-**Velo** is a Rails 8.1 cycling/running activity tracker — a self-hosted Strava alternative. French is the default locale (`i18n.default_locale = :fr`).
+**Selvan** is a Rails 8.1 cycling/running activity tracker — a self-hosted Strava alternative. French is the default locale (`i18n.default_locale = :fr`).
 
 **Stack:** Rails 8.1, PostgreSQL + PostGIS, Hotwire (Turbo + Stimulus), Tailwind CSS, Importmap (no Node build step), Solid Cache/Queue/Cable/Errors, Active Storage, Kamal for deployment.
 

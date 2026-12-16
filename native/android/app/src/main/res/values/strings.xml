@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Velo</string>
+    <string name="app_name">Selvan</string>
     <string name="signing_in">Connexion en cours</string>
     <string name="menu_open">Menu</string>
     <string name="update_required_title">Mise à jour nécessaire</string>
@@ -71,7 +71,7 @@
     <string name="heart_rate_pairing_intro">Mettez votre ceinture : elle apparaît ici dès qu\'elle détecte votre cœur.</string>
     <string name="heart_rate_pairing_searching">Recherche des ceintures à proximité…</string>
     <string name="heart_rate_pairing_pick">Touchez votre ceinture pour l\'associer.</string>
-    <string name="heart_rate_pairing_unavailable">Bluetooth est désactivé ou non autorisé pour Velo.</string>
+    <string name="heart_rate_pairing_unavailable">Bluetooth est désactivé ou non autorisé pour Selvan.</string>
     <string name="heart_rate_pairing_cancel">Annuler</string>
 
     <!-- Review/confirm screen before upload (#67). -->

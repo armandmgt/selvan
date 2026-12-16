@@ -214,13 +214,13 @@ extension RecordingMapView: MLNMapViewDelegate {
 
     func mapView(_ mapView: MLNMapView, viewFor annotation: MLNAnnotation) -> MLNAnnotationView? {
         if annotation === startMarker {
-            return EndpointMarkerView(reuseIdentifier: "velo-start", fill: .white, ring: accentColor)
+            return EndpointMarkerView(reuseIdentifier: "selvan-start", fill: .white, ring: accentColor)
         }
         if annotation === finishMarker {
-            return EndpointMarkerView(reuseIdentifier: "velo-finish", fill: accentColor, ring: .white)
+            return EndpointMarkerView(reuseIdentifier: "selvan-finish", fill: accentColor, ring: .white)
         }
         guard annotation === marker else { return nil }
-        let identifier = "velo-position"
+        let identifier = "selvan-position"
         let view = mapView.dequeueReusableAnnotationView(withIdentifier: identifier) as? PositionMarkerView
             ?? PositionMarkerView(reuseIdentifier: identifier, color: accentColor)
         return view
@@ -230,7 +230,7 @@ extension RecordingMapView: MLNMapViewDelegate {
 // MARK: - PositionMarkerView
 
 /// The current-position marker: a white-ringed accent dot with an expanding
-/// pulse halo (mirrors the design's `.velo-pos`).
+/// pulse halo (mirrors the design's `.selvan-pos`).
 private final class PositionMarkerView: MLNAnnotationView {
     init(reuseIdentifier: String, color: UIColor) {
         super.init(reuseIdentifier: reuseIdentifier)

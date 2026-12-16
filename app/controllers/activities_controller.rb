@@ -57,7 +57,7 @@ class ActivitiesController < ApplicationController
           render :new, status: :unprocessable_content
         end
         # Predates the error envelope; kept until MINIMUM_NATIVE_BUILD is past the builds that read it.
-        format.json { render json: { errors: @activity.errors.full_messages }, status: :unprocessable_content } # rubocop:disable Velo/RenderJsonBody
+        format.json { render json: { errors: @activity.errors.full_messages }, status: :unprocessable_content } # rubocop:disable Selvan/RenderJsonBody
       end
     end
   rescue ActiveRecord::RecordNotUnique
@@ -137,7 +137,7 @@ class ActivitiesController < ApplicationController
     respond_to do |format|
       format.html { redirect_to activity, notice: "Activité créée avec succès." }
       # The offline upload queue's body; predates the Jbuilder rule.
-      format.json { render json: { id: activity.id, url: activity_url(activity) }, status: :created, location: activity } # rubocop:disable Velo/RenderJsonBody
+      format.json { render json: { id: activity.id, url: activity_url(activity) }, status: :created, location: activity } # rubocop:disable Selvan/RenderJsonBody
     end
   end
 

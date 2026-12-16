@@ -2,8 +2,8 @@
 # (device + iOS runtime) pin is here. Image snapshots are recorded and verified
 # only on this pair; change both together and re-record (`mise run test:record`).
 [env]
-VELO_SIM_DEVICE = "iPhone 17"
-VELO_SIM_OS = "27.0"
+SELVAN_SIM_DEVICE = "iPhone 17"
+SELVAN_SIM_OS = "27.0"
 
 [tasks.test]
 description = "Run every unit test on the pinned simulator; non-zero exit on any failure"
@@ -41,13 +41,13 @@ run = """
 # model-version change keeps building the settings that were current then.
 xcodegen generate
 UDID=$(xcrun simctl list devices booted | grep -oE '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -n 1)
-xcodebuild -project Velo.xcodeproj -scheme Velo -configuration Debug \\
+xcodebuild -project Selvan.xcodeproj -scheme Selvan -configuration Debug \\
   -destination "platform=iOS Simulator,id=$UDID" \\
   -derivedDataPath build \\
   build
-APP_PATH="build/Build/Products/Debug-iphonesimulator/Velo.app"
+APP_PATH="build/Build/Products/Debug-iphonesimulator/Selvan.app"
 xcrun simctl install "$UDID" "$APP_PATH"
-xcrun simctl launch "$UDID" fr.armandmgt.velo
+xcrun simctl launch "$UDID" app.selvan
 echo "Backend: run bin/dev-native from the repo root (not bin/dev) for the dev server."
 """
 

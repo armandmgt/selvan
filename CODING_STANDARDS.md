@@ -1,7 +1,7 @@
 # Coding standards
 
 Read at review. Mechanical rules are RuboCop cops (`bin/rubocop`, house cops in
-`lib/rubocop/cop/velo/`); this file holds the judgement calls no cop can make.
+`lib/rubocop/cop/selvan/`); this file holds the judgement calls no cop can make.
 
 ## References
 

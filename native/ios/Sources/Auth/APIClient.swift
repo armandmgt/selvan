@@ -9,7 +9,7 @@ enum APIError: Error, Equatable {
 }
 
 /// The one HTTP client every native screen uses. Attaches the bearer token and
-/// the `Velo-iOS/<build>` user agent the server keys 426s on. On a 401 it
+/// the `Selvan-iOS/<build>` user agent the server keys 426s on. On a 401 it
 /// re-exchanges the webview cookie once and retries; a second 401 signs out.
 actor APIClient {
     struct Events: Sendable {

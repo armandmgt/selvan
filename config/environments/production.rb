@@ -57,10 +57,10 @@ Rails.application.configure do
   config.action_mailer.raise_delivery_errors = true
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "velo.armandmgt.fr" }
+  config.action_mailer.default_url_options = { host: "selvan.app" }
 
   # The issuer and resource identifiers the MCP endpoint advertises; its host is the only non-loopback Host /mcp accepts.
-  config.x.origin = "https://velo.armandmgt.fr"
+  config.x.origin = "https://selvan.app"
 
   # Deliver mail through AWS SES (SMTP interface). Credentials live in the encrypted
   # production credentials (bin/rails credentials:edit --environment production).

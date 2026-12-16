@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Native route planner saves an edited route as a new one
 tags:
   - regression

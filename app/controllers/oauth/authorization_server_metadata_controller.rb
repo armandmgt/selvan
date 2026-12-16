@@ -1,4 +1,4 @@
-# RFC 8414 metadata: where an assistant that found Velo through /mcp's protected-resource
+# RFC 8414 metadata: where an assistant that found Selvan through /mcp's protected-resource
 # metadata learns how to get a token. Clients identify by CIMD URL, never by registering.
 class Oauth::AuthorizationServerMetadataController < ActionController::API
   def show
