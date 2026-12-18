@@ -190,7 +190,7 @@ jobs:
 
       - name: Keep Roborazzi diffs from failed runs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: roborazzi-diffs
           path: native/android/app/build/outputs/roborazzi
@@ -231,7 +231,7 @@ jobs:
 
       - name: Keep snapshot diffs from failed runs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-test-results
           path: native/ios/build/Logs/Test/*.xcresult
@@ -293,7 +293,7 @@ jobs:
 #        run: bin/rails db:test:prepare test:system
 #
 #      - name: Keep screenshots from failed system tests
-#        uses: actions/upload-artifact@v4
+#        uses: actions/upload-artifact@v7
 #        if: failure()
 #        with:
 #          name: screenshots
