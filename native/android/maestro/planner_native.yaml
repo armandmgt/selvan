@@ -47,12 +47,12 @@ tags:
 - assertNotVisible:
     id: "planner-waypoint-3"
 
-# Dragging a handle moves it and refetches the preview. Down, not sideways: a
-# drag that reaches the side edge is taken by the back gesture.
+# Dragging a handle moves it and refetches the preview. A short drag from where
+# it was placed: a directional swipe can carry it under the sheet, and one that
+# reaches the side edge is taken by the back gesture.
 - swipe:
-    from:
-      id: "planner-waypoint-2"
-    direction: DOWN
+    start: "70%, 50%"
+    end: "60%, 62%"
     duration: 1000
 - extendedWaitUntil:
     visible: "2 points · .* · ok #2"
