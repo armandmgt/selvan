@@ -166,6 +166,15 @@ class ActivityIngestionTest < ActiveSupport::TestCase
     assert_equal 1, seen.size, "should geocode once, from the first fix"
   end
 
+  test "falls back to Unknown when the lookup fails" do
+    stub_geocoder { |*| raise NominatimClient::Error, "down" }
+
+    activity = ActivityIngestion.call(@user.activities.build, StringIO.new(ride_gpx),
+                                      filename: "ride.gpx", reverse_geocode: true)
+
+    assert_equal "Unknown", activity.location
+  end
+
   test "does not geocode a track with no located points" do
     route = Rails.root.join("test/fixtures/files/gpx/route_no_time.gpx").read
     stub_geocoder { |*| raise "should not geocode" }

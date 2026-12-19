@@ -68,7 +68,7 @@ class IgpsportSyncService
         name:         detail.title,
         name_pending: true,
         sport:        IgpsportClient.sport_for(detail.exercise_type),
-        location:     "Unknown"
+        location:     Activity::UNKNOWN_LOCATION
       )
 
       filename = "igpsport-#{detail.ride_id}.fit"
@@ -88,6 +88,7 @@ class IgpsportSyncService
 
       # Retain the source so the activity can be re-imported later.
       File.open(tmp.path, "rb") { |file| activity.source_file.attach(io: file, filename: filename) }
+      LocateActivityJob.perform_later(activity)
 
       :imported
     end

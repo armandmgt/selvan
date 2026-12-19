@@ -2,6 +2,7 @@ require "application_system_test_case"
 
 class ActivitiesTest < ApplicationSystemTestCase
   test "importing an activity" do
+    stub_reverse_geocode
     login(users(:one))
 
     visit activities_url
