@@ -1,8 +1,9 @@
 appId: app.selvan
-name: Native route planner behind the Debug switch (sheet, save and edit)
+name: Native route planner (sheet, save and edit)
 tags:
   - regression
 ---
+# Android mirror: native/android/maestro/planner_native_save.yaml.
 # Enregistrer opens the Hotwire route detail; its Modifier reopens the native
 # planner on the stored route. The preview routes through BRouter, so the dev
 # server needs network access. GPX import goes through the system document
@@ -13,8 +14,6 @@ tags:
     stopApp: true
     permissions:
       location: inuse
-    arguments:
-      "-nativePlanner": true
 - setLocation:
     latitude: 48.8566
     longitude: 2.3522
@@ -59,12 +58,13 @@ tags:
 - tapOn:
     id: "planner-save"
 
-# Saved: the tab shows the route's Hotwire detail.
+# Saved: the tab shows the route's Hotwire detail. The name field matches too,
+# so wait for the planner to close first.
 - extendedWaitUntil:
-    visible: "Boucle Maestro"
+    notVisible:
+      id: "planner-map"
     timeout: 20000
-- assertNotVisible:
-    id: "planner-map"
+- assertVisible: "Boucle Maestro"
 
 # Modifier sits below the map, which swallows swipes that start on it: start
 # above it, then below it (never in the bottom 10%, the tab bar).
@@ -93,7 +93,7 @@ tags:
 - tapOn:
     id: "planner-save"
 - extendedWaitUntil:
-    visible: "Boucle Maestro"
+    notVisible:
+      id: "planner-map"
     timeout: 20000
-- assertNotVisible:
-    id: "planner-map"
+- assertVisible: "Boucle Maestro"

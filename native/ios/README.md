@@ -3,7 +3,7 @@
 Native iOS shell around the Selvan web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WKWebView`, shares its cookie session for auth, and presents screens
-according to the path configuration served at `/configurations/ios_v3`.
+according to the path configuration served at `/configurations/ios_v4`.
 
 ## Prerequisites
 

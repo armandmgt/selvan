@@ -47,6 +47,10 @@
     {
       "patterns": ["^/activities/\\d+$"],
       "properties": { "native_screen": "activity_detail" }
+    },
+    {
+      "patterns": ["^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)"],
+      "properties": { "native_screen": "planner", "context": "modal" }
     }
   ]
 }

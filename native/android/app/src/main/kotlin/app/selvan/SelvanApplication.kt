@@ -26,7 +26,7 @@ import app.selvan.features.dashboard.DashboardFragment
 import app.selvan.features.dashboard.DebugSwitches
 import app.selvan.features.dashboard.HttpDashboardApi
 import app.selvan.features.dashboard.NotificationBadge
-import app.selvan.features.planner.DebugPlannerRouteDecisionHandler
+import app.selvan.features.planner.PlannerRouteDecisionHandler
 import app.selvan.features.web.WebFragment
 import app.selvan.main.FileDownloadRouteDecisionHandler
 import app.selvan.main.SignInRouteDecisionHandler
@@ -72,7 +72,7 @@ class SelvanApplication : Application() {
             } else {
                 PathConfiguration.Location(
                     assetFilePath = "json/path-configuration.json",
-                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v3"
+                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v4"
                 )
             }
         )
@@ -91,17 +91,14 @@ class SelvanApplication : Application() {
 
         // Replaces the library defaults; the custom handlers run first so they
         // intercept before AppNavigation hands a location to in-app routing:
-        // ActivityDetail starts the native detail wherever it is linked from, SignIn turns the login screen's redirect past the auth wall into a
+        // ActivityDetail and Planner start their native screens wherever they are linked from, SignIn turns the login screen's redirect past the auth wall into a
         // switch to the tabs, SignOut swaps back to LoginActivity on /session/new, FileDownload
         // diverts file exports (e.g. GPX) to the system DownloadManager instead
         // of a web destination that can't render the attachment, and TabRouting
         // switches to the tab that owns a section before routing there.
-        // Debug builds also get the native route planner switch (#83).
         Hotwire.registerRouteDecisionHandlers(
             ActivityDetailRouteDecisionHandler(),
-            *listOfNotNull(
-                DebugPlannerRouteDecisionHandler(this).takeIf { BuildConfig.DEBUG },
-            ).toTypedArray(),
+            PlannerRouteDecisionHandler(),
             SignInRouteDecisionHandler(),
             SignOutRouteDecisionHandler(),
             FileDownloadRouteDecisionHandler(),

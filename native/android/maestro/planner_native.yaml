@@ -1,0 +1,89 @@
+appId: app.selvan
+name: Native route planner (map, waypoints, handles)
+tags:
+  - regression
+---
+# Android mirror of native/ios/maestro/planner_native.yaml. `android_v4` routes
+# the Parcours FAB's /planned_routes/new to the native planner. The handles are
+# drawn over the map, so the flow reads the Debug-only state line
+# (`planner-state`) to follow the plan. The preview routes through BRouter, so
+# the dev server needs network access.
+- launchApp:
+    clearState: true
+    stopApp: true
+    permissions:
+      location: allow
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "^Parcours$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Nouveau parcours"
+- extendedWaitUntil:
+    visible: "Appui long sur la carte pour placer le départ"
+    timeout: 10000
+- waitForAnimationToEnd
+- assertVisible: "0 points · .*"
+
+# Long-press adds waypoints at the end; two of them fetch a preview.
+- longPressOn:
+    point: "30%, 35%"
+- assertVisible:
+    id: "planner-waypoint-1"
+- longPressOn:
+    point: "70%, 50%"
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #1"
+    timeout: 20000
+- assertVisible:
+    id: "planner-waypoint-2"
+- takeScreenshot: android-planner-two-points
+
+# A long press on a handle doesn't add one.
+- longPressOn:
+    id: "planner-waypoint-1"
+- assertNotVisible:
+    id: "planner-waypoint-3"
+
+# Dragging a handle moves it and refetches the preview. A short drag from where
+# it was placed: a directional swipe can carry it under the sheet, and one that
+# reaches the side edge is taken by the back gesture.
+- swipe:
+    start: "70%, 50%"
+    end: "60%, 62%"
+    duration: 1000
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #2"
+    timeout: 20000
+
+# Tapping a handle selects it; the delete action removes it.
+- tapOn:
+    id: "planner-waypoint-2"
+- assertVisible: "Supprimer le point 2"
+- takeScreenshot: android-planner-selected
+- tapOn: "Supprimer le point 2"
+- assertVisible: "1 points · .*"
+- assertNotVisible:
+    id: "planner-waypoint-2"
+
+# Undo brings it back, redo removes it again, clear empties the plan.
+- tapOn:
+    id: "planner-undo"
+- assertVisible: "2 points · .*"
+- tapOn:
+    id: "planner-redo"
+- assertVisible: "1 points · .*"
+- tapOn:
+    id: "planner-clear"
+- assertVisible: "0 points · .*"
+- tapOn:
+    id: "planner-undo"
+- assertVisible: "1 points · .*"
+
+- tapOn:
+    id: "planner-close"
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: "planner-close"

@@ -444,20 +444,19 @@ struct PlannerModelTests {
     }
 }
 
-@Suite("NativePlannerSwitch")
-struct NativePlannerSwitchTests {
+@Suite("PlannerRoute")
+struct PlannerRouteTests {
     private let base = URL(string: "http://localhost:3000")!
 
-    private func destination(_ path: String, enabled: Bool = true) -> PlannerDestination? {
-        NativePlannerSwitch.destination(for: base.appending(path: path), enabled: enabled)
+    private func destination(_ path: String) -> PlannerDestination? {
+        PlannerRoute.destination(for: base.appending(path: path))
     }
 
-    @Test("opens the new and edit pages only when switched on")
+    @Test("opens the new and edit pages")
     func destinations() {
         #expect(destination("planned_routes/new") == .new)
+        #expect(PlannerRoute.destination(for: URL(string: "http://localhost:3000/planned_routes/new?sport=run")!) == .new)
         #expect(destination("planned_routes/3/edit") == .edit(routeID: 3))
-        #expect(destination("planned_routes/new", enabled: false) == nil)
-        #expect(destination("planned_routes/3/edit", enabled: false) == nil)
     }
 
     @Test("leaves every other route page to the web")
@@ -465,6 +464,7 @@ struct NativePlannerSwitchTests {
         #expect(destination("planned_routes") == nil)
         #expect(destination("planned_routes/3") == nil)
         #expect(destination("planned_routes/abc/edit") == nil)
+        #expect(destination("planned_routes/3/edit.json") == nil)
         #expect(destination("activities/3/edit") == nil)
     }
 }
