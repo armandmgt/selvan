@@ -1,5 +1,6 @@
 package app.selvan.features.planner
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -21,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +42,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -48,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.selvan.R
 import kotlin.math.roundToInt
 
 /**
@@ -168,7 +172,7 @@ private fun MoreMenu(model: PlannerModel, state: PlannerState) {
         FilledTonalIconButton(
             onClick = { expanded = true },
             modifier = Modifier.testTag("planner-more").semantics { contentDescription = "Plus d’actions" },
-        ) { Text("⋯") }
+        ) { Icon(painterResource(R.drawable.ic_more_horiz), contentDescription = null) }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text("Enregistrer comme nouvel itinéraire") },
@@ -184,6 +188,13 @@ private fun MoreMenu(model: PlannerModel, state: PlannerState) {
 }
 
 @Composable
+private fun ChromeButton(@DrawableRes icon: Int, label: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    FilledTonalIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag).semantics { contentDescription = label }) {
+        Icon(painterResource(icon), contentDescription = null)
+    }
+}
+
+@Composable
 private fun TopChrome(model: PlannerModel, state: PlannerState, onClose: () -> Unit, showSummary: Boolean) {
     Column(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -191,11 +202,11 @@ private fun TopChrome(model: PlannerModel, state: PlannerState, onClose: () -> U
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilledTonalIconButton(onClick = onClose, modifier = Modifier.testTag("planner-close").semantics { contentDescription = "Fermer" }) { Text("✕") }
+            ChromeButton(R.drawable.ic_close, "Fermer", "planner-close", onClick = onClose)
             Spacer(Modifier.weight(1f))
-            FilledTonalIconButton(onClick = model::undo, enabled = state.canUndo, modifier = Modifier.testTag("planner-undo").semantics { contentDescription = "Annuler" }) { Text("↶") }
-            FilledTonalIconButton(onClick = model::redo, enabled = state.canRedo, modifier = Modifier.testTag("planner-redo").semantics { contentDescription = "Rétablir" }) { Text("↷") }
-            FilledTonalIconButton(onClick = model::clear, enabled = state.waypoints.isNotEmpty(), modifier = Modifier.testTag("planner-clear").semantics { contentDescription = "Effacer" }) { Text("⌫") }
+            ChromeButton(R.drawable.ic_undo, "Annuler", "planner-undo", enabled = state.canUndo, onClick = model::undo)
+            ChromeButton(R.drawable.ic_redo, "Rétablir", "planner-redo", enabled = state.canRedo, onClick = model::redo)
+            ChromeButton(R.drawable.ic_delete, "Effacer", "planner-clear", enabled = state.waypoints.isNotEmpty(), onClick = model::clear)
             if (state.offersSaveAsNew) MoreMenu(model, state)
         }
         state.selectedIndex?.let { i ->
@@ -205,10 +216,10 @@ private fun TopChrome(model: PlannerModel, state: PlannerState, onClose: () -> U
         }
         state.error?.let { message ->
             Row(
-                Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(50)).padding(start = 14.dp).testTag("planner-error"),
+                Modifier.background(MaterialTheme.colorScheme.errorContainer, RoundedCornerShape(20.dp)).padding(start = 14.dp).testTag("planner-error"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(message, fontSize = 13.sp, color = MaterialTheme.colorScheme.onErrorContainer)
+                Text(message, fontSize = 13.sp, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp))
                 TextButton(onClick = model::retry) { Text("Réessayer") }
             }
         }
