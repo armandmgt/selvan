@@ -9,8 +9,7 @@ final class AppTabsController: UIHostingController<AppTabsView>, UINavigationCon
     let model: AppTabsModel
     private let navigators: [AppTab: Navigator]
 
-    init(navigatorDelegate: NavigatorDelegate) {
-        let model = AppTabsModel()
+    init(model: AppTabsModel, navigatorDelegate: NavigatorDelegate) {
         self.model = model
         navigators = Dictionary(uniqueKeysWithValues: AppTab.allCases.map { tab in
             (tab, Navigator(configuration: .init(name: tab.rawValue, startLocation: tab.url), delegate: navigatorDelegate))

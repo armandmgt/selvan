@@ -206,17 +206,25 @@ struct ActivityUpdate: Decodable, Equatable, Sendable {
 struct APIRequestError: Error, Equatable {
     let status: Int
     let message: String?
+    /// A `validation_failed`'s error keys (`blank`, …) per attribute.
+    var fields: [String: [String]] = [:]
+}
 
-    static func message(from data: Data) -> String? {
+extension APIRequestError {
+    init(status: Int, body: Data) {
         struct Envelope: Decodable {
-            struct Body: Decodable { let message: String? }
+            struct Body: Decodable {
+                let message: String?
+                let fields: [String: [String]]?
+            }
             let error: Body
         }
-        return (try? JSONDecoder().decode(Envelope.self, from: data))?.error.message
+        let error = (try? JSONDecoder().decode(Envelope.self, from: body))?.error
+        self.init(status: status, message: error?.message, fields: error?.fields ?? [:])
     }
 }
 
-private extension JSONDecoder {
+extension JSONDecoder {
     static var api: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
@@ -254,13 +262,13 @@ extension APIClient: ActivityDetailAPI {
         _ = try await write("activities/\(id).json", method: "DELETE", body: Optional<[String: String]>.none)
     }
 
-    private func okData(_ path: String) async throws -> Data {
+    func okData(_ path: String) async throws -> Data {
         let (data, response) = try await data(for: request(path))
         guard response.statusCode == 200 else { throw HTTPStatusError(status: response.statusCode) }
         return data
     }
 
-    private func write(_ path: String, method: String, body: (some Encodable & Sendable)?) async throws -> Data {
+    func write(_ path: String, method: String, body: (some Encodable & Sendable)?) async throws -> Data {
         var request = request(path)
         request.httpMethod = method
         if let body {
@@ -269,7 +277,7 @@ extension APIClient: ActivityDetailAPI {
         }
         let (data, response) = try await data(for: request)
         guard (200..<300).contains(response.statusCode) else {
-            throw APIRequestError(status: response.statusCode, message: APIRequestError.message(from: data))
+            throw APIRequestError(status: response.statusCode, body: data)
         }
         return data
     }
