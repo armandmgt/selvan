@@ -99,10 +99,11 @@ struct ActivityFormatTests {
 struct ActivitiesListModelTests {
     private let api = FakeActivitiesAPI()
     private let router = FakeRouter()
+    private let badge = FakeBadge()
     private let model: ActivitiesListModel
 
     init() {
-        model = ActivitiesListModel(api: api, router: router)
+        model = ActivitiesListModel(api: api, router: router, badge: badge)
     }
 
     nonisolated static func activity(_ id: Int, location: String? = "Paris") -> ActivitySummary {
@@ -262,6 +263,21 @@ struct ActivitiesListModelTests {
         await model.settle()
 
         #expect(api.cursors == [nil])
+    }
+
+    @Test("each refetch also refetches the tab badge; paging doesn't")
+    func badgeRefetch() async {
+        await loaded(1, next: "c1")
+        #expect(badge.refetches == 1)
+
+        api.enqueue(.success(page(2)))
+        model.loadMore()
+        await model.settle()
+        #expect(badge.refetches == 1)
+
+        api.enqueue(.success(page(1)))
+        await model.pulledToRefresh()
+        #expect(badge.refetches == 2)
     }
 
     @Test("scrolling appends the following page with its cursor")

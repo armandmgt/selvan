@@ -123,7 +123,10 @@ Aligned, downsampled series: `elapsed_s`, `distance` (m), `coordinate`
 One uniform stride caps them at 1,000 points; index `i` of every array is the
 same moment. Values the activity lacks are null.
 
-### Dashboard: `GET /.json`, `GET /notifications.json`
+### Dashboard: `GET /`, `GET /notifications.json`
+
+The root route takes no `.json` extension (`/.json` is a 404): ask for `/` with
+`Accept: application/json`.
 
 `ActivityFeedsController#index` answers `periods[]` (`week` / `month` / `year` /
 `all`: `distance`, `moving_time`, `elevation_gain`, `count`, `delta_pct`,

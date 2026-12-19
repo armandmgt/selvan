@@ -4,61 +4,16 @@ import UIKit
 
 /// The native Activités tab root, where the path configuration (`ios_v2` on)
 /// gives `/activities` this `view_controller`.
-final class ActivitiesListViewController: UIHostingController<ActivitiesListView>, PathConfigurationIdentifiable {
+final class ActivitiesListViewController: TabRootViewController<ActivitiesListView>, PathConfigurationIdentifiable {
     static let pathConfigurationIdentifier = "activities_list"
 
-    private let model: ActivitiesListModel
-
-    init(api: ActivitiesFetching, router: NativeRouter) {
-        let model = ActivitiesListModel(api: api, router: router)
-        self.model = model
-        super.init(rootView: ActivitiesListView(model: model))
-        title = "Activités"
-
-        let center = NotificationCenter.default
-        center.addObserver(self, selector: #selector(enteredForeground), name: UIApplication.willEnterForegroundNotification, object: nil)
-        center.addObserver(self, selector: #selector(modalDismissed), name: .modalStackDidDismiss, object: nil)
-        center.addObserver(self, selector: #selector(tabSelected), name: .appTabSelected, object: nil)
+    init(api: ActivitiesFetching, router: NativeRouter, badge: BadgeRefetching) {
+        let model = ActivitiesListModel(api: api, router: router, badge: badge)
+        super.init(tab: .activities, model: model, rootView: ActivitiesListView(model: model))
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    /// Covers the first show and the way back from a pushed screen.
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        model.appeared()
-    }
-
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        model.disappeared()
-    }
-
-    /// On top of its tab's stack, with nothing presented over it.
-    private var isFrontmost: Bool {
-        navigationController?.topViewController === self && navigationController?.presentedViewController == nil
-    }
-
-    @objc private func enteredForeground() {
-        model.enteredForeground()
-    }
-
-    /// Sheets don't send their presenter appearance callbacks.
-    @objc private func modalDismissed() {
-        if isFrontmost, viewIfLoaded?.window != nil { model.appeared() }
-    }
-
-    /// A tab switch doesn't reliably send appearance callbacks either.
-    @objc private func tabSelected(_ notification: Notification) {
-        guard let selection = notification.object as? AppTabSelection else { return }
-        guard selection.tab == .activities else { return model.disappeared() }
-        guard isFrontmost else { return }
-        switch selection.change {
-        case .switched: model.appeared()
-        case .reselected: model.tabReselected()
-        }
-    }
 }
 
 /// Wires the stateless `ActivitiesListContent` to its `ActivitiesListModel`.

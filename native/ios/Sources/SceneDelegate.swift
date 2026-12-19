@@ -31,6 +31,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
     )
 
     private var tabs: AppTabsController?
+    private var badge: NotificationBadge?
 
     func scene(
         _ scene: UIScene,
@@ -104,6 +105,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             tabs.present(planner, animated: true)
             return .reject
         }
+        if fromTabBar, let badge, NativeDashboardSwitch.opens(
+            proposal.url,
+            enabled: UserDefaults.standard.bool(forKey: NativeDashboardSwitch.defaultsKey)
+        ) {
+            return .acceptCustom(DashboardViewController(
+                api: AuthSession.shared.client,
+                router: NavigatorRouter(navigator: navigator),
+                badge: badge
+            ))
+        }
         #endif
 
         if fromTabBar, let screen = nativeScreen(for: proposal, in: navigator) {
@@ -117,9 +128,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
     private func nativeScreen(for proposal: VisitProposal, in navigator: Navigator) -> UIViewController? {
         switch proposal.properties["view_controller"] as? String {
         case ActivitiesListViewController.pathConfigurationIdentifier:
+            guard let badge else { return nil }
             return ActivitiesListViewController(
                 api: AuthSession.shared.client,
-                router: NavigatorRouter(navigator: navigator)
+                router: NavigatorRouter(navigator: navigator),
+                badge: badge
             )
         case ActivityDetailViewController.pathConfigurationIdentifier:
             guard let id = ActivityDetailRoute.activityID(for: proposal.url) else { return nil }
@@ -190,11 +203,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
         switch state {
         case .signedIn:
             guard !(window?.rootViewController is AppTabsController) else { return }
-            let tabs = AppTabsController(navigatorDelegate: self)
+            let model = AppTabsModel()
+            // Before the tabs: creating them already proposes the first tab's root.
+            badge = NotificationBadge(api: AuthSession.shared.client, tabs: model)
+            let tabs = AppTabsController(model: model, navigatorDelegate: self)
             self.tabs = tabs
             window?.rootViewController = tabs
         case .signedOut:
             tabs = nil
+            badge = nil
             window?.rootViewController = unauthenticatedNavigator.rootViewController
             if unauthenticatedNavigator.rootViewController.viewControllers.isEmpty {
                 unauthenticatedNavigator.start()
@@ -204,6 +221,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             }
         case .updateRequired:
             tabs = nil
+            badge = nil
             window?.rootViewController = UIHostingController(rootView: UpdateRequiredView())
         }
     }

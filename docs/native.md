@@ -80,6 +80,7 @@ identifier `app.selvan`.
   the Hotwire Itinéraires list and detail open it):
   `xcrun simctl launch booted app.selvan -nativePlanner YES`
   (Maestro: `launchApp` with `arguments: { "-nativePlanner": true }`, since Maestro passes keys as given).
+  iOS Tableau de bord (`/`): same, with `-nativeDashboard YES`.
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`

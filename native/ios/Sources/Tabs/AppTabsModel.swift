@@ -86,7 +86,8 @@ final class AppTabsModel {
     private(set) var selection: AppTab = .dashboard
     var isRecording = false
     var unsentCount = 0
-    /// The web's "sorties à nommer" count, sent over the `notification-count` bridge.
+    /// Sorties à nommer plus components overdue for service: set by
+    /// `NotificationBadge`, and by Hotwire pages over the `notification-count` bridge.
     var notificationCount = 0
 
     @discardableResult

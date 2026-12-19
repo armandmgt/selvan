@@ -33,6 +33,30 @@ struct AuthSessionTests {
         #expect(request.value(forHTTPHeaderField: "Cookie") == nil)
     }
 
+    @Test("the dashboard is the root page asked for as JSON")
+    func dashboardRequest() async throws {
+        let (auth, _, _) = makeSession()
+        let recorder = StubURLProtocol.stub { _ in (404, Data()) }
+
+        _ = try? await auth.client.dashboard()
+
+        let request = try #require(recorder.requests.first)
+        #expect(request.url?.absoluteString == "https://selvan.test/")
+        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+    }
+
+    @Test("naming an activity sends only its name and reads back the saved one")
+    func nameActivityRequest() async throws {
+        let (auth, _, _) = makeSession()
+        let recorder = StubURLProtocol.stub { _ in (200, Data(#"{"id":7,"name":"Tour du lac"}"#.utf8)) }
+
+        #expect(try await auth.client.nameActivity(7, "Tour du lac") == "Tour du lac")
+
+        let request = try #require(recorder.requests.first)
+        #expect(request.httpMethod == "PATCH")
+        #expect(request.url?.path == "/activities/7.json")
+    }
+
     @Test("a 401 re-exchanges the cookie once and retries with the fresh token")
     func reExchangesOn401() async throws {
         let (auth, store, _) = makeSession()
