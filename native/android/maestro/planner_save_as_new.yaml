@@ -7,12 +7,11 @@ tags:
 # route, reopens it with Modifier, moves a waypoint and saves the edit as a new
 # route through the ⋯ menu: the copy's Hotwire detail opens with the " (copie)"
 # name. The preview routes through BRouter, so the dev server needs network access.
-#
-# The planner sits behind the Debug switch until #84, a marker file that
-# clearState would delete. Turn it on before running, in a Debug build:
-#   adb shell run-as app.selvan touch files/native_planner
 - launchApp:
+    clearState: true
     stopApp: true
+    permissions:
+      location: allow
 
 - runFlow: subflows/sign_in_if_needed.yaml
 
@@ -47,11 +46,12 @@ tags:
 - tapOn: "Nom"
 - inputText: "Boucle Copie Maestro"
 - tapOn: "^Enregistrer$"
+# The name field matches too: wait for the planner to close first.
 - extendedWaitUntil:
-    visible: "Boucle Copie Maestro"
+    notVisible:
+      id: "planner-map"
     timeout: 20000
-- assertNotVisible:
-    id: "planner-map"
+- assertVisible: "Boucle Copie Maestro"
 
 # Modifier sits below the map, which swallows swipes that start on it, and the
 # page gutter is in the back-gesture edge: swipe up from the content under the

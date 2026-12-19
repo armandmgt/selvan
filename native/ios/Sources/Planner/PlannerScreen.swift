@@ -4,6 +4,9 @@ import UIKit
 /// Presents the native planner full screen over the tabs. Once saved, it
 /// closes onto the route's Hotwire detail.
 final class PlannerViewController: UIHostingController<PlannerScreen> {
+    /// The `view_controller` the path configuration gives the planner's URLs.
+    static let pathConfigurationIdentifier = "planner"
+
     init(destination: PlannerDestination, api: PlannerAPI, router: NativeRouter) {
         let model = PlannerModel(api: api)
         var close: (_ savedRouteID: Int?) -> Void = { _ in }

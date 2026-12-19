@@ -80,15 +80,18 @@ tags:
 - assertVisible:
     id: "record_fab"
 
-# Action wiring B — the Parcours FAB routes to /planned_routes/new (modal). Its
-# title + back link are `hotwire-native:hidden`, so assert the route-planner
-# hint text, which is visible and unique to that form.
+# Action wiring B — the Parcours FAB routes /planned_routes/new to the native
+# planner, full screen over the tabs.
 - tapOn:
     text: "^Parcours$"
 - tapOn: "Nouveau parcours"
 - extendedWaitUntil:
-    visible: "Cliquez sur la carte.*"
+    visible: "Appui long sur la carte pour placer le départ"
     timeout: 10000
 - assertNotVisible:
     id: "record_fab"
 - takeScreenshot: android-fab-parcours-modal
+- tapOn:
+    id: "planner-close"
+- assertVisible:
+    id: "record_fab"

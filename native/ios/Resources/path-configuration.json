@@ -43,6 +43,10 @@
     {
       "patterns": ["^/activities/\\d+$"],
       "properties": { "view_controller": "activity_detail" }
+    },
+    {
+      "patterns": ["^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)"],
+      "properties": { "view_controller": "planner", "context": "modal" }
     }
   ]
 }

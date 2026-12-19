@@ -1,0 +1,86 @@
+appId: app.selvan
+name: Native route planner (sheet, save and edit)
+tags:
+  - regression
+---
+# Android mirror of native/ios/maestro/planner_native_save.yaml. Enregistrer
+# opens the Hotwire route detail; its Modifier reopens the native planner on the
+# stored route. The preview routes through BRouter, so the dev server needs
+# network access. GPX import goes through the system document picker and is
+# covered by unit tests, not here.
+- launchApp:
+    clearState: true
+    stopApp: true
+    permissions:
+      location: allow
+
+- runFlow: subflows/sign_in_if_needed.yaml
+
+- tapOn:
+    text: "^Parcours$"
+- waitForAnimationToEnd:
+    timeout: 10000
+- tapOn: "Nouveau parcours"
+- extendedWaitUntil:
+    visible: "Appui long sur la carte pour placer le départ"
+    timeout: 10000
+- waitForAnimationToEnd
+
+- longPressOn:
+    point: "30%, 35%"
+- longPressOn:
+    point: "70%, 50%"
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #.*"
+    timeout: 20000
+- takeScreenshot: android-planner-sheet-peek
+
+# The name field is in the expanded sheet.
+- swipe:
+    start: "50%, 86%"
+    end: "50%, 35%"
+    duration: 800
+- tapOn: "Nom"
+- inputText: "Boucle Maestro"
+- takeScreenshot: android-planner-sheet-name
+- tapOn: "^Enregistrer$"
+
+# Saved: the tab shows the route's Hotwire detail. The name field matches too,
+# so wait for the planner to close first.
+- extendedWaitUntil:
+    notVisible:
+      id: "planner-map"
+    timeout: 20000
+- assertVisible: "Boucle Maestro"
+
+# Modifier sits below the map, which swallows swipes that start on it, and the
+# page gutter is in the back-gesture edge: swipe up from the content under the
+# map (just above the tab bar, left of the FAB), which stays under it as it scrolls.
+# A fixed count: the web view reports Modifier as visible even off screen.
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: "20%, 85%"
+          end: "20%, 30%"
+          duration: 600
+- scrollUntilVisible:
+    element: "Modifier"
+    direction: DOWN
+    timeout: 5000
+    visibilityPercentage: 100
+
+# Modifier reopens the planner on the stored route, without routing again.
+- tapOn: "Modifier"
+- extendedWaitUntil:
+    visible: "2 points · .* · ok #0"
+    timeout: 10000
+- assertVisible:
+    id: "planner-waypoint-2"
+- takeScreenshot: android-planner-edit
+- tapOn: "^Enregistrer$"
+- extendedWaitUntil:
+    notVisible:
+      id: "planner-map"
+    timeout: 20000
+- assertVisible: "Boucle Maestro"

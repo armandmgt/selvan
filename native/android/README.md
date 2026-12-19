@@ -3,7 +3,7 @@
 Native Android shell around the Selvan web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WebView`, shares its cookie session for auth, and presents screens
-according to the path configuration served at `/configurations/android_v3`.
+according to the path configuration served at `/configurations/android_v4`.
 
 ## Prerequisites
 
@@ -57,7 +57,7 @@ the native shell (the web navbar is hidden for native clients by `native.css`).
 | `…/main/MainActivity.kt` | `HotwireActivity` with one navigator host per tab |
 | `…/main/AppTabBar.kt`, `TabBarState.kt` | App-owned Compose tab bar and the plain state behind it, the FAB and its badge |
 | `…/features/web/WebFragment.kt` | Default web destination (`hotwire://fragment/web`) |
-| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; reached only in Debug builds through `DebugPlannerRouteDecisionHandler` (`adb shell run-as app.selvan touch files/native_planner`, then restart) |
+| `…/features/planner/` | Native route planner: `PlannerModel` (waypoints, history, hit test, save, save as new, GPX import, edit), `PlannerApi`, `PlannerScreen` (handles, ⋯ menu), `PlannerSheet` (peek/expanded bottom sheet), `PlannerMap` (MapLibre + projection), `PlannerActivity`; `PlannerRouteDecisionHandler` starts it for the URLs `android_v4` marks `native_screen: planner` |
 | `res/layout/activity_main.xml` | Tab `NavigatorHost`s, the tab bar `ComposeView` and the FAB |
 | `res/xml/network_security_config.xml` | Dev cleartext whitelist |
 | `app/src/main/assets/json/path-configuration.json` | Bundled fallback path config |

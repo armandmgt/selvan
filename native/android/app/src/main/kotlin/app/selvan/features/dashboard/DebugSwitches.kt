@@ -17,14 +17,6 @@ object DebugSwitches {
     /** The bundled path configuration that adds the `^/$` → native dashboard rule. */
     const val NATIVE_DASHBOARD_CONFIG = "json/path-configuration-native-dashboard.json"
 
-    /**
-     * Maps `/planned_routes/new` and `/planned_routes/:id/edit` to the native
-     * planner: `adb shell run-as app.selvan touch files/native_planner`
-     * (Debug builds, then restart). Off: `rm files/native_planner`.
-     */
-    fun nativePlanner(context: Context): Boolean =
-        BuildConfig.DEBUG && File(context.filesDir, "native_planner").exists()
-
     fun nativeDashboard(context: Context): Boolean =
         BuildConfig.DEBUG && File(context.filesDir, "native_dashboard").exists()
 }

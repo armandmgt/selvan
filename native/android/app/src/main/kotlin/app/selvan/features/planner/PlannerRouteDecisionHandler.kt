@@ -1,25 +1,28 @@
 package app.selvan.features.planner
 
-import android.content.Context
 import android.net.Uri
+import dev.hotwire.core.config.Hotwire
 import dev.hotwire.navigation.activities.HotwireActivity
 import dev.hotwire.navigation.navigator.NavigatorConfiguration
 import dev.hotwire.navigation.routing.Router
-import app.selvan.features.dashboard.DebugSwitches
 
 /**
- * Debug builds only: maps `/planned_routes/new` and `/planned_routes/:id/edit`
- * to the native planner (a full-screen modal over the tabs) when
- * [DebugSwitches.nativePlanner] is on. The Parcours FAB and the Hotwire
- * Itinéraires list and detail all reach it by routing those URLs. The served
- * path configuration never wires it (#39); release builds do not register this
- * handler.
+ * Starts the native planner, a full-screen Activity over the tabs, for the
+ * `/planned_routes/new` and `/planned_routes/:id/edit` locations the path
+ * configuration marks `native_screen: planner` (`android_v4` on). The Parcours
+ * FAB and the Hotwire Itinéraires list and detail all reach it by routing
+ * those URLs.
+ *
+ * Must be registered ahead of the tab routing and
+ * [dev.hotwire.navigation.routing.AppNavigationRouteDecisionHandler].
  */
-class DebugPlannerRouteDecisionHandler(private val context: Context) : Router.RouteDecisionHandler {
-    override val name = "debug-native-planner"
+class PlannerRouteDecisionHandler(
+    private val properties: (String) -> Map<String, Any> = { Hotwire.config.pathConfiguration.properties(it) },
+) : Router.RouteDecisionHandler {
+    override val name = "native-planner"
 
     override fun matches(location: String, configuration: NavigatorConfiguration): Boolean =
-        DebugSwitches.nativePlanner(context) && target(location) != null
+        target(location) != null
 
     override fun handle(
         location: String,
@@ -34,17 +37,22 @@ class DebugPlannerRouteDecisionHandler(private val context: Context) : Router.Ro
         return Router.Decision.CANCEL
     }
 
+    /** What [location] opens in the planner, or null when it stays on the web. */
+    fun target(location: String): Target? =
+        if (properties(location)[NATIVE_SCREEN] == SCREEN) targetOf(location) else null
+
     sealed interface Target {
         data class New(val sport: String?) : Target
         data class Edit(val id: Long) : Target
     }
 
     companion object {
+        const val NATIVE_SCREEN = "native_screen"
+        const val SCREEN = "planner"
         private val NEW_PATH = Regex("^/planned_routes/new/?$")
         private val EDIT_PATH = Regex("^/planned_routes/(\\d+)/edit/?$")
 
-        /** What a location opens in the planner, or null for every other `/planned_routes` page. */
-        fun target(location: String): Target? {
+        private fun targetOf(location: String): Target? {
             val uri = Uri.parse(location)
             val path = uri.path.orEmpty()
             if (NEW_PATH.matches(path)) return Target.New(uri.getQueryParameter("sport"))
