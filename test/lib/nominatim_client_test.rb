@@ -54,10 +54,18 @@ class NominatimClientTest < ActiveSupport::TestCase
     assert_nil NominatimClient.new.reverse_geocode(0.0, 0.0)
   end
 
-  test "returns nil on a non-success response" do
+  test "a reverse lookup fails on a non-success response" do
     stub_maptiler_geocoding(body: { message: "Invalid key" }.to_json, status: 403)
 
-    assert_nil NominatimClient.new.reverse_geocode(48.8566, 2.3522)
+    assert_raises(NominatimClient::Error) { NominatimClient.new.reverse_geocode(48.8566, 2.3522) }
+  end
+
+  test "a reverse lookup fails on a timeout or a network error" do
+    [ Net::OpenTimeout, Net::ReadTimeout, SocketError, Errno::ECONNREFUSED, EOFError, OpenSSL::SSL::SSLError ].each do |error|
+      stub_request(:get, ReverseGeocodeHelper::MAPTILER_GEOCODING).to_raise(error)
+
+      assert_raises(NominatimClient::Error, error.name) { NominatimClient.new.reverse_geocode(48.8566, 2.3522) }
+    end
   end
 
   test "searches a place by name, biased toward a point, at most five results" do

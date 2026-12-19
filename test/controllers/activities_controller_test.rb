@@ -78,6 +78,18 @@ class ActivitiesControllerTest < ActionDispatch::IntegrationTest
     assert_requested :get, %r{\Ahttps://api\.maptiler\.com/geocoding/2\.353859,48\.851\.json}, times: 1
   end
 
+  test "an upload is saved as Unknown when the reverse geocoder times out or fails" do
+    [ -> { stub_request(:get, ReverseGeocodeHelper::MAPTILER_GEOCODING).to_timeout },
+      -> { stub_maptiler_geocoding(body: "{}", status: 503) } ].each do |outage|
+      outage.call
+
+      assert_difference("Activity.count") do
+        post activities_url, params: { activity: { name: "GPX upload", sport: "bike", source_file: file_fixture_upload("gpx/ride.gpx") } }
+      end
+      assert_equal "Unknown", Activity.last.location
+    end
+  end
+
   # The native recorder uploads multipart/form-data (the GPX file) while asking
   # for JSON back via the Accept header — not a JSON-encoded body.
   test "JSON create returns the activity id and url with a 201 and Location header" do

@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StravaImportServiceTest < ActiveSupport::TestCase
+  include ActiveJob::TestHelper
+
   setup do
     @user = users(:one)
     @zip_path = Rails.root.join("test/fixtures/files/exports/strava_one_activity.zip")
@@ -147,6 +149,33 @@ class StravaImportServiceTest < ActiveSupport::TestCase
 
     assert_equal 1, result[:skipped]
     assert_equal "Tarmac SL7", activity.reload.gear.name
+  end
+
+  test "each imported activity is located by its own job, not during the import" do
+    path = gear_zip_path([ [ "Ride", "" ], [ "Run", "" ] ])
+
+    assert_enqueued_jobs(2, only: LocateActivityJob) { call_service(path) }
+
+    imported = @user.activities.where(name: [ "Activité 1", "Activité 2" ])
+    assert_equal [ "Unknown", "Unknown" ], imported.pluck(:location)
+    imported.each { |activity| assert_enqueued_with(job: LocateActivityJob, args: [ activity ]) }
+    assert_not_requested :get, ReverseGeocodeHelper::MAPTILER_GEOCODING
+  end
+
+  test "a skipped duplicate enqueues no lookup" do
+    call_service
+
+    assert_no_enqueued_jobs(only: LocateActivityJob) { assert_equal 1, call_service[:skipped] }
+  end
+
+  test "an activity that fails to import enqueues no lookup" do
+    path = Rails.root.join("tmp/strava_broken_#{SecureRandom.hex(4)}.zip")
+    @gear_zips = [ path ]
+    Zip::File.open(path.to_s, create: true) do |zip|
+      zip.get_output_stream("activities/1.fit.gz") { |io| io.write("not gzipped") }
+    end
+
+    assert_no_enqueued_jobs(only: LocateActivityJob) { assert_equal 1, call_service(path.to_s)[:failed] }
   end
 
   private

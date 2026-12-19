@@ -25,6 +25,7 @@ class GearPickerTest < ApplicationSystemTestCase
   end
 
   test "an upload keeps the gear picked in the form" do
+    stub_reverse_geocode
     visit new_activity_url
 
     fill_in "Nom", with: "Sortie gravel"

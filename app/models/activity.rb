@@ -9,6 +9,8 @@ class Activity < ApplicationRecord
   # loading an activity leaves them behind.
   self.ignored_columns += Heatmap::TILE_PATH_ZOOMS.map { "tile_path_z#{it}" }
 
+  UNKNOWN_LOCATION = "Unknown"
+
   belongs_to :user
   belongs_to :gear, optional: true
   has_many :activity_data_points, dependent: :destroy

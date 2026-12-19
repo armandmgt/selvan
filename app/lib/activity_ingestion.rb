@@ -109,9 +109,16 @@ class ActivityIngestion
 
   def apply_location(track)
     if reverse_geocode && (fix = track.first_fix)
-      activity.location ||= NominatimClient.new.reverse_geocode(fix.lat, fix.lon)
+      activity.location ||= town_at(fix)
     end
-    activity.location ||= "Unknown"
+    activity.location ||= Activity::UNKNOWN_LOCATION
+  end
+
+  def town_at(fix)
+    NominatimClient.new.reverse_geocode(fix.lat, fix.lon)
+  rescue NominatimClient::Error => e
+    Rails.logger.warn "Ingesting without a town: #{e.message}"
+    nil
   end
 
   def apply_power
