@@ -67,6 +67,7 @@ class ConfigurationsController < ApplicationController
   # older builds keep the web pages they know how to show.
   NATIVE_ACTIVITIES_LIST = [ "^/activities$" ].freeze
   NATIVE_ACTIVITY_DETAIL = [ "^/activities/\\d+$" ].freeze
+  NATIVE_PLANNER = [ "^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)" ].freeze
 
   IOS_ACTIVITIES_LIST = { patterns: NATIVE_ACTIVITIES_LIST, properties: { view_controller: "activities_list" } }.freeze
   ANDROID_ACTIVITIES_LIST = {
@@ -78,6 +79,10 @@ class ConfigurationsController < ApplicationController
   # route decision handler starts it, and `uri` keeps the web fragment for
   # anything that bypasses the handler.
   ANDROID_ACTIVITY_DETAIL = { patterns: NATIVE_ACTIVITY_DETAIL, properties: { native_screen: "activity_detail" } }.freeze
+  # The planner is a full-screen modal over the tabs on both platforms. `context`
+  # is explicit because MODAL_PATTERNS misses `/planned_routes/new?sport=…`.
+  IOS_PLANNER = { patterns: NATIVE_PLANNER, properties: { view_controller: "planner", context: "modal" } }.freeze
+  ANDROID_PLANNER = { patterns: NATIVE_PLANNER, properties: { native_screen: "planner", context: "modal" } }.freeze
 
   def ios_v1
     render json: ios_configuration
@@ -101,6 +106,14 @@ class ConfigurationsController < ApplicationController
 
   def android_v3
     render json: with_native_screens(android_configuration, ANDROID_ACTIVITIES_LIST, ANDROID_ACTIVITY_DETAIL)
+  end
+
+  def ios_v4
+    render json: with_native_screens(ios_configuration, IOS_ACTIVITIES_LIST, IOS_ACTIVITY_DETAIL, IOS_PLANNER)
+  end
+
+  def android_v4
+    render json: with_native_screens(android_configuration, ANDROID_ACTIVITIES_LIST, ANDROID_ACTIVITY_DETAIL, ANDROID_PLANNER)
   end
 
   private

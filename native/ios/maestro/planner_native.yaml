@@ -1,19 +1,17 @@
 appId: app.selvan
-name: Native route planner behind the Debug switch (map, waypoints, handles)
+name: Native route planner (map, waypoints, handles)
 tags:
   - regression
 ---
-# The served path configuration still opens the web planner; the
-# `nativePlanner` launch argument switches Debug builds to the native one.
-# The preview routes through BRouter, so the dev server needs network access.
+# Android mirror: native/android/maestro/planner_native.yaml. `ios_v4` routes
+# the Parcours FAB's /planned_routes/new to the native planner. The preview
+# routes through BRouter, so the dev server needs network access.
 - launchApp:
     clearState: true
     clearKeychain: true
     stopApp: true
     permissions:
       location: inuse
-    arguments:
-      "-nativePlanner": true
 - setLocation:
     latitude: 48.8566
     longitude: 2.3522

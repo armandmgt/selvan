@@ -493,15 +493,10 @@ enum PlannerDestination: Equatable {
     case edit(routeID: Int)
 }
 
-/// Whether `/planned_routes/new` and `/planned_routes/:id/edit` open the native
-/// planner. Debug builds only: the served path configuration keeps the web
-/// planner until the planner has landed on both platforms (#39).
-enum NativePlannerSwitch {
-    /// The launch argument / user default that turns the screen on.
-    static let defaultsKey = "nativePlanner"
-
-    static func destination(for url: URL, enabled: Bool) -> PlannerDestination? {
-        guard enabled else { return nil }
+/// What a `/planned_routes/new` or `/planned_routes/:id/edit` URL opens in the
+/// planner. The path configuration decides whether those URLs go native.
+enum PlannerRoute {
+    static func destination(for url: URL) -> PlannerDestination? {
         let parts = url.pathComponents.filter { $0 != "/" }
         switch parts.count {
         case 2 where parts == ["planned_routes", "new"]:

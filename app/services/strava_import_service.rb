@@ -107,7 +107,7 @@ class StravaImportService
       name: metadata[:name] || "Sortie importée",
       name_pending: metadata.fetch(:name_pending, true),
       sport: metadata[:sport] || :bike,
-      location: "Unknown"
+      location: Activity::UNKNOWN_LOCATION
     )
     activity.gear = named_gear = gear_named(metadata[:gear_name], sport: activity.sport)
 
@@ -131,6 +131,7 @@ class StravaImportService
     File.open(file_path, "rb") do |file|
       activity.source_file.attach(io: file, filename: filename)
     end
+    LocateActivityJob.perform_later(activity)
 
     :imported
   end

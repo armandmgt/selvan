@@ -91,12 +91,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             return .reject
         }
 
-        #if DEBUG
+        // The planner presents full screen over the tabs, not inside the
+        // navigator's modal stack.
         if fromTabBar, let tabs,
-           let destination = NativePlannerSwitch.destination(
-               for: proposal.url,
-               enabled: UserDefaults.standard.bool(forKey: NativePlannerSwitch.defaultsKey)
-           ) {
+           proposal.properties["view_controller"] as? String == PlannerViewController.pathConfigurationIdentifier,
+           let destination = PlannerRoute.destination(for: proposal.url) {
             let planner = PlannerViewController(
                 destination: destination,
                 api: AuthSession.shared.client,
@@ -105,6 +104,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             tabs.present(planner, animated: true)
             return .reject
         }
+
+        #if DEBUG
         if fromTabBar, let badge, NativeDashboardSwitch.opens(
             proposal.url,
             enabled: UserDefaults.standard.bool(forKey: NativeDashboardSwitch.defaultsKey)
