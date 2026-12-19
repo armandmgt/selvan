@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 ---
 # Signed in: open the newest activity's native detail from the Activités tab.
 - tapOn:

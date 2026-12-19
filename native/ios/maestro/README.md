@@ -1,7 +1,7 @@
 # iOS Maestro flows
 
 Non-regression checks for the Hotwire Native iOS shell. Flows run against a
-booted simulator with the **debug** build of `fr.armandmgt.velo` already
+booted simulator with the **debug** build of `app.selvan` already
 installed (the `mise run debug` task takes care of that).
 
 ## Run one flow
@@ -23,7 +23,7 @@ maestro test maestro
   `PATH`, call it by that path or alias it). The Android flows in
   `native/android/maestro/` use the same version.
 - A simulator booted: `cd native/ios && mise run simulator`.
-- The Velo Debug app installed on it: `mise run debug` once.
+- The Selvan Debug app installed on it: `mise run debug` once.
 - Rails dev server running with the native profile (`bin/dev-native`, from
   the repo root — not plain `bin/dev`, whose Herb debug markup and Hotwire
   Spark make flows fail spuriously) so `localhost:3000` is reachable; the

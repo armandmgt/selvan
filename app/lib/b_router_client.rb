@@ -2,7 +2,7 @@ class BRouterClient
   include HTTParty
 
   base_uri "https://brouter.de"
-  headers "User-Agent" => "Velo"
+  headers "User-Agent" => "Selvan"
   # Worst case stays under the 30 s Thruster / kamal-proxy cut (ADR 0012).
   open_timeout 5
   read_timeout 20

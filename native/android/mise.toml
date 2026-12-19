@@ -13,9 +13,9 @@ if [ -z "$AVDS" ]; then
   exit 1
 fi
 
-if [ -n "${VELO_AVD:-}" ]; then
-  # Non-interactive (fastlane beta, CI): VELO_AVD names the AVD to boot.
-  AVD="$VELO_AVD"
+if [ -n "${SELVAN_AVD:-}" ]; then
+  # Non-interactive (fastlane beta, CI): SELVAN_AVD names the AVD to boot.
+  AVD="$SELVAN_AVD"
 else
   echo "Available AVDs:"
   i=1
@@ -51,7 +51,7 @@ description = "Build and run the app in debug variant"
 depends = ["emulator"]
 run = """
 ./gradlew :app:installDebug
-adb shell am start -n fr.armandmgt.velo/.main.LoginActivity
+adb shell am start -n app.selvan/.main.LoginActivity
 echo "Backend: run bin/dev-native from the repo root (not bin/dev) for the dev server."
 """
 

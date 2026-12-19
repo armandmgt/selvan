@@ -5,7 +5,7 @@ import Testing
 @Suite("AuthSession and APIClient", .serialized)
 @MainActor
 struct AuthSessionTests {
-    private let baseURL = URL(string: "https://velo.test")!
+    private let baseURL = URL(string: "https://selvan.test")!
 
     private func makeSession(token: String? = "old", cookie: String? = "session_id=abc") -> (AuthSession, FakeTokenStore, FakeCookieSource) {
         let store = FakeTokenStore(token: token)
@@ -29,7 +29,7 @@ struct AuthSessionTests {
 
         let request = try #require(recorder.requests.first)
         #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer old")
-        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Velo-iOS/42")
+        #expect(request.value(forHTTPHeaderField: "User-Agent") == "Selvan-iOS/42")
         #expect(request.value(forHTTPHeaderField: "Cookie") == nil)
     }
 

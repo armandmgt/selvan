@@ -1,12 +1,12 @@
 import Foundation
 import HotwireNative
 import Testing
-@testable import Velo
+@testable import Selvan
 
 @Suite("Login screen sign-in")
 @MainActor
 struct SceneDelegateSignInTests {
-    private let base = URL(string: "https://velo.test")!
+    private let base = URL(string: "https://selvan.test")!
 
     private func proposal(_ path: String, unauthenticated: Bool = false) -> VisitProposal {
         VisitProposal(

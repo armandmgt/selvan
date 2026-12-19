@@ -3,7 +3,7 @@
 The mobile apps move their core screens to SwiftUI (iOS) and Jetpack Compose
 (Android), inside an app-owned tab bar, and keep Hotwire Native for everything
 else. Fixing the hybrid in place was the cheaper option and was rejected. The
-deciding criterion is the **agent feedback loop**: Velo is maintained solo and
+deciding criterion is the **agent feedback loop**: Selvan is maintained solo and
 only through agents, and a change is only safe if an agent can get a
 deterministic pass/fail from a CLI check without a human looking at a device.
 

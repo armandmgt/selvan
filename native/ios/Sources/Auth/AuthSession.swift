@@ -41,7 +41,7 @@ final class AuthSession {
         self.cookies = cookies
         state = store.read() == nil ? .signedOut : .signedIn
 
-        let userAgent = "Velo-iOS/\(build)"
+        let userAgent = "Selvan-iOS/\(build)"
         exchanger = SessionExchanger(
             baseURL: baseURL, session: session, cookies: cookies, store: store, userAgent: userAgent
         )

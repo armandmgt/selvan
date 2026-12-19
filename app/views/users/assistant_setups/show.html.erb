@@ -5,10 +5,10 @@
 
   <p>
     Un assistant comme Claude ou ChatGPT peut lire vos activités, votre forme, votre matériel et vos
-    itinéraires, et créer des itinéraires pour vous. Ajoutez Velo à votre assistant avec cette adresse :
+    itinéraires, et créer des itinéraires pour vous. Ajoutez Selvan à votre assistant avec cette adresse :
   </p>
 
-  <%= render "copy_field", value: mcp_url, label: "Adresse du connecteur Velo" %>
+  <%= render "copy_field", value: mcp_url, label: "Adresse du connecteur Selvan" %>
 
   <p class="text-sm opacity-70">
     Cette adresse se colle dans votre assistant, pas dans le navigateur : l’ouvrir directement ne montre rien.
@@ -27,14 +27,14 @@
   <section id="assistant-claude-code">
     <h2>Claude Code</h2>
     <p>Dans un terminal, lancez :</p>
-    <%= render "copy_field", value: "claude mcp add --transport http velo #{mcp_url}", label: "Commande Claude Code" %>
-    <p>Puis, dans Claude Code, tapez <code>/mcp</code> et choisissez velo pour vous connecter.</p>
+    <%= render "copy_field", value: "claude mcp add --transport http selvan #{mcp_url}", label: "Commande Claude Code" %>
+    <p>Puis, dans Claude Code, tapez <code>/mcp</code> et choisissez selvan pour vous connecter.</p>
   </section>
 
   <section id="assistant-chatgpt">
     <h2>ChatGPT</h2>
     <ol>
-      <li>Ouvrez Paramètres → Applications et connecteurs → Paramètres avancés, et activez le mode développeur.</li>
+      <li>Ouvrez Paramètres → Applications et connecteurs → Paramètres avancés, et activez le mode déselvanppeur.</li>
       <li>Revenez à Applications et connecteurs et choisissez Créer.</li>
       <li>Donnez-lui un nom, collez l’adresse ci-dessus et choisissez l’authentification OAuth.</li>
     </ol>
@@ -45,7 +45,7 @@
   <section id="assistant-next">
     <h2>Et ensuite ?</h2>
     <ul>
-      <li>Votre assistant ouvre Velo : connectez-vous si besoin, puis vous voyez la page d’autorisation.</li>
+      <li>Votre assistant ouvre Selvan : connectez-vous si besoin, puis vous voyez la page d’autorisation.</li>
       <li>La lecture de vos données est toujours accordée. Vous pouvez décocher « Créer et modifier vos itinéraires ».</li>
       <li>L’assistant apparaît ensuite sous Assistants connectés dans vos <%= link_to "Réglages", user_path %>, et Révoquer lui retire l’accès.</li>
       <li>Les itinéraires qu’il crée sont toujours privés.</li>

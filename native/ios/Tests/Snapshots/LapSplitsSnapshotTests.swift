@@ -1,7 +1,7 @@
 import SnapshotTesting
 import Testing
 import UIKit
-@testable import Velo
+@testable import Selvan
 
 /// Proves the snapshot setup end to end: a strict text `.dump` of the split data
 /// (runs on any simulator) and an image of the split table (pinned simulator only).

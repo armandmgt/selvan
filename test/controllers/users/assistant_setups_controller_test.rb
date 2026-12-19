@@ -6,7 +6,7 @@ class Users::AssistantSetupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "shows the request host's connector URL and the Claude Code command" do
-    host! "velo.example.org"
+    host! "selvan.example.org"
     https!
     login(users(:one))
 
@@ -14,8 +14,8 @@ class Users::AssistantSetupsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Connecter un assistant"
-    assert_select "input[readonly][value=?]", "https://velo.example.org/mcp"
-    assert_select "input[readonly][value=?]", "claude mcp add --transport http velo https://velo.example.org/mcp"
+    assert_select "input[readonly][value=?]", "https://selvan.example.org/mcp"
+    assert_select "input[readonly][value=?]", "claude mcp add --transport http selvan https://selvan.example.org/mcp"
     assert_select "h2", "Exemples de demandes"
   end
 

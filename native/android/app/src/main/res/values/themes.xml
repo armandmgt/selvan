@@ -4,7 +4,7 @@
          the whole native chrome (bottom nav, FAB, dialogs, …) matches the rest of
          the app. The brand_* colors carry light + dark values (values +
          values-night), so this single DayNight theme switches automatically. -->
-    <style name="Theme.Velo" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Theme.Selvan" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>
         <item name="colorPrimaryContainer">@color/brand_primary</item>
@@ -25,13 +25,13 @@
              elevated chrome (the Hotwire app bar, bottom nav) keeps its flat base
              color instead of getting a tinted overlay. -->
         <item name="elevationOverlayEnabled">false</item>
-        <item name="appBarLayoutStyle">@style/Velo.AppBar</item>
+        <item name="appBarLayoutStyle">@style/Selvan.AppBar</item>
         <item name="colorSurfaceVariant">@color/brand_base_300</item>
         <item name="colorOnSurfaceVariant">@color/brand_base_content_muted</item>
     </style>
 
     <!-- Flat base-100 app bar matching the web `navbar bg-base-100`; no lift tint. -->
-    <style name="Velo.AppBar" parent="Widget.Material3.AppBarLayout">
+    <style name="Selvan.AppBar" parent="Widget.Material3.AppBarLayout">
         <item name="android:background">@color/brand_base_100</item>
         <item name="liftOnScroll">false</item>
     </style>

@@ -1,6 +1,6 @@
 require "test_helper"
 require "rubocop"
-require_relative "../../../lib/rubocop/cop/velo/render_json_body"
+require_relative "../../../lib/rubocop/cop/selvan/render_json_body"
 
 class RenderJsonBodyTest < ActiveSupport::TestCase
   test "flags a JSON body rendered from a hash" do
@@ -19,6 +19,6 @@ class RenderJsonBodyTest < ActiveSupport::TestCase
 
   def offenses(source)
     processed = RuboCop::ProcessedSource.new(source, 3.4, "app/controllers/example_controller.rb")
-    RuboCop::Cop::Commissioner.new([ RuboCop::Cop::Velo::RenderJsonBody.new ]).investigate(processed).offenses
+    RuboCop::Cop::Commissioner.new([ RuboCop::Cop::Selvan::RenderJsonBody.new ]).investigate(processed).offenses
   end
 end

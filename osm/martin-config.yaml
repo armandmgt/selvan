@@ -5,7 +5,7 @@ cors:
   origin:
     - "http://localhost:3000"
     - "https://minipc.armandmgt.fr"
-    - "https://velo.armandmgt.fr"
+    - "https://selvan.app"
 
 # Sources are auto-discovered from the database.
 # You can define custom sources here if needed.

@@ -8,14 +8,14 @@ module Mcp
       Names the rider typed (activities, routes, gear) are returned verbatim, usually in French.
       New planned routes are private.
       When the rider names places, call search_places before create_planned_route.
-      Share the url a tool returns so the rider can open it in Velo.
+      Share the url a tool returns so the rider can open it in Selvan.
     TEXT
 
     class << self
       attr_accessor :tools
 
       def build(scopes:)
-        ::MCP::Server.new(name: "velo", title: "Velo", website_url: origin, icons: icons, instructions: INSTRUCTIONS,
+        ::MCP::Server.new(name: "selvan", title: "Selvan", website_url: origin, icons: icons, instructions: INSTRUCTIONS,
                           tools: tools.select { scopes.include?(it.required_scope) })
       end
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes worktrees that the velo Orca automations created and no run uses anymore.
+# Removes worktrees that the selvan Orca automations created and no run uses anymore.
 # The automation prechecks call it every hour, so leftovers don't pile up.
 #
 # Runs can't clean up after themselves: Orca refuses `orca worktree rm` from a terminal inside the
@@ -27,7 +27,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 MIN_AGE_MINUTES=180
 DONE_MINUTES=60   # an agent whose turn ended this long ago has finished its run
 BUDGET_SECONDS=90 # don't start another removal after this, to stay within the precheck timeout
-STATE_DIR="$HOME/.cache/velo-agents"
+STATE_DIR="$HOME/.cache/selvan-agents"
 LOG="$STATE_DIR/sweep.log"
 LOCK="$STATE_DIR/sweep.lock"
 REPO_ROOT="$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")"

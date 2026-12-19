@@ -45,7 +45,7 @@ class SolidErrorsFrontendTest < ActionDispatch::IntegrationTest
   test "flags reports coming from the native shells" do
     report = assert_error_reported(SolidErrors::Frontend::BrowserError) do
       post_reports [ { message: "boom", source: "window" } ],
-                   headers: { "HTTP_USER_AGENT" => "Velo iOS Turbo Native" }
+                   headers: { "HTTP_USER_AGENT" => "Selvan iOS Turbo Native" }
     end
 
     assert_equal true, report.context[:native]

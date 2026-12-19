@@ -12,7 +12,7 @@ class SessionsController < ApplicationController
     respond_to do |format|
       format.json do
         # Predates the Jbuilder rule (docs/native-json-api.md).
-        render json: { # rubocop:disable Velo/RenderJsonBody
+        render json: { # rubocop:disable Selvan/RenderJsonBody
           token: Current.session.generate_token_for(:native_api),
           user: { id: Current.user.id, email_address: Current.user.email_address }
         }

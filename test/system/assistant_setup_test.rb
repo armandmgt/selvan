@@ -9,7 +9,7 @@ class AssistantSetupTest < ApplicationSystemTestCase
 
     assert_selector "h1", text: "Connecter un assistant"
     mcp_url = "#{Capybara.current_session.server.base_url}/mcp"
-    assert_selector "input[readonly][aria-label='Adresse du connecteur Velo'][value='#{mcp_url}']"
-    assert_selector "input[readonly][aria-label='Commande Claude Code'][value='claude mcp add --transport http velo #{mcp_url}']"
+    assert_selector "input[readonly][aria-label='Adresse du connecteur Selvan'][value='#{mcp_url}']"
+    assert_selector "input[readonly][aria-label='Commande Claude Code'][value='claude mcp add --transport http selvan #{mcp_url}']"
   end
 end

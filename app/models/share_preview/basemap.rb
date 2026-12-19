@@ -40,7 +40,7 @@ class SharePreview::Basemap
     return blank unless y.between?(0, count - 1)
 
     response = HTTParty.get("https://api.maptiler.com/maps/#{MAP_ID}/256/#{zoom}/#{x % count}/#{y}@2x.png",
-                            query: { key: api_key }, headers: { "User-Agent" => "Velo" }, timeout: 5)
+                            query: { key: api_key }, headers: { "User-Agent" => "Selvan" }, timeout: 5)
     raise Error, "HTTP #{response.code}" unless response.success?
 
     image = Vips::Image.new_from_buffer(response.body, "")

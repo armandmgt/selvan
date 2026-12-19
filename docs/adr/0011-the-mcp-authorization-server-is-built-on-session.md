@@ -1,6 +1,6 @@
 # The MCP authorization server is built on Session
 
-Velo is the OAuth authorization server for its own MCP endpoint, and it is
+Selvan is the OAuth authorization server for its own MCP endpoint, and it is
 hand-rolled rather than Doorkeeper. Each **Assistant connecté** is one `sessions`
 row (`kind: assistant`, next to `browser` and `service_account`). Its access token
 (1 h) and refresh token are `generates_token_for` purposes bound to `created_at`
@@ -20,6 +20,6 @@ The official `mcp` gem only does the resource-server side.
 ## Consequences
 
 - Fetching CIMD documents (SSRF guards), the `/authorize` and `/token` endpoints
-  and their security review are Velo's own code.
+  and their security review are Selvan's own code.
 - Signed tokens can't tell a replayed refresh token from a forged one, so there is
   rotation but no reuse detection: an old refresh token is just `invalid_grant`.

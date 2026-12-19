@@ -4,7 +4,7 @@ module Mcp
       tool_name "get_athlete"
       title "Athlete profile"
       description <<~TEXT.squish
-        The rider's training thresholds: FTP, the FTP Velo suggests from their best 20-minute power
+        The rider's training thresholds: FTP, the FTP Selvan suggests from their best 20-minute power
         of the last six months, max heart rate, and the heart-rate and power zones these give.
         A zone's max is exclusive and null for the top zone. Null wherever the rider set nothing.
       TEXT

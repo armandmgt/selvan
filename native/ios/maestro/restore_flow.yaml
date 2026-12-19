@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Kill recovery (record → kill → restored paused → Reprendre → Arrêter)
 tags:
   - regression

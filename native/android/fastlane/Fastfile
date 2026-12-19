@@ -22,7 +22,7 @@ platform :android do
     gradle(
       task: "clean bundle",
       build_type: "Release",
-      properties: { "velo.versionCode" => next_code },
+      properties: { "selvan.versionCode" => next_code },
     )
 
     upload_to_play_store(
@@ -73,7 +73,7 @@ platform :android do
 
   def prod_smoke(smoke)
     Dir.chdir("..") do
-      # Boots an emulator when none is attached (set VELO_AVD to skip the prompt).
+      # Boots an emulator when none is attached (set SELVAN_AVD to skip the prompt).
       sh("mise run emulator")
       sh("./gradlew", ":app:assembleRelease")
       apk = "app/build/outputs/apk/release/app-release.apk"

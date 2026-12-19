@@ -22,7 +22,7 @@ module JsonApi
     def render_json_error(code, status:, fields: nil, message: I18n.t(code, scope: "api.errors"))
       error = { code: code.to_s, message: message }
       error[:fields] = fields if fields
-      render json: { error: error }, status: status # rubocop:disable Velo/RenderJsonBody -- the error envelope itself
+      render json: { error: error }, status: status # rubocop:disable Selvan/RenderJsonBody -- the error envelope itself
     end
 
     # 422 `validation_failed`, with `fields` mapping each attribute to its error

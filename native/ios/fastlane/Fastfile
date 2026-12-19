@@ -1,7 +1,7 @@
 default_platform(:ios)
 
-XCODEPROJ = "Velo.xcodeproj"
-SCHEME = "Velo"
+XCODEPROJ = "Selvan.xcodeproj"
+SCHEME = "Selvan"
 
 platform :ios do
   before_all do
@@ -15,10 +15,10 @@ platform :ios do
   desc "Create the App Store Connect app record (run once)"
   lane :create_app do
     produce(
-      app_name: "Velo - Activity Tracker",
+      app_name: "Selvan - Activity Tracker",
       language: "fr-FR",
       app_version: "0.1.0",
-      sku: "fr.armandmgt.velo",
+      sku: "app.selvan",
     )
   end
 
@@ -120,7 +120,7 @@ platform :ios do
       # scripts/pinned-simulator.sh boots the simulator pinned in mise.toml and
       # prints "<udid> pinned|unpinned"; it fails with a clear message if missing.
       udid = sh("scripts/pinned-simulator.sh", log: false).strip.split.first
-      sh("xcrun", "simctl", "install", udid, "build/smoke/Build/Products/Release-iphonesimulator/Velo.app")
+      sh("xcrun", "simctl", "install", udid, "build/smoke/Build/Products/Release-iphonesimulator/Selvan.app")
 
       # log: false keeps the password out of the lane output.
       sh(

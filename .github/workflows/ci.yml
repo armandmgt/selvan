@@ -75,9 +75,9 @@ jobs:
       postgres:
         image: postgis/postgis:17-3.5
         env:
-          POSTGRES_USER: velo
+          POSTGRES_USER: selvan
           POSTGRES_PASSWORD: password
-          POSTGRES_DB: velo_test
+          POSTGRES_DB: selvan_test
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
@@ -104,7 +104,7 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
-          DATABASE_URL: postgis://velo:password@localhost:5432/velo_test
+          DATABASE_URL: postgis://selvan:password@localhost:5432/selvan_test
         run: bin/rails db:test:prepare test
 
   # --- Native apps (#50) -----------------------------------------------------

@@ -1,4 +1,4 @@
-appId: fr.armandmgt.velo
+appId: app.selvan
 name: Logout returns to unauthenticated root
 tags:
   - regression
