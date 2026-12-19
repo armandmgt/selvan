@@ -14,22 +14,30 @@ class NominatimClient
 
   FORWARD_LIMIT = 5
 
+  TIMEOUTS = { open_timeout: 3, read_timeout: 5 }.freeze
+
+  REQUEST_ERRORS = [ Timeout::Error, SocketError, SystemCallError, EOFError, OpenSSL::SSL::SSLError,
+                     JSON::ParserError ].freeze
+
   class Error < StandardError; end
 
   # coordinates: [lng, lat]. kind: MapTiler's place type (municipality, poi, address, …).
   Place = Data.define(:name, :kind, :coordinates)
 
-  # Returns the most specific place name for the coordinates, or nil.
+  # Returns the most specific place name for the coordinates, nil when there is
+  # none, or raises Error when the lookup itself fails.
   def reverse_geocode(lat, lon)
     response = self.class.get(
       "/geocoding/#{lon},#{lat}.json",
-      query: { key: Rails.application.credentials.maptiler_api_key }
+      query: { key: Rails.application.credentials.maptiler_api_key }, **TIMEOUTS
     )
 
     Rails.logger.info "maptiler reverse geocode response: #{response.inspect}"
-    return unless response.success?
+    raise Error, "MapTiler reverse geocoding failed (#{response.code})" unless response.success?
 
     best_place(response["features"]&.first)
+  rescue *REQUEST_ERRORS => e
+    raise Error, "MapTiler reverse geocoding failed: #{e.class}"
   end
 
   # Returns up to FORWARD_LIMIT places matching the query, or raises Error.
@@ -38,7 +46,7 @@ class NominatimClient
     response = self.class.get(
       "/geocoding/#{ERB::Util.url_encode(query)}.json",
       query: { key: Rails.application.credentials.maptiler_api_key, limit: FORWARD_LIMIT, proximity: near&.join(",") }.compact,
-      open_timeout: 3, read_timeout: 5
+      **TIMEOUTS
     )
     raise Error, "MapTiler forward geocoding failed (#{response.code})" unless response.success?
 
@@ -46,7 +54,7 @@ class NominatimClient
       Place.new(name: feature["place_name"].presence || feature["text"], kind: Array(feature["place_type"]).first,
                 coordinates: feature["center"])
     end
-  rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError, JSON::ParserError => e
+  rescue *REQUEST_ERRORS => e
     raise Error, "MapTiler forward geocoding failed: #{e.class}"
   end
 

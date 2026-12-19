@@ -94,7 +94,7 @@ Activities come from three sources, all converging on the extractors in `app/lib
 2. **Strava export** — `StravaImportService` walks the ZIP, handling `.fit` / `.fit.gz` / `.gpx` / `.gpx.gz` (gzip-decompressed first), with deduplication.
 3. **iGPSport sync** — `IgpsportSyncJob` (recurring hourly, see below) runs `IgpsportSyncService`, which uses `IgpsportClient` to authenticate and download rides.
 
-All extractors: extract metrics → create `ActivityDataPoint` records → reverse geocode the first valid GPS point via `NominatimClient` (resolved to town/commune level, skipped on bulk imports via `reverse_geocode: false`) → build a PostGIS LineString path from all valid GPS points.
+All extractors: extract metrics → create `ActivityDataPoint` records → reverse geocode the first valid GPS point via `NominatimClient` (resolved to town/commune level, off for the Strava and iGPSport imports, whose activities get their town afterwards from `LocateActivityJob`) → build a PostGIS LineString path from all valid GPS points.
 
 ### Key Patterns
 

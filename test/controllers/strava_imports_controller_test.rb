@@ -1,6 +1,8 @@
 require "test_helper"
 
 class StravaImportsControllerTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup do
     @user = users(:one)
     sign_in_as(@user)
