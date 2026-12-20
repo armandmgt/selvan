@@ -4,7 +4,7 @@ import Observation
 /// One list row, as `GET /activities.json` serves it (SI units, see docs/native-json-api.md).
 struct ActivitySummary: Decodable, Equatable, Identifiable, Sendable {
     let id: Int
-    let name: String
+    var name: String
     let sport: String
     let startTime: Date
     let location: String?
@@ -63,6 +63,7 @@ extension APIClient: ActivitiesFetching {
 /// A refetch replaces the loaded pages with a fresh first page; if it fails while
 /// rows are showing, the rows stay. Refetches don't stack: one in flight absorbs
 /// the others, and it cancels a paging fetch (whose cursor it would invalidate).
+/// Each one also refetches the tab badge.
 @MainActor
 @Observable
 final class ActivitiesListModel {
@@ -83,12 +84,14 @@ final class ActivitiesListModel {
 
     @ObservationIgnored private let api: ActivitiesFetching
     @ObservationIgnored private let router: NativeRouter
+    @ObservationIgnored private let badge: BadgeRefetching
     @ObservationIgnored private var refetchTask: Task<Void, Never>?
     @ObservationIgnored private var moreTask: Task<Void, Never>?
 
-    init(api: ActivitiesFetching, router: NativeRouter) {
+    init(api: ActivitiesFetching, router: NativeRouter, badge: BadgeRefetching) {
         self.api = api
         self.router = router
+        self.badge = badge
     }
 
     func appeared() {
@@ -156,6 +159,7 @@ final class ActivitiesListModel {
         moreTask = nil
         loadingMore = false
         if items.isEmpty { phase = .loading }
+        badge.refetch()
         refetchTask = Task {
             do {
                 let page = try await api.activitiesPage(nil)

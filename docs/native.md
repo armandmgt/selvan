@@ -79,7 +79,11 @@ identifier `app.selvan`.
   in the next path-configuration version (ADR 0007). `ios_v4` / `android_v4`
   route `/planned_routes/new` and `/planned_routes/:id/edit` to the native
   planner as a full-screen modal, so the Parcours FAB and the Hotwire
-  Itinéraires list and detail open it.
+  Itinéraires list and detail open it. While a screen is still held back,
+  Debug builds can switch it on with a launch argument. iOS Tableau de bord (`/`):
+  `xcrun simctl launch booted app.selvan -nativeDashboard YES`
+  (Maestro: `launchApp` with `arguments: { "-nativeDashboard": true }`, since
+  Maestro passes keys as given).
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`

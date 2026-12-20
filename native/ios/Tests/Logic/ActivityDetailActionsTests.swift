@@ -72,8 +72,8 @@ struct ActivityDetailEffortsDecodingTests {
 
     @Test("an error envelope yields its message")
     func envelope() throws {
-        #expect(APIRequestError.message(from: try golden("error_not_found")) == "Cet élément est introuvable.")
-        #expect(APIRequestError.message(from: Data("<html>".utf8)) == nil)
+        #expect(APIRequestError(status: 404, body: try golden("error_not_found")).message == "Cet élément est introuvable.")
+        #expect(APIRequestError(status: 502, body: Data("<html>".utf8)).message == nil)
     }
 }
 
