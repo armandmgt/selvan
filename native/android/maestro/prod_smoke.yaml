@@ -34,14 +34,16 @@ tags:
 - waitForAnimationToEnd:
     timeout: 10000
 - extendedWaitUntil:
-    visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+    visible:
+      id: "dashboard"
     timeout: 60000
 
 # The Activités tab loads.
 - tapOn: "Activités"
 - waitForAnimationToEnd:
     timeout: 10000
-- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertNotVisible:
+    id: "dashboard"
 - assertVisible: "Tableau de bord"
 
 # Sweep: a previous red run may have stranded a recording. Delete it first so

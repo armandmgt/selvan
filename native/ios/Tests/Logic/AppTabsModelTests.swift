@@ -7,6 +7,15 @@ struct AppTabsModelTests {
         #expect(AppTabsModel().selection == .dashboard)
     }
 
+    @Test("each tab starts on the path the path configuration matches", arguments: [
+        (AppTab.dashboard, "/"),
+        (.activities, "/activities"),
+        (.plannedRoutes, "/planned_routes"),
+    ])
+    func startPaths(tab: AppTab, path: String) {
+        #expect(tab.url.path == path)
+    }
+
     @Test("tapping another tab switches to it")
     func switchesTab() {
         let model = AppTabsModel()

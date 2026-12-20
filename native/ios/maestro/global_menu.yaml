@@ -18,9 +18,7 @@ tags:
 
 - runFlow: subflows/sign_in_if_needed.yaml
 
-# The web's notification count is the Tableau de bord tab's badge. Maestro's
-# iOS hierarchy does not expose tab-bar badge values, so this is a screenshot
-# to review rather than an assertion.
+# The badge on the Tableau de bord tab (name_prompt_flow.yaml asserts its count).
 - takeScreenshot: ios-global-menu-badge
 
 # Tab root: the menu is there and lists every entry.

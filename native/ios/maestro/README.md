@@ -46,8 +46,11 @@ maestro test maestro
   Rétablir on a best effort, and Privée then Partageable from the "⋯" menu. They
   open the newest activity, which must be shareable and have GPS, altitude and
   a best effort (e.g. `test/fixtures/files/fit/run.fit`); each leaves it as found.
-- `activity_detail_cross_tab.yaml` — An activity card on the Hotwire dashboard
-  opens the native detail in the Activités tab.
+- `activity_detail_cross_tab.yaml` — A recent activity on the native dashboard
+  (path configuration `ios_v5`) opens the native detail in the Activités tab.
+- `name_prompt_flow.yaml` — Names an activity from the native dashboard: its row
+  leaves, the recent row takes the name and the tab badge drops by one. Needs two
+  activities awaiting a name (the flow's header has the command).
 - `activity_detail_delete.yaml` — Records a short ride, deletes it from its
   native detail and lands on the Activités list without it.
 - `activities_list_revoked.yaml` — Run right after `activities_list.yaml` and

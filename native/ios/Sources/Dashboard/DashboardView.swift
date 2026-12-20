@@ -1,9 +1,12 @@
+import HotwireNative
 import SwiftUI
 import UIKit
 
-/// The native Tableau de bord tab root. Debug builds only for now, see
-/// `NativeDashboardSwitch`.
-final class DashboardViewController: TabRootViewController<DashboardView> {
+/// The native Tableau de bord tab root, where the path configuration (`ios_v5`
+/// on) maps `/` to it.
+final class DashboardViewController: TabRootViewController<DashboardView>, PathConfigurationIdentifiable {
+    static var pathConfigurationIdentifier: String { "dashboard" }
+
     init(api: DashboardAPI, router: NativeRouter, badge: BadgeRefetching) {
         let model = DashboardModel(api: api, router: router, badge: badge)
         super.init(tab: .dashboard, model: model, rootView: DashboardView(model: model))

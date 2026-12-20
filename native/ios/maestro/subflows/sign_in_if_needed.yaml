@@ -4,7 +4,7 @@ appId: app.selvan
 # settle on the dashboard, retrying a tap a slow first page load swallowed. Wait for either screen first: a cold launch shows a
 # spinner while the first page loads, and the condition would read it as signed in.
 - extendedWaitUntil:
-    visible: "Se connecter|ACTIVITÉS RÉCENTES|Activités récentes"
+    visible: "Se connecter|Tableau de bord"
     timeout: 120000
 - retry:
     maxRetries: 2
@@ -18,5 +18,6 @@ appId: app.selvan
       - waitForAnimationToEnd:
           timeout: 10000
       - extendedWaitUntil:
-          visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+          visible:
+            id: "dashboard"
           timeout: 60000

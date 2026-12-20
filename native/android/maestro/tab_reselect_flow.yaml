@@ -17,7 +17,8 @@ tags:
 - waitForAnimationToEnd:
     timeout: 10000
 - extendedWaitUntil:
-    visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+    visible:
+      id: "dashboard"
     timeout: 20000
 
 # The activity detail is its own Activity over the tabs, so the page pushed on
@@ -38,4 +39,5 @@ tags:
 - waitForAnimationToEnd:
     timeout: 10000
 - assertNotVisible: "Meilleurs efforts|MEILLEURS EFFORTS"
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"

@@ -2,6 +2,7 @@ package app.selvan.features.dashboard
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.decodeFromString
 import okhttp3.FormBody
@@ -32,9 +33,12 @@ interface DashboardApi {
     suspend fun dashboard(): ApiResult<Dashboard>
     suspend fun notifications(): ApiResult<NotificationCounts>
 
-    /** `PATCH /activities/:id.json` with only `name`: 200 on success, 422 with `fields.name` otherwise. */
-    suspend fun nameActivity(id: Long, name: String): ApiResult<Unit>
+    /** `PATCH /activities/:id.json` with only `name`: the name as saved, or a 422 with `fields.name`. */
+    suspend fun nameActivity(id: Long, name: String): ApiResult<String>
 }
+
+@Serializable
+private data class SavedName(val name: String)
 
 /** Talks to the server through the shared client (bearer token, User-Agent, 401 handling: #60). */
 class HttpDashboardApi(
@@ -43,14 +47,15 @@ class HttpDashboardApi(
 ) : DashboardApi {
     private val base = baseUrl.toHttpUrl()
 
-    override suspend fun dashboard() = call(request("/.json").build()) { ApiJson.decodeFromString<Dashboard>(it) }
+    // The root route takes no `.json` extension: the Accept header picks the format.
+    override suspend fun dashboard() = call(request("/").build()) { ApiJson.decodeFromString<Dashboard>(it) }
 
     override suspend fun notifications() =
         call(request("/notifications.json").build()) { ApiJson.decodeFromString<NotificationCounts>(it) }
 
-    override suspend fun nameActivity(id: Long, name: String): ApiResult<Unit> {
+    override suspend fun nameActivity(id: Long, name: String): ApiResult<String> {
         val body = FormBody.Builder().add("activity[name]", name).build()
-        return call(request("/activities/$id.json").patch(body).build()) { }
+        return call(request("/activities/$id.json").patch(body).build()) { ApiJson.decodeFromString<SavedName>(it).name }
     }
 
     private fun request(path: String) = Request.Builder()

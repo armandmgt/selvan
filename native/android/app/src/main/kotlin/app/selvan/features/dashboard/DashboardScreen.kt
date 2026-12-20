@@ -27,10 +27,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -83,7 +85,7 @@ private fun DashboardContent(state: DashboardState, dashboard: Dashboard, action
 
     LazyColumn(
         state = listState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().testTag("dashboard"),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
@@ -156,7 +158,10 @@ private fun NamePrompts(rows: List<AwaitingName>, state: DashboardState, actions
                 fontSize = 14.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            rows.forEach { row -> NamePrompt(row, state.namingFor(row.id), actions) }
+            rows.forEach { row ->
+                // Keyed so a named row takes its focus with it, not handing it to the next activity's field.
+                key(row.id) { NamePrompt(row, state.namingFor(row.id), actions) }
+            }
         }
     }
 }
@@ -177,15 +182,17 @@ private fun NamePrompt(row: AwaitingName, naming: Naming, actions: DashboardActi
                 placeholder = { Text("Ex : Sortie du matin") },
                 singleLine = true,
                 isError = naming.error != null,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("dashboard_name_field_${row.id}"),
             )
             Button(
                 onClick = { actions.onSaveName(row.id) },
                 enabled = !naming.saving,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = 4.dp).testTag("dashboard_name_save_${row.id}"),
             ) { Text("Enregistrer") }
         }
-        naming.error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+        naming.error?.let {
+            Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp, modifier = Modifier.testTag("dashboard_name_error_${row.id}"))
+        }
     }
 }
 

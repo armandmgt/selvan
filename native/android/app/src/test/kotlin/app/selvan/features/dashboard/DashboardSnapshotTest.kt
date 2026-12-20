@@ -1,9 +1,16 @@
 package app.selvan.features.dashboard
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import app.selvan.ui.theme.SelvanTheme
 import org.junit.Rule
@@ -68,5 +75,19 @@ class DashboardSnapshotTest {
         composeRule.onNodeWithText("RECORDS PERSONNELS").assertDoesNotExist()
         composeRule.onNodeWithText("Vos dernières sorties").assertExists()
         composeRule.onNodeWithText("Entretien à prévoir").assertExists()
+    }
+
+    @Test
+    fun `naming a row doesn't hand its focus to the next activity's field`() {
+        val loaded = Golden.dashboard()
+        val first = loaded.awaitingName.first()
+        val next = first.copy(id = first.id + 1)
+        var state by mutableStateOf(DashboardState(loaded.copy(awaitingName = listOf(first, next))))
+        composeRule.setContent { SelvanTheme { DashboardScreen(state, DashboardActions()) } }
+        composeRule.onNodeWithTag("dashboard_name_field_${first.id}").performClick().assertIsFocused()
+
+        state = DashboardState(loaded.copy(awaitingName = listOf(next)))
+
+        composeRule.onNodeWithTag("dashboard_name_field_${next.id}").assertIsNotFocused()
     }
 }

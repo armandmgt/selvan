@@ -27,14 +27,13 @@ tags:
 - tapOn: "Se connecter"
 
 # After login the dashboard renders inside the bottom-nav shell. Settle the
-# swap, then assert "Activités récentes" — the recent-activity section header,
-# dashboard-only. (It renders CSS-uppercased; the alternation tolerates iOS's
-# uppercased exposure and Android's DOM-cased one. "Tableau de bord" and
+# swap, then assert the native dashboard by its identifier. ("Tableau de bord" and
 # "Activités" surface as bottom-nav labels on every tab, so neither proves which
 # page is on screen.)
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 - assertVisible: "Tableau de bord"
 - assertVisible: "Activités"
 
@@ -45,8 +44,6 @@ tags:
 - tapOn: "Activités"
 - waitForAnimationToEnd:
     timeout: 10000
-# The tab switched: the activities index renders, so the dashboard-only
-# "Activités récentes" recent-activity header is gone. (Its own h1 is
-# `hotwire-native:hidden` and "Nouvelle activité" is sm-only, leaving no stable
-# activities-only *visible* string to match on.)
-- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+# The tab switched, so the dashboard is gone.
+- assertNotVisible:
+    id: "dashboard"
