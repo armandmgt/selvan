@@ -51,6 +51,10 @@
     {
       "patterns": ["^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)"],
       "properties": { "native_screen": "planner", "context": "modal" }
+    },
+    {
+      "patterns": ["^/$"],
+      "properties": { "uri": "hotwire://fragment/native_dashboard", "pull_to_refresh_enabled": false }
     }
   ]
 }

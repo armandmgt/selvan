@@ -1,17 +1,16 @@
 appId: app.selvan
-name: Naming an activity from the dashboard prompt updates its card (#13)
+name: Naming an activity from the native dashboard drops its row and the badge
 tags:
   - regression
 ---
 # Android mirror of native/ios/maestro/name_prompt_flow.yaml.
-# The prompt's PATCH answers with `activities/update.turbo_stream.erb`. The
-# model's refresh broadcast carries the form's request_id, which Turbo ignores on
-# the page that sent it, so the stream must replace the recent-activity card
-# itself; before the fix the card kept the old name until a reload.
+# Naming a "sortie à nommer" on the native Tableau de bord: its row leaves, the
+# recent row takes the new name (#13) and the tab badge drops by one.
 #
-# Precondition (Maestro cannot touch the DB): the dev DB's most recent activity
-# is awaiting a name. From the repo root, before running:
-#   bin/rails runner 'User.find_by!(email_address: "test@example.com").activities.order(start_time: :desc).first.update!(name_pending: true)'
+# Precondition (Maestro cannot touch the DB): the dev user's two most recent
+# activities with a distance await a name, so the badge is still showing
+# afterwards. From the repo root, before running:
+#   bin/rails runner 'User.find_by!(email_address: "test@example.com").activities.where("distance > 0").order(start_time: :desc).first(2).each { it.update!(name_pending: true) }'
 - launchApp:
     clearState: true
     stopApp: true
@@ -19,21 +18,37 @@ tags:
 - runFlow: subflows/sign_in_if_needed.yaml
 
 - extendedWaitUntil:
-    visible: "VOS DERNIÈRES SORTIES|Vos dernières sorties"
+    visible:
+      id: "dashboard_name_field_.*"
     timeout: 20000
 
-# The field is pre-filled with the auto-generated name, so locate it by the
-# submit button beside it rather than by its placeholder.
-- tapOn:
-    leftOf: "Enregistrer"
-- eraseText: 80
-- inputText: "Nommée par Maestro"
-- tapOn: "Enregistrer"
-- waitForAnimationToEnd:
-    timeout: 10000
+# With a badge, the tab reads "Tableau de bord, 2 notifications".
+- copyTextFrom:
+    text: "Tableau de bord, .*"
+- evalScript: ${output.badge = parseInt(maestro.copiedText.match(/\d+/)[0])}
+# The first prompt's "<date> · <distance>" header stands for its row.
+- copyTextFrom:
+    text: ".* · .* km"
+    index: 0
+- evalScript: ${output.row = maestro.copiedText}
 
-# The prompt is gone, so the only remaining match for the new name is the card.
+- tapOn:
+    id: "dashboard_name_field_.*"
+    index: 0
+- inputText: "Nommée par Maestro"
+- tapOn:
+    id: "dashboard_name_save_.*"
+    index: 0
+
 - extendedWaitUntil:
-    notVisible: "VOS DERNIÈRES SORTIES|Vos dernières sorties"
+    notVisible: ${output.row}
     timeout: 12000
-- assertVisible: "Nommée par Maestro"
+- extendedWaitUntil:
+    visible:
+      text: "Tableau de bord, ${output.badge - 1} notifications?"
+    timeout: 12000
+- takeScreenshot: dashboard-named
+
+- scrollUntilVisible:
+    element: "Nommée par Maestro"
+    direction: DOWN

@@ -21,11 +21,11 @@ tags:
 - hideKeyboard
 - tapOn: "Se connecter"
 
-# Settle the post-login tab-bar swap, then assert the dashboard-only recent-
-# activity header ("Résumé par période" was removed in the dashboard redesign).
+# Settle the post-login tab-bar swap, then assert the native dashboard.
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 
 # The native Record button is a floating UIButton (accessibilityLabel), not a
 # tab — owned by RecordTabBarController so it can animate while recording.

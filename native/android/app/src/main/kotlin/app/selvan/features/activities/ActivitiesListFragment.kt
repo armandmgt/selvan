@@ -66,7 +66,7 @@ class ActivitiesListFragment : HotwireFragment() {
             setContent {
                 SelvanTheme {
                     Column {
-                        ActivitiesTopBar()
+                        TabRootTopBar(stringResource(R.string.activities_title))
                         ActivitiesListScreen(viewModel.model, Modifier.weight(1f))
                     }
                 }
@@ -110,9 +110,9 @@ class ActivitiesListFragment : HotwireFragment() {
 /** Stands in for the toolbar web pages get: it clears the status bar and leaves room for the "⋯" menu. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ActivitiesTopBar() {
+fun TabRootTopBar(title: String) {
     TopAppBar(
-        title = { Text(stringResource(R.string.activities_title)) },
+        title = { Text(title) },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )
 }

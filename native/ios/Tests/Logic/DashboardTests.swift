@@ -415,19 +415,6 @@ struct NotificationBadgeTests {
     }
 }
 
-@Suite("NativeDashboardSwitch")
-struct NativeDashboardSwitchTests {
-    private let base = URL(string: "http://localhost:3000")!
-
-    @Test("opens the root page only, when switched on")
-    func root() {
-        #expect(NativeDashboardSwitch.opens(base, enabled: true))
-        #expect(NativeDashboardSwitch.opens(base.appending(path: "/"), enabled: true))
-        #expect(!NativeDashboardSwitch.opens(base, enabled: false))
-        #expect(!NativeDashboardSwitch.opens(base.appending(path: "activities"), enabled: true))
-    }
-}
-
 // MARK: - Fakes
 
 private struct Naming: Equatable {

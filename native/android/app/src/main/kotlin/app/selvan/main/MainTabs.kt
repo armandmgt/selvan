@@ -11,7 +11,8 @@ private val dashboard = HotwireBottomTab(
     configuration = NavigatorConfiguration(
         name = "dashboard",
         navigatorHostId = R.id.dashboard_navigator_host,
-        startLocation = BuildConfig.BASE_URL
+        // The path configuration matches on the path, which is empty without the slash.
+        startLocation = "${BuildConfig.BASE_URL}/"
     )
 )
 

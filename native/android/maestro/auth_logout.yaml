@@ -15,12 +15,11 @@ tags:
 
 - assertVisible: "Connexion"
 - tapOn: "Se connecter"
-# Settle the post-login swap, then assert the dashboard-only recent-activity
-# header ("Résumé par période" was removed in the dashboard redesign; the
-# alternation tolerates iOS's uppercased exposure and Android's DOM-cased one).
+# Settle the post-login swap, then assert the native dashboard.
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 
 # The app-drawn "⋯" on the tab root (GlobalMenuButton, content description
 # "Menu") opens the global menu; Se déconnecter ends the session.
@@ -33,5 +32,6 @@ tags:
 - assertVisible: "Connexion"
 - assertNotVisible: "Tableau de bord"
 - assertNotVisible: "Activités"
-- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertNotVisible:
+    id: "dashboard"
 - assertNotVisible: "Menu"

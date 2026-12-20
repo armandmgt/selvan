@@ -5,7 +5,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-/** `GET /.json` (ActivityFeedsController#index, docs/native-json-api.md). */
+/** `GET /` as JSON (ActivityFeedsController#index, docs/native-json-api.md). */
 @Serializable
 data class Dashboard(
     val periods: List<Period>,

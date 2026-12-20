@@ -35,7 +35,8 @@ class HttpDashboardApiTest {
         assertEquals(4, result.value.periods.size)
         val request = server.takeRequest()
         assertEquals("GET", request.method)
-        assertEquals("/.json", request.path)
+        assertEquals("/", request.path)
+        assertEquals("application/json", request.getHeader("Accept"))
     }
 
     @Test
@@ -54,7 +55,7 @@ class HttpDashboardApiTest {
 
         val result = api.nameActivity(9000013, "Ma sortie")
 
-        assertTrue(result is ApiResult.Ok)
+        assertEquals("Ma sortie", (result as ApiResult.Ok).value)
         val request = server.takeRequest()
         assertEquals("PATCH", request.method)
         assertEquals("/activities/9000013.json", request.path)

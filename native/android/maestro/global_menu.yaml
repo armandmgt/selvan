@@ -20,7 +20,8 @@ tags:
 - tapOn: "Se connecter"
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 
 # Tab root: the menu is there and lists every entry.
 - assertVisible: "Menu"

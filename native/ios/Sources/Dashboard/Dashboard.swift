@@ -453,14 +453,3 @@ enum DashboardFormat {
         }
     }
 }
-
-/// Whether `/` opens the native dashboard. Debug builds only: the served path
-/// configuration keeps the web dashboard until both platforms go live (#78).
-enum NativeDashboardSwitch {
-    /// The launch argument / user default that turns the screen on.
-    static let defaultsKey = "nativeDashboard"
-
-    static func opens(_ url: URL, enabled: Bool) -> Bool {
-        enabled && ["", "/"].contains(url.path)
-    }
-}

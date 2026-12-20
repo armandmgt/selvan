@@ -68,6 +68,7 @@ class ConfigurationsController < ApplicationController
   NATIVE_ACTIVITIES_LIST = [ "^/activities$" ].freeze
   NATIVE_ACTIVITY_DETAIL = [ "^/activities/\\d+$" ].freeze
   NATIVE_PLANNER = [ "^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)" ].freeze
+  NATIVE_DASHBOARD = [ "^/$" ].freeze
 
   IOS_ACTIVITIES_LIST = { patterns: NATIVE_ACTIVITIES_LIST, properties: { view_controller: "activities_list" } }.freeze
   ANDROID_ACTIVITIES_LIST = {
@@ -83,6 +84,11 @@ class ConfigurationsController < ApplicationController
   # is explicit because MODAL_PATTERNS misses `/planned_routes/new?sport=…`.
   IOS_PLANNER = { patterns: NATIVE_PLANNER, properties: { view_controller: "planner", context: "modal" } }.freeze
   ANDROID_PLANNER = { patterns: NATIVE_PLANNER, properties: { native_screen: "planner", context: "modal" } }.freeze
+  IOS_DASHBOARD = { patterns: NATIVE_DASHBOARD, properties: { view_controller: "dashboard" } }.freeze
+  ANDROID_DASHBOARD = {
+    patterns: NATIVE_DASHBOARD,
+    properties: { uri: "hotwire://fragment/native_dashboard", pull_to_refresh_enabled: false }
+  }.freeze
 
   def ios_v1
     render json: ios_configuration
@@ -114,6 +120,16 @@ class ConfigurationsController < ApplicationController
 
   def android_v4
     render json: with_native_screens(android_configuration, ANDROID_ACTIVITIES_LIST, ANDROID_ACTIVITY_DETAIL, ANDROID_PLANNER)
+  end
+
+  def ios_v5
+    render json: with_native_screens(ios_configuration, IOS_ACTIVITIES_LIST, IOS_ACTIVITY_DETAIL, IOS_PLANNER, IOS_DASHBOARD)
+  end
+
+  def android_v5
+    render json: with_native_screens(
+      android_configuration, ANDROID_ACTIVITIES_LIST, ANDROID_ACTIVITY_DETAIL, ANDROID_PLANNER, ANDROID_DASHBOARD
+    )
   end
 
   private

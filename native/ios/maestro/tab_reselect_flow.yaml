@@ -17,7 +17,8 @@ tags:
 - waitForAnimationToEnd:
     timeout: 10000
 - extendedWaitUntil:
-    visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+    visible:
+      id: "dashboard"
     timeout: 20000
 
 - tapOn: "Activités"

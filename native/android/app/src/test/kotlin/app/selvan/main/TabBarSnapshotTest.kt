@@ -2,7 +2,10 @@ package app.selvan.main
 
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -42,5 +45,17 @@ class TabBarSnapshotTest {
 
         composeRule.onNodeWithText("Activités").assertIsSelected()
         composeRule.onRoot().captureRoboImage("src/test/snapshots/tab_bar_selected.png")
+    }
+
+    @Test
+    fun `the badge count is announced on the Tableau de bord tab only`() {
+        composeRule.setContent {
+            SelvanTheme {
+                TabBar(TabBarState(dashboardBadge = 2), mainTabs, onTabSelected = {}, onTabReselected = {})
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("Tableau de bord, 2 notifications").assertIsSelected()
+        composeRule.onAllNodesWithContentDescription("notification", substring = true).assertCountEquals(1)
     }
 }

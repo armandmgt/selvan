@@ -23,7 +23,6 @@ import app.selvan.bridge.RecordingReviewComponent
 import app.selvan.features.activity.ActivityDetailRouteDecisionHandler
 import app.selvan.features.activities.ActivitiesListFragment
 import app.selvan.features.dashboard.DashboardFragment
-import app.selvan.features.dashboard.DebugSwitches
 import app.selvan.features.dashboard.HttpDashboardApi
 import app.selvan.features.dashboard.NotificationBadge
 import app.selvan.features.planner.PlannerRouteDecisionHandler
@@ -66,15 +65,10 @@ class SelvanApplication : Application() {
         // bundled in assets for the first launch / offline starts.
         Hotwire.loadPathConfiguration(
             context = this,
-            location = if (DebugSwitches.nativeDashboard(this)) {
-                // Debug only: bundled rules that map `/` to the native dashboard, no remote fetch.
-                PathConfiguration.Location(assetFilePath = DebugSwitches.NATIVE_DASHBOARD_CONFIG)
-            } else {
-                PathConfiguration.Location(
-                    assetFilePath = "json/path-configuration.json",
-                    remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v4"
-                )
-            }
+            location = PathConfiguration.Location(
+                assetFilePath = "json/path-configuration.json",
+                remoteFileUrl = "${BuildConfig.BASE_URL}/configurations/android_v5"
+            )
         )
 
         // Every URL routes to the web fragment unless a rule says otherwise.

@@ -61,12 +61,12 @@ identifier `app.selvan`.
     `"ACTIVITÉS RÉCENTES|Activités récentes"`. `record_flow` drops a
     `record-review.png` in the CWD (a `takeScreenshot` artifact) — don't commit it.
 - **Path configuration:** native apps fetch routing rules pre-login from
-  `ConfigurationsController` (`/configurations/ios_v4`, `/configurations/android_v4`,
+  `ConfigurationsController` (`/configurations/ios_v5`, `/configurations/android_v5`,
   both `allow_unauthenticated_access`). Versions are frozen once shipped: the
-  current apps fetch v4, which adds the native-screen rules (`/activities` →
-  the native Activités list, `/activities/:id` → the native activity detail,
+  current apps fetch v5, which adds the native-screen rules (`/` → the native
+  Tableau de bord, `/activities` → the native Activités list, `/activities/:id` → the native activity detail,
   `/planned_routes/new` and `/planned_routes/:id/edit` → the native planner) on
-  top of v1; v1 to v3 are still served to older builds. `MODAL_PATTERNS` (routes ending in
+  top of v1; v1 to v4 are still served to older builds. `MODAL_PATTERNS` (routes ending in
   `/new` or `/edit`) present modally; `AUTH_PATTERNS` (`/session/new`,
   `/users/new`) disable pull-to-refresh; everything else pushes onto the
   native nav stack. `UNAUTHENTICATED_PATTERNS` mark every page a signed-out
@@ -76,14 +76,8 @@ identifier `app.selvan`.
   `hotwire://fragment/web`.
 - **Native screens in progress:** a native screen stays out of the served path
   configuration until every section has landed on both platforms, then ships
-  in the next path-configuration version (ADR 0007). `ios_v4` / `android_v4`
-  route `/planned_routes/new` and `/planned_routes/:id/edit` to the native
-  planner as a full-screen modal, so the Parcours FAB and the Hotwire
-  Itinéraires list and detail open it. While a screen is still held back,
-  Debug builds can switch it on with a launch argument. iOS Tableau de bord (`/`):
-  `xcrun simctl launch booted app.selvan -nativeDashboard YES`
-  (Maestro: `launchApp` with `arguments: { "-nativeDashboard": true }`, since
-  Maestro passes keys as given).
+  in the next path-configuration version (ADR 0007). Path rules match on the URL's
+  path, so a tab's start URL needs one: the dashboard's is `/`, not the bare host.
 - **Bridge components:** Stimulus controllers under
   `app/javascript/controllers/bridge/` (`navbar_buttons`, `notification_count`,
   `push_subscription`) implement the web side via `@hotwired/hotwire-native-bridge`

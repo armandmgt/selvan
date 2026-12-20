@@ -29,7 +29,8 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var url: URL {
         switch self {
-        case .dashboard: AppConfig.baseURL
+        // The path configuration matches on the path, which is empty without the slash.
+        case .dashboard: AppConfig.baseURL.appending(path: "/")
         case .activities: AppConfig.baseURL.appendingPathComponent("activities")
         case .plannedRoutes: AppConfig.baseURL.appendingPathComponent("planned_routes")
         }

@@ -16,7 +16,7 @@ import org.junit.Test
 class FakeDashboardApi : DashboardApi {
     var dashboard: ApiResult<Dashboard> = ApiResult.Ok(Golden.dashboard())
     var notifications: ApiResult<NotificationCounts> = ApiResult.Ok(NotificationCounts(1, 1))
-    var naming: ApiResult<Unit> = ApiResult.Ok(Unit)
+    var naming: ApiResult<String> = ApiResult.Ok("Ma sortie")
 
     var dashboardCalls = 0
     var notificationCalls = 0
@@ -24,7 +24,7 @@ class FakeDashboardApi : DashboardApi {
 
     override suspend fun dashboard(): ApiResult<Dashboard> { dashboardCalls++; return dashboard }
     override suspend fun notifications(): ApiResult<NotificationCounts> { notificationCalls++; return notifications }
-    override suspend fun nameActivity(id: Long, name: String): ApiResult<Unit> { named += id to name; return naming }
+    override suspend fun nameActivity(id: Long, name: String): ApiResult<String> { named += id to name; return naming }
 }
 
 class DashboardModelTest {
@@ -151,6 +151,21 @@ class DashboardModelTest {
         assertEquals(1, badge.count.value)
         // Only the row left: no full dashboard refetch.
         assertEquals(1, api.dashboardCalls)
+    }
+
+    @Test
+    fun `naming renames the activity's recent row to the name as saved`() {
+        api.dashboard = ApiResult.Ok(Golden.dashboard().let { d -> d.copy(recent = d.recent.map { it.copy(name = "Sortie") }) })
+        model.setVisible(true)
+        val named = model.state.value.dashboard!!.recent.first().id
+        api.naming = ApiResult.Ok("Ma sortie")
+
+        model.onDraftChanged(named, "Ma sortie")
+        model.saveName(named)
+
+        val recent = model.state.value.dashboard!!.recent
+        assertEquals("Ma sortie", recent.first().name)
+        assertTrue(recent.drop(1).all { it.name == "Sortie" })
     }
 
     @Test

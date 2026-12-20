@@ -17,11 +17,11 @@ tags:
 - assertVisible: "Connexion"
 - hideKeyboard
 - tapOn: "Se connecter"
-# Settle the post-login tab-bar swap, then assert the dashboard-only recent-
-# activity header ("Résumé par période" was removed in the dashboard redesign).
+# Settle the post-login tab-bar swap, then assert the native dashboard.
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 
 # The "⋯" on the tab root (GlobalMenu, accessibility label "Menu") opens the
 # global menu; Se déconnecter ends the session natively.
@@ -33,5 +33,6 @@ tags:
 - assertVisible: "Connexion"
 - assertNotVisible: "Tableau de bord"
 - assertNotVisible: "Activités"
-- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertNotVisible:
+    id: "dashboard"
 - assertNotVisible: "Menu"

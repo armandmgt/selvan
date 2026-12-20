@@ -1,6 +1,6 @@
 require "test_helper"
 
-# `GET /.json` and `GET /notifications.json` (issues #32, #75): the native
+# `GET /` as JSON and `GET /notifications.json` (issues #32, #75): the native
 # dashboard and its tab badge. Golden files are read by the iOS/Android decoders.
 class DashboardJsonTest < ActionDispatch::IntegrationTest
   golden_clock
@@ -48,6 +48,16 @@ class DashboardJsonTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_golden "dashboard_show_empty"
+  end
+
+  # What the native apps send: the root route has no `.json` form.
+  test "dashboard JSON is picked by the Accept header on the bare root" do
+    login(create_data_user)
+
+    get "/", headers: { "Accept" => "application/json" }
+
+    assert_response :success
+    assert_golden "dashboard_show"
   end
 
   test "dashboard JSON requires authentication" do

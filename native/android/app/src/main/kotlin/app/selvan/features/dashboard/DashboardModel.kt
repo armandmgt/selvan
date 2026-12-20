@@ -82,7 +82,12 @@ class DashboardModel(
                 is ApiResult.Ok -> {
                     _state.update { state ->
                         state.copy(
-                            dashboard = state.dashboard?.let { d -> d.copy(awaitingName = d.awaitingName.filterNot { it.id == id }) },
+                            dashboard = state.dashboard?.let { d ->
+                                d.copy(
+                                    awaitingName = d.awaitingName.filterNot { it.id == id },
+                                    recent = d.recent.map { if (it.id == id) it.copy(name = result.value) else it },
+                                )
+                            },
                             naming = state.naming - id,
                         )
                     }

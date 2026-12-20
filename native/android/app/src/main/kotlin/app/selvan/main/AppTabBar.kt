@@ -13,8 +13,12 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.hotwire.navigation.tabs.HotwireBottomTab
 import app.selvan.R
@@ -65,11 +69,14 @@ fun TabBar(
     ) {
         tabs.forEachIndexed { index, tab ->
             val selected = tab.configuration.name == state.selectedTab
+            val badge = if (tab.configuration.name == TabBarState.DASHBOARD_TAB) state.dashboardBadge else 0
+            // A labelled NavigationBarItem drops its icon's semantics, the badge's included.
+            val badgeLabel = if (badge > 0) pluralStringResource(R.plurals.tab_notifications, badge, tab.title, badge) else null
             NavigationBarItem(
+                modifier = Modifier.semantics { badgeLabel?.let { contentDescription = it } },
                 selected = selected,
                 onClick = { if (selected) onTabReselected(index) else onTabSelected(index) },
                 icon = {
-                    val badge = if (tab.configuration.name == TabBarState.DASHBOARD_TAB) state.dashboardBadge else 0
                     BadgedBox(badge = {
                         if (badge > 0) Badge { Text(if (badge > 99) "99+" else badge.toString()) }
                     }) { Icon(painterResource(tab.iconResId), contentDescription = null) }

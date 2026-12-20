@@ -5,10 +5,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.widget.Toolbar
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.Lifecycle
@@ -20,6 +27,7 @@ import dev.hotwire.navigation.fragments.HotwireFragment
 import app.selvan.BuildConfig
 import app.selvan.SelvanApplication
 import app.selvan.features.activities.NativeRouter
+import app.selvan.features.activities.TabRootTopBar
 import app.selvan.main.TabBarState
 import app.selvan.ui.theme.SelvanTheme
 import kotlinx.coroutines.launch
@@ -34,8 +42,8 @@ class DashboardViewModel(app: Application) : AndroidViewModel(app) {
 
 /**
  * The Tableau de bord tab root, native. Presented through the Hotwire navigator
- * like any destination (ADR 0007): `/` maps here only where the path
- * configuration says so (Debug builds, see [DebugSwitches]).
+ * like any destination (ADR 0007), where the path configuration (`android_v5`
+ * on) maps `/` to it.
  */
 @HotwireDestinationDeepLink(uri = "hotwire://fragment/native_dashboard")
 class DashboardFragment : HotwireFragment() {
@@ -49,16 +57,23 @@ class DashboardFragment : HotwireFragment() {
                 val state by model.state.collectAsState()
                 val router = NativeRouter { path -> navigator.route(BuildConfig.BASE_URL + path) }
                 SelvanTheme {
-                    DashboardScreen(
-                        state = state,
-                        actions = DashboardActions(
-                            onSelectPeriod = model::selectPeriod,
-                            onDraftChanged = model::onDraftChanged,
-                            onSaveName = model::saveName,
-                            onRefresh = model::onPullToRefresh,
-                            route = router::route,
-                        ),
-                    )
+                    Column(
+                        Modifier
+                            .background(MaterialTheme.colorScheme.background)
+                            .semantics { testTagsAsResourceId = true },
+                    ) {
+                        TabRootTopBar("Tableau de bord")
+                        DashboardScreen(
+                            state = state,
+                            actions = DashboardActions(
+                                onSelectPeriod = model::selectPeriod,
+                                onDraftChanged = model::onDraftChanged,
+                                onSaveName = model::saveName,
+                                onRefresh = model::onPullToRefresh,
+                                route = router::route,
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -85,4 +100,6 @@ class DashboardFragment : HotwireFragment() {
             }
         }
     }
+
+    override fun toolbarForNavigation(): Toolbar? = null
 }

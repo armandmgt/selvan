@@ -11,9 +11,7 @@ tags:
 # contentDescription. The in-page "+" header buttons are `hotwire-native:hidden`,
 # so each label below belongs to the FAB alone.
 #
-# Tab labels are anchored (`^…$`) — Maestro matches text as a substring regex,
-# so bare "Activités" would also hit the dashboard's "Activités récentes"
-# heading, which is the dashboard-only marker.
+# The native dashboard is matched by its identifier.
 - launchApp:
     clearState: true
     stopApp: true
@@ -27,7 +25,8 @@ tags:
 # No hideKeyboard on Android: it falls back to Back, which would finish the root
 # LoginActivity. The dev form is pre-filled, so submit straight away.
 - tapOn: "Se connecter"
-- assertVisible: "Activités récentes"
+- assertVisible:
+    id: "dashboard"
 
 # Dashboard (tab 0): the FAB is the Record entry point.
 - assertVisible: "Enregistrer"
@@ -56,7 +55,8 @@ tags:
 # Back to the dashboard: the FAB reverts to Record.
 - tapOn:
     text: "^Tableau de bord$"
-- assertVisible: "Activités récentes"
+- assertVisible:
+    id: "dashboard"
 - assertVisible: "Enregistrer"
 - assertNotVisible: "Nouveau parcours"
 

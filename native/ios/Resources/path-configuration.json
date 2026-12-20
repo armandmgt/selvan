@@ -47,6 +47,10 @@
     {
       "patterns": ["^/planned_routes/new(\\?|$)", "^/planned_routes/\\d+/edit(\\?|$)"],
       "properties": { "view_controller": "planner", "context": "modal" }
+    },
+    {
+      "patterns": ["^/$"],
+      "properties": { "view_controller": "dashboard" }
     }
   ]
 }

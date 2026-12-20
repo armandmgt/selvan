@@ -3,7 +3,7 @@
 Native Android shell around the Selvan web app, built with
 [Hotwire Native](https://native.hotwired.dev/). It wraps the existing Rails
 site in a `WebView`, shares its cookie session for auth, and presents screens
-according to the path configuration served at `/configurations/android_v4`.
+according to the path configuration served at `/configurations/android_v5`.
 
 ## Prerequisites
 
@@ -87,7 +87,7 @@ row, and a row tap hands `/activities/:id` to the tab's Hotwire navigator
 
 ## Native Tableau de bord
 
-`features/dashboard/` is the native tab root (`GET /.json`, `/notifications.json`,
+`features/dashboard/` is the native tab root (`GET /` as JSON, `/notifications.json`,
 `PATCH /activities/:id.json` for the inline naming). `DashboardModel` holds the
 refetch rules (screen becomes visible, pull-to-refresh, re-tapping the tab) and
 the naming flow; `NotificationBadge` feeds the count on the Tableau de bord tab
@@ -95,15 +95,7 @@ the naming flow; `NotificationBadge` feeds the count on the Tableau de bord tab
 it over the `notification-count` bridge). Rows hand a path (`/activities/12`,
 `/gears/3`, `/records`) to the Hotwire navigator.
 
-The served path configuration does not map `/` to it yet. To try it in a Debug
-build, switch it on with a marker file and restart the app (it then loads the
-bundled `src/debug/assets/json/path-configuration-native-dashboard.json`
-instead of the server's config):
-
-```bash
-adb shell run-as app.selvan touch files/native_dashboard   # on
-adb shell run-as app.selvan rm files/native_dashboard      # off
-```
+`android_v5` maps `/` to it; older builds keep the web page.
 
 ## Native activity detail
 

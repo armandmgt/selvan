@@ -1,27 +1,31 @@
 appId: app.selvan
-name: An activity opened from the Hotwire dashboard shows the native detail
+name: An activity opened from the native dashboard shows the native detail
 tags:
   - regression
 ---
-# Android mirror of native/ios/maestro/activity_detail_cross_tab.yaml. The
-# dashboard stays a Hotwire page; its activity cards link to /activities/:id,
-# which path configuration android_v3 marks native. The route handler runs
-# before cross-tab routing and starts the detail over the tabs, so Back returns
-# to the dashboard.
+# Android mirror of native/ios/maestro/activity_detail_cross_tab.yaml. Path
+# configuration android_v5 routes `/` to the native Tableau de bord; its recent
+# rows hand /activities/:id to the navigator. The route handler runs before
+# cross-tab routing and starts the detail over the tabs, so Back returns to the
+# dashboard.
 - launchApp:
     clearState: true
     stopApp: true
 
 - runFlow: subflows/sign_in_if_needed.yaml
 
+# The native screen, not the web page: only it has this identifier.
 - extendedWaitUntil:
-    visible: "ACTIVITÉS RÉCENTES|Activités récentes"
+    visible:
+      id: "dashboard"
     timeout: 20000
-# Activity cards expose "<date> · <location>" as one string; the distance card
-# above them reads "DISTANCE · CETTE SEMAINE", so anchor below the section title.
+- scrollUntilVisible:
+    element:
+      id: "activity_row_.*"
+    direction: DOWN
+    centerElement: true
 - tapOn:
-    text: ".* · .*"
-    below: "ACTIVITÉS RÉCENTES|Activités récentes"
+    id: "activity_row_.*"
     index: 0
 - waitForAnimationToEnd:
     timeout: 10000
@@ -29,12 +33,14 @@ tags:
     visible:
       id: "activity-detail"
     timeout: 20000
-- assertNotVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertNotVisible:
+    id: "dashboard"
 - takeScreenshot: activity-detail-from-dashboard
 
 - back
 - waitForAnimationToEnd:
     timeout: 10000
-- assertVisible: "ACTIVITÉS RÉCENTES|Activités récentes"
+- assertVisible:
+    id: "dashboard"
 - assertNotVisible:
     id: "activity-detail"

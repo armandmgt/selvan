@@ -105,19 +105,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
             return .reject
         }
 
-        #if DEBUG
-        if fromTabBar, let badge, NativeDashboardSwitch.opens(
-            proposal.url,
-            enabled: UserDefaults.standard.bool(forKey: NativeDashboardSwitch.defaultsKey)
-        ) {
-            return .acceptCustom(DashboardViewController(
-                api: AuthSession.shared.client,
-                router: NavigatorRouter(navigator: navigator),
-                badge: badge
-            ))
-        }
-        #endif
-
         if fromTabBar, let screen = nativeScreen(for: proposal, in: navigator) {
             return .acceptCustom(screen)
         }
@@ -128,6 +115,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, NavigatorDelegate {
     /// The native screen the path configuration routes `proposal` to (ADR 0007).
     private func nativeScreen(for proposal: VisitProposal, in navigator: Navigator) -> UIViewController? {
         switch proposal.properties["view_controller"] as? String {
+        case DashboardViewController.pathConfigurationIdentifier:
+            guard let badge else { return nil }
+            return DashboardViewController(
+                api: AuthSession.shared.client,
+                router: NavigatorRouter(navigator: navigator),
+                badge: badge
+            )
         case ActivitiesListViewController.pathConfigurationIdentifier:
             guard let badge else { return nil }
             return ActivitiesListViewController(
