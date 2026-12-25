@@ -10,7 +10,7 @@ gem "image_processing", "~> 2.3"
 gem "importmap-rails"
 gem "jbuilder"
 gem "kamal", require: false
-gem "mcp", "~> 1.13"
+gem "mcp", "~> 1.14"
 gem "pagy", "~> 43.8"
 gem "pg", "~> 1.7"
 gem "propshaft"
