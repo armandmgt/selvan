@@ -545,6 +545,7 @@ DEPENDENCIES
   rubocop-rails-omakase
   ruby-vips (~> 2.3)
   ruby_fit!
+  rubyzip (~> 3.9)
   selenium-webdriver
   solid_cable
   solid_cache

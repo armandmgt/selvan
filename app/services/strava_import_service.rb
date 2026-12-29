@@ -1,7 +1,23 @@
 require "zip"
+require "zlib"
 require "csv"
 
 class StravaImportService
+  # Caps on what an archive may unpack to, counted on the bytes actually read
+  # rather than the sizes the ZIP declares.
+  MAX_ENTRIES = 100_000
+  MAX_CSV_BYTES = 25.megabytes
+  MAX_ACTIVITY_BYTES = 50.megabytes
+  MAX_TOTAL_BYTES = 10.gigabytes
+
+  class LimitExceeded < StandardError
+    def initialize(key, limit)
+      super(I18n.t("strava_import.errors.#{key}", limit:))
+    end
+  end
+
+  class TotalExceeded < LimitExceeded; end
+
   SPORT_MAP = {
     "Ride"               => :bike,
     "MountainBikeRide"   => :mountain_bike_ride, "Mountain Bike Ride" => :mountain_bike_ride,
@@ -22,10 +38,12 @@ class StravaImportService
   def initialize(user, uploaded_file)
     @user = user
     @uploaded_file = uploaded_file
+    @total_bytes = 0
   end
 
   def call
     result = { imported: 0, skipped: 0, failed: 0, errors: [] }
+    check_entry_count
 
     Zip::File.open(uploaded_file.path) do |zip|
       csv_index = build_csv_index(zip)
@@ -41,6 +59,11 @@ class StravaImportService
           metadata = csv_index[entry.name] || {}
           outcome = import_entry(entry, format: format, gzipped: name.end_with?(".gz"), metadata: metadata)
           result[outcome] += 1 if result.key?(outcome)
+        rescue TotalExceeded => e
+          result[:failed] += 1
+          # First, because the result page only lists the first few errors.
+          result[:errors].unshift({ file: entry.name, error: e.message })
+          break
         rescue => e
           result[:failed] += 1
           result[:errors] << { file: entry.name, error: e.message }
@@ -55,12 +78,29 @@ class StravaImportService
 
   attr_reader :user, :uploaded_file
 
+  # Opening the archive loads every entry's header, so count them beforehand.
+  def check_entry_count
+    return if Zip::File.count_entries(uploaded_file.path) <= MAX_ENTRIES
+
+    raise LimitExceeded.new(:too_many_entries, MAX_ENTRIES.to_fs(:delimited, delimiter: " "))
+  end
+
+  def metered(io, max_bytes, error_key)
+    file_bytes = 0
+    MeteredReader.new(io) do |bytes|
+      @total_bytes += bytes
+      raise TotalExceeded.new(:total_too_large, MAX_TOTAL_BYTES.to_fs(:human_size)) if @total_bytes > MAX_TOTAL_BYTES
+
+      file_bytes += bytes
+      raise LimitExceeded.new(error_key, max_bytes.to_fs(:human_size)) if file_bytes > max_bytes
+    end
+  end
+
   def build_csv_index(zip)
     csv_entry = zip.find_entry("activities.csv")
     return {} unless csv_entry
 
-    content = csv_entry.get_input_stream.read.force_encoding("UTF-8")
-    CSV.parse(content, headers: true).each_with_object({}) do |row, index|
+    CSV.new(read_csv(csv_entry), headers: true).each_with_object({}) do |row, index|
       filename = row["Filename"]
       next if filename.blank?
 
@@ -73,6 +113,12 @@ class StravaImportService
     end
   end
 
+  def read_csv(entry)
+    content = StringIO.new("".b)
+    entry.get_input_stream { |io| IO.copy_stream(metered(io, MAX_CSV_BYTES, :csv_too_large), content) }
+    content.string.force_encoding("UTF-8")
+  end
+
   def activity_format(name)
     return :fit if name.end_with?(".fit") || name.end_with?(".fit.gz")
     return :gpx if name.end_with?(".gpx") || name.end_with?(".gpx.gz")
@@ -83,11 +129,15 @@ class StravaImportService
   def import_entry(entry, format:, gzipped:, metadata:)
     Tempfile.create([ "activity", ".#{format}" ]) do |tmp|
       entry.get_input_stream do |io|
+        unzipped = metered(io, MAX_ACTIVITY_BYTES, :activity_too_large)
         if gzipped
-          require "zlib"
-          Zlib::GzipReader.wrap(io) { |gz| IO.copy_stream(gz, tmp) }
+          # Metered on both sides: a gzip header alone can expand without
+          # ever producing output.
+          Zlib::GzipReader.wrap(unzipped) do |gz|
+            IO.copy_stream(metered(gz, MAX_ACTIVITY_BYTES, :activity_too_large), tmp)
+          end
         else
-          IO.copy_stream(io, tmp)
+          IO.copy_stream(unzipped, tmp)
         end
       end
 

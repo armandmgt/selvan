@@ -308,6 +308,12 @@ fr:
       shareable_hint: "Quiconque a le lien"
       public: "Publique"
       public_hint: "Visible par vos amis"
+  strava_import:
+    errors:
+      too_many_entries: "Cette archive contient trop de fichiers (%{limit} maximum)."
+      csv_too_large: "Le fichier activities.csv de cette archive est trop volumineux (%{limit} maximum)."
+      activity_too_large: "Fichier trop volumineux une fois décompressé (%{limit} maximum)."
+      total_too_large: "Import interrompu : l'archive dépasse %{limit} une fois décompressée. Les activités restantes n'ont pas été importées."
   heatmap:
     nav:
       label: "Carte de chaleur"
