@@ -5,6 +5,7 @@ class StravaImportServiceTest < ActiveSupport::TestCase
 
   setup do
     @user = users(:one)
+    @existing_ids = @user.activities.ids
     @zip_path = Rails.root.join("test/fixtures/files/exports/strava_one_activity.zip")
   end
 
@@ -178,7 +179,114 @@ class StravaImportServiceTest < ActiveSupport::TestCase
     assert_no_enqueued_jobs(only: LocateActivityJob) { assert_equal 1, call_service(path.to_s)[:failed] }
   end
 
+  test "a gzipped activity that expands past the cap fails without stopping the import" do
+    padded = gpx_starting_at(Time.utc(2026, 6, 1, 8)) + " " * 200.kilobytes
+    path = zip_path(
+      "activities/1.gpx.gz" => ActiveSupport::Gzip.compress(padded),
+      "activities/2.gpx" => gpx_starting_at(Time.utc(2026, 6, 2, 8))
+    )
+    assert_operator File.size(path), :<, 10.kilobytes
+
+    result = with_cap(:MAX_ACTIVITY_BYTES, 100.kilobytes) { call_service(path) }
+
+    assert_equal [ 1, 1 ], result.values_at(:imported, :failed)
+    assert_equal [ { file: "activities/1.gpx.gz",
+                     error: "Fichier trop volumineux une fois décompressé (100 ko maximum)." } ], result[:errors]
+    assert_equal [ Time.utc(2026, 6, 2, 8) ], imported_start_times
+  end
+
+  test "an uncompressed activity past the cap fails too" do
+    path = zip_path("activities/1.gpx" => gpx_starting_at(Time.utc(2026, 6, 1, 8)) + " " * 200.kilobytes)
+
+    result = with_cap(:MAX_ACTIVITY_BYTES, 100.kilobytes) { call_service(path) }
+
+    assert_equal [ 0, 1 ], result.values_at(:imported, :failed)
+  end
+
+  test "a gzip header that never ends is capped before it yields any output" do
+    header = [ 0x1f, 0x8b, 8, 0x08, 0, 0, 3 ].pack("CCCCVCC")
+    path = zip_path("activities/1.gpx.gz" => header + "a" * 200.kilobytes)
+
+    result = with_cap(:MAX_ACTIVITY_BYTES, 100.kilobytes) { call_service(path) }
+
+    assert_equal "Fichier trop volumineux une fois décompressé (100 ko maximum).", result[:errors].sole[:error]
+  end
+
+  test "an oversized activity leaves no temporary file behind" do
+    path = zip_path("activities/1.gpx" => " " * 200.kilobytes)
+
+    upload = Rack::Test::UploadedFile.new(path, "application/zip")
+    original = ENV["TMPDIR"]
+    Dir.mktmpdir do |dir|
+      ENV["TMPDIR"] = dir
+      with_cap(:MAX_ACTIVITY_BYTES, 100.kilobytes) do
+        assert_equal 1, StravaImportService.new(@user, upload).call[:failed]
+      end
+      assert_empty Dir.children(dir)
+    ensure
+      ENV["TMPDIR"] = original
+    end
+  end
+
+  test "an activities.csv past the cap fails the import before any activity" do
+    path = gear_zip_path([ [ "Ride", "Tarmac SL7" ] ])
+
+    assert_no_difference([ "Activity.count", "Gear.count" ]) do
+      error = assert_raises(StravaImportService::LimitExceeded) do
+        with_cap(:MAX_CSV_BYTES, 50) { call_service(path) }
+      end
+      assert_equal "Le fichier activities.csv de cette archive est trop volumineux (50 octets maximum).", error.message
+    end
+  end
+
+  test "passing the total cap stops the import and keeps what was already imported" do
+    gpx = 4.times.map { |i| gpx_starting_at(Time.utc(2026, 6, 1 + i, 8)) }
+    path = zip_path(gpx.each_with_index.to_h { |content, i| [ "activities/#{i + 1}.gpx", content ] })
+
+    result = with_cap(:MAX_TOTAL_BYTES, gpx.first(2).sum(&:bytesize) + 1) { call_service(path) }
+
+    assert_equal [ 2, 1 ], result.values_at(:imported, :failed)
+    assert_equal "activities/3.gpx", result[:errors].sole[:file]
+    assert_match(/\AImport interrompu/, result[:errors].sole[:error])
+    assert_equal [ Time.utc(2026, 6, 1, 8), Time.utc(2026, 6, 2, 8) ], imported_start_times
+  end
+
+  test "files the import ignores don't count towards the total cap" do
+    gpx = gpx_starting_at(Time.utc(2026, 6, 1, 8))
+    path = zip_path("activities/1.gpx" => gpx, "media/1.jpg" => "x" * 200.kilobytes)
+
+    result = with_cap(:MAX_TOTAL_BYTES, gpx.bytesize) { call_service(path) }
+
+    assert_equal [ 1, 0 ], result.values_at(:imported, :failed)
+  end
+
+  test "an archive with too many entries is refused" do
+    path = zip_path("activities/1.gpx" => gpx_starting_at(Time.utc(2026, 6, 1, 8)), "media/1.jpg" => "x")
+
+    with_cap(:MAX_ENTRIES, 2) { assert_equal 1, call_service(path)[:imported] }
+
+    error = assert_raises(StravaImportService::LimitExceeded) do
+      with_cap(:MAX_ENTRIES, 1) { call_service(path) }
+    end
+    assert_equal "Cette archive contient trop de fichiers (1 maximum).", error.message
+  end
+
   private
+
+  def with_cap(name, value, &) = stub_const(StravaImportService, name, value, &)
+
+  def imported_start_times
+    @user.activities.where.not(id: @existing_ids).order(:start_time).pluck(:start_time)
+  end
+
+  def zip_path(files)
+    path = Rails.root.join("tmp/strava_caps_#{SecureRandom.hex(4)}.zip").to_s
+    @gear_zips = [ *@gear_zips, path ]
+    Zip::File.open(path, create: true) do |zip|
+      files.each { |name, content| zip.get_output_stream(name) { |io| io.write(content) } }
+    end
+    path
+  end
 
   # One GPX activity per [Strava type, gear name] row, a day apart so none
   # dedupes against another.

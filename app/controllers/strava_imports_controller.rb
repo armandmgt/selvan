@@ -10,5 +10,7 @@ class StravaImportsController < ApplicationController
 
     @result = StravaImportService.new(Current.user, params[:file]).call
     render :result
+  rescue StravaImportService::LimitExceeded => e
+    redirect_to new_strava_import_path, alert: e.message
   end
 end
