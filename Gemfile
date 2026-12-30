@@ -14,6 +14,8 @@ gem "mcp", "~> 1.13"
 gem "pagy", "~> 43.8"
 gem "pg", "~> 1.7"
 gem "propshaft"
+# Newer than the psych bundled with Ruby 4.0.10, which has known advisories.
+gem "psych", ">= 5.5.4"
 gem "puma", ">= 5.0"
 gem "rack-proxy"
 gem "rails", "~> 8.1.4"
