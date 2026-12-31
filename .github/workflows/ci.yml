@@ -163,7 +163,7 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           # Its own license step accepts every license and still exits 1 on the
           # runner image; accept them in the next step and ignore that status.
