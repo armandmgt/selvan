@@ -11,7 +11,7 @@ gem "importmap-rails"
 gem "jbuilder"
 gem "kamal", require: false
 gem "mcp", "~> 1.13"
-gem "pagy", "~> 43.8"
+gem "pagy", "~> 43.9"
 gem "pg", "~> 1.7"
 gem "propshaft"
 # Newer than the psych bundled with Ruby 4.0.10, which has known advisories.
